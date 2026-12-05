@@ -287,6 +287,7 @@
 
     // ------------------ 结局渲染 ------------------
     function renderEnding(ending) {
+        if (GameState.state.gameId) window.ArkProgress?.record('theater', GameState.state.gameId);
         const cat = ending.category || 'normal';
         const label = ENDING_LABELS[cat] || '结局';
         const icon = ENDING_ICONS[cat] || 'bi-flag';
