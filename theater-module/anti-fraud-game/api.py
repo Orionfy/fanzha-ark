@@ -1,4 +1,5 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header
+from research import router as research_router, track_training
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
@@ -26,6 +27,7 @@ app.add_middleware(
 app.include_router(battle_router)
 app.include_router(soup_router)
 app.include_router(knowledge_router)
+app.include_router(research_router)
 
 # 游戏状态存储（内存）
 games = {}
@@ -182,7 +184,7 @@ async def get_scenarios():
 
 
 @app.post("/api/game/start", response_model=GameState)
-async def start_game(user_info: UserInfo):
+async def start_game(user_info: UserInfo, x_anonymous_id: str | None = Header(default=None)):
     """开始游戏：提交用户信息 + 场景选择，返回初始节点"""
     if not user_info.name or len(user_info.name) < 2 or len(user_info.name) > 4:
         raise HTTPException(status_code=400, detail="姓名必须是2-4个汉字")
@@ -202,7 +204,9 @@ async def start_game(user_info: UserInfo):
         "last_active": time.time(),
         "processing": False,
     }
-    return build_node_response(game_id)
+    result = build_node_response(game_id)
+    track_training('theater', game_id, 'started', x_anonymous_id)
+    return result
 
 
 @app.get("/api/game/{game_id}/node", response_model=GameState)
@@ -219,7 +223,7 @@ async def get_node(game_id: str):
 # 事件循环中原子执行，processing 检查+置位不会被打断，因此 409 分支
 # 实际不可达，仅作为未来引入 IO 时的防护保留。
 @app.post("/api/game/{game_id}/advance", response_model=GameState)
-async def advance_node(game_id: str):
+async def advance_node(game_id: str, x_anonymous_id: str | None = Header(default=None)):
     """推进 auto 节点到 next，返回新节点"""
     if game_id not in games:
         raise HTTPException(status_code=404, detail="游戏不存在")
@@ -233,13 +237,16 @@ async def advance_node(game_id: str):
         if not node or node["type"] != "auto" or "next" not in node:
             raise HTTPException(status_code=400, detail="当前节点不支持自动推进")
         game_state["current_node"] = node["next"]
-        return build_node_response(game_id)
+        result = build_node_response(game_id)
+        if result.is_ending:
+            track_training('theater', game_id, 'completed', x_anonymous_id)
+        return result
     finally:
         game_state["processing"] = False
 
 
 @app.post("/api/game/{game_id}/choice", response_model=GameState)
-async def make_choice(game_id: str, choice: Choice):
+async def make_choice(game_id: str, choice: Choice, x_anonymous_id: str | None = Header(default=None)):
     """提交选择（choice 节点）：选项数字或"报警" """
     if game_id not in games:
         raise HTTPException(status_code=404, detail="游戏不存在")
@@ -273,7 +280,10 @@ async def make_choice(game_id: str, choice: Choice):
             except ValueError:
                 raise HTTPException(status_code=400, detail="选择必须是数字")
 
-        return build_node_response(game_id)
+        result = build_node_response(game_id)
+        if result.is_ending:
+            track_training('theater', game_id, 'completed', x_anonymous_id)
+        return result
     finally:
         game_state["processing"] = False
 
@@ -291,11 +301,12 @@ async def get_games():
 
 
 @app.delete("/api/game/{game_id}")
-async def end_game(game_id: str):
+async def end_game(game_id: str, x_anonymous_id: str | None = Header(default=None)):
     """结束游戏"""
     if game_id not in games:
         raise HTTPException(status_code=404, detail="游戏不存在")
     del games[game_id]
+    track_training('theater', game_id, 'aborted', x_anonymous_id)
     return {"message": "游戏已结束"}
 
 

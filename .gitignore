@@ -27,3 +27,13 @@ __pycache__/
 *.log
 tmp/
 .temp/
+
+# Private research records and configuration
+research-data/
+*.sqlite3
+*.sqlite3-*
+research-formal.csv
+research-development.csv
+.env
+.env.*
+.pytest_cache/

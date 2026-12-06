@@ -1,5 +1,5 @@
 const BattleAPI = (function () {
-    const BASE_URL = 'http://127.0.0.1:8000';
+    const BASE_URL = window.ArkApiBase || window.ARK_API_BASE_URL || 'http://127.0.0.1:8000';
     const TIMEOUT_MS = 10000;
 
     async function request(path, options = {}) {
@@ -13,6 +13,7 @@ const BattleAPI = (function () {
                 signal: controller.signal,
                 headers: {
                     'Content-Type': 'application/json',
+                    ...(window.ArkResearch?.headers() || {}),
                     ...(options.headers || {})
                 }
             });

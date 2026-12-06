@@ -5,7 +5,7 @@
 
 const TheaterAPI = (function () {
     // 后端基础地址（FastAPI 默认端口 8000）
-    const BASE_URL = 'http://127.0.0.1:8000';
+    const BASE_URL = window.ArkApiBase || window.ARK_API_BASE_URL || 'http://127.0.0.1:8000';
 
     // 请求超时（毫秒）
     const TIMEOUT_MS = 10000;
@@ -29,6 +29,7 @@ const TheaterAPI = (function () {
                     // 仅 POST 等带 body 的请求设置 Content-Type；
                     // GET 带上它会被判定为非简单请求而触发 CORS 预检，白白多一次往返
                     ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(window.ArkResearch?.headers() || {}),
                     ...(options.headers || {})
                 }
             });

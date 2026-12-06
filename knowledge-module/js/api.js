@@ -5,10 +5,11 @@
 
 const KnowledgeAPI = (function () {
     // 后端基础地址（FastAPI 默认端口 8000）
-    const BASE_URL = 'http://127.0.0.1:8000';
+    const BASE_URL = window.ArkApiBase || window.ARK_API_BASE_URL || 'http://127.0.0.1:8000';
 
     // 请求超时（毫秒）
     const TIMEOUT_MS = 10000;
+    let quizId = null;
 
     class APIError extends Error {
         constructor(message, status) {
@@ -37,6 +38,7 @@ const KnowledgeAPI = (function () {
                 signal: controller.signal,
                 headers: {
                     'Content-Type': 'application/json',
+                    ...(window.ArkResearch?.headers() || {}),
                     ...(options.headers || {})
                 }
             });
@@ -86,16 +88,23 @@ const KnowledgeAPI = (function () {
         async getQuiz(count, topicId) {
             const params = new URLSearchParams({ count: String(count) });
             if (topicId) params.set('topic_id', String(topicId));
+            if (quizId) {
+                try { await request(`/api/knowledge/quiz/${encodeURIComponent(quizId)}`, {method:'DELETE'}); } catch (_) {}
+                quizId = null;
+            }
             const data = await request(`/api/knowledge/quiz?${params.toString()}`);
+            quizId = data.quiz_id || null;
             return data.questions || [];
         },
 
         /** 交卷判分：answers: [{qid, choice}] → 总分/正确率/称号/逐题回顾 */
         async submitQuiz(answers) {
-            return await request('/api/knowledge/quiz/submit', {
+            const result = await request('/api/knowledge/quiz/submit', {
                 method: 'POST',
-                body: JSON.stringify({ answers })
+                body: JSON.stringify({ answers, quiz_id: quizId })
             });
+            quizId = null;
+            return result;
         },
 
         /** 健康检查（用于连接失败重试） */
