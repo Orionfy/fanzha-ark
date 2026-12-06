@@ -310,6 +310,7 @@ B 组（后端开发与部署）在保持原有玩法与数据不变的前提下
 | [docs/MIDTERM_HANDOVER.md](docs/MIDTERM_HANDOVER.md) | **中期检查技术交接说明**：公网演示（新地址/启动/恢复/失效重建/演示前检查清单）、一键复跑与分步命令、证据索引、版本冻结建议、A/C/D 交接清单与待决策事项 |
 | [docs/DEMO_OPERATIONS.md](docs/DEMO_OPERATIONS.md) | **演示环境运行与运维说明（第四轮）**：一键启动/停止/检查、SQLite 在线备份与恢复、统一自动验收入口、配置模板、故障排查、未验证边界 |
 | [docs/RC1.md](docs/RC1.md) | **Release Candidate 1 冻结记录（第五轮）**：对应 commit/前后端版本/部署环境/API 地址/数据库位置/验收结果/已知限制/演示启动与故障恢复/冻结结论 |
+| [docs/ROUND6_REPORT.md](docs/ROUND6_REPORT.md) | **第六轮生产可靠性/安全/并发专项**：真实问题清单（3 项已修复）、并发与负载、数据一致性、安全检查、故障注入与恢复、回归结果 |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 公网 API 地址（第三轮新地址）、HTTPS 记录、启动/重启/故障恢复、第三轮隧道失效记录、永久部署方案、环境变量（含 C 组 `ARK_RESEARCH_*` 部署值） |
 | [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | 后端全部接口说明（请求/响应示例、错误码、CORS、限流） |
 | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | B2 四模块联调、B3 稳定性、B4 安全检查的真实测试记录与证据；第二轮联合验收测试见第 13 节、第三轮复跑测试与真实隧道失效恢复见第 14 节 |

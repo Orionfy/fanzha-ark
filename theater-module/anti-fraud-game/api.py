@@ -250,6 +250,30 @@ async def health():
     }
 
 
+@app.get("/api/health/ready")
+async def health_ready():
+    """就绪检查：进程存活 + 研究数据库可读（liveness 与 readiness 分离）。
+
+    - 200 {"status":"ready"}：可对外提供完整服务；
+    - 503 {"status":"degraded"}：进程存活但研究数据层不可用，监控/容器应告警或重试。
+    不暴露数据库路径/底层异常，避免泄漏部署细节。
+    """
+    from research import check_ready
+
+    ready, detail = check_ready()
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={
+            "status": "ready" if ready else "degraded",
+            "service": "fanzha-ark-api",
+            "version": config.APP_VERSION,
+            "env": config.APP_ENV,
+            "research_db": detail,
+            "checked_at": int(time.time()),
+        },
+    )
+
+
 @app.get("/api/scenarios")
 async def get_scenarios():
     """获取所有可选场景（不含剧透，供前端场景选择页使用）"""

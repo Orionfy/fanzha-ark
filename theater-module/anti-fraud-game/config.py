@@ -41,11 +41,12 @@ def _int(name: str, default: int, minimum: int | None = None, maximum: int | Non
     try:
         value = int(raw.strip())
     except ValueError:
-        return default
+        # 生产可靠性：非法配置必须启动失败并明确指出变量名，而不是静默使用默认值。
+        raise ValueError(f"环境变量 {name} 必须是整数，实际值：{raw!r}") from None
     if minimum is not None and value < minimum:
-        return minimum
+        raise ValueError(f"环境变量 {name} 必须 >= {minimum}，实际值：{value}")
     if maximum is not None and value > maximum:
-        return maximum
+        raise ValueError(f"环境变量 {name} 必须 <= {maximum}，实际值：{value}")
     return value
 
 
@@ -53,7 +54,12 @@ def _bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
     if raw is None or not raw.strip():
         return default
-    return raw.strip().lower() in ("1", "true", "yes", "on")
+    normalized = raw.strip().lower()
+    if normalized in ("1", "true", "yes", "on"):
+        return True
+    if normalized in ("0", "false", "no", "off"):
+        return False
+    raise ValueError(f"环境变量 {name} 需要布尔值（1/0/true/false），实际值：{raw!r}")
 
 
 def _origins(name: str, default: str) -> tuple[str, ...]:

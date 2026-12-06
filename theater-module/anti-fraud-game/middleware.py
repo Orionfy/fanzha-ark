@@ -12,6 +12,7 @@
 
 import json
 import logging
+import sqlite3
 import time
 import uuid
 from collections import OrderedDict
@@ -142,7 +143,25 @@ class RequestContextMiddleware:
 
         try:
             await self.app(scope, receive, send_with_headers)
-        except Exception:  # noqa: BLE001 - 兜底：任何未捕获异常都不能把堆栈回给客户端
+        except Exception as exc:  # noqa: BLE001 - 兜底：任何未捕获异常都不能把堆栈回给客户端
+            # 研究数据层短暂不可用（SQLite 锁/打不开文件）属于依赖故障，
+            # 返回 503 + Retry-After，便于客户端重试和监控区分，而不是误报为 500 服务器错误。
+            dependency_busy = isinstance(exc, sqlite3.OperationalError) and any(
+                marker in str(exc).lower()
+                for marker in ("locked", "busy", "unable to open database file")
+            )
+            if dependency_busy and not response_started:
+                logger.warning(
+                    "dependency unavailable request_id=%s method=%s path=%s error=%s",
+                    request_id, scope.get("method", ""), path, type(exc).__name__,
+                )
+                await _send_json(
+                    send,
+                    503,
+                    {"detail": "研究数据服务暂时不可用，请稍后重试", "request_id": request_id},
+                    {"Retry-After": "5"},
+                )
+                return
             logger.exception(
                 "unhandled error request_id=%s method=%s path=%s",
                 request_id, scope.get("method", ""), path,

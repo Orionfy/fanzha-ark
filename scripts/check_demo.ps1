@@ -104,6 +104,13 @@ if ($running) {
         $result.modules += [ordered]@{ name = $check.name; ok = $ok; detail = $detail; statusCode = $response.StatusCode }
         if (-not $ok) { $failures += "$($check.name)：$detail"; if ($exitCode -eq 0) { $exitCode = 1 } }
     }
+    # 依赖就绪检查：数据库不可用时 /api/health/ready 返回 503（liveness 不能替代 readiness）
+    $readyResponse = Invoke-DemoHttp -Url ($config.ApiBase + "/api/health/ready") -TimeoutSec 10
+    $readyOk = [bool]($readyResponse.Ok -and $readyResponse.Data -and $readyResponse.Data.status -eq "ready")
+    $readyDetail = if ($readyOk) { "HTTP 200，status=ready，research_db=$($readyResponse.Data.research_db)" } else { "HTTP $($readyResponse.StatusCode)：$($readyResponse.Error)$($readyResponse.Raw)" }
+    $result.modules += [ordered]@{ name = "依赖就绪检查(/api/health/ready)"; ok = $readyOk; detail = $readyDetail; statusCode = $readyResponse.StatusCode }
+    if (-not $readyOk) { $failures += "依赖就绪检查：$readyDetail"; if ($exitCode -eq 0) { $exitCode = 1 } }
+
     # 知识库抽题基本链路（不泄露答案）
     $quiz = Invoke-DemoHttp -Url ($config.ApiBase + "/api/knowledge/quiz?count=2") -TimeoutSec 10
     $quizOk = ($quiz.Ok -and @($quiz.Data.questions).Count -eq 2)

@@ -1,0 +1,31 @@
+{
+  "db_unavailable": {
+    "health": {
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"service\":\"fanzha-ark-api\",\"version\":\"1.0.0\",\"env\":\"production\",\"uptime_seconds\":72,\"sessions\":{\"theater\":0,\"battle\":0,\"soup\":0}}"
+    },
+    "research_notice": {
+      "status": 200,
+      "body": "{\"version\":\"midterm-v1\",\"text\":\"用于反诈教育平台可用性和学习过程研究。仅记录随机标识、同意状态、模块、事件、时间及适用的答题得分，不记录姓名、学号、联系方式或自由对话。拒绝不影响学习。可随时撤回并删除服务器中的相关记录。已导出并汇总的结果不能保证追回。\",\"dataset\":\"development\"}"
+    },
+    "research_profile": {
+      "status": 500,
+      "body": "{\"detail\": \"服务器内部错误，请稍后重试\", \"request_id\": \"1d65f0a6-b2e8-48e5-a996-ba1f43bc18be\"}"
+    },
+    "consent_put": {
+      "status": 500,
+      "body": "{\"detail\": \"服务器内部错误，请稍后重试\", \"request_id\": \"4c89fa76-f95f-4d22-bd60-539c73fa6e18\"}"
+    }
+  },
+  "db_restored": {
+    "health": {
+      "status": 200,
+      "body": "{\"status\":\"ok\",\"service\":\"fanzha-ark-api\",\"version\":\"1.0.0\",\"env\":\"production\",\"uptime_seconds\":73,\"sessions\":{\"theater\":0,\"battle\":0,\"soup\":0}}"
+    }
+  },
+  "db_locked": {
+    "status": 500,
+    "body": "{\"detail\": \"服务器内部错误，请稍后重试\", \"request_id\": \"bdc9fe4e-49e8-4f21-bbc1-fbb32f78d935\"}",
+    "elapsed_s": 5.56
+  }
+}

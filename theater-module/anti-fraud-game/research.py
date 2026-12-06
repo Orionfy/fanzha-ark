@@ -112,6 +112,21 @@ def notice():
     return {"version": VERSION, "text": NOTICE, "dataset": dataset()}
 
 
+def check_ready() -> tuple[bool, str]:
+    """就绪探针：检查研究数据库可读且表结构可用。
+
+    与 liveness（/api/health，只表示进程存活）区分：数据库损坏/不可写/被占用时，
+    本函数返回 (False, "research_db_unavailable")，供 /api/health/ready 返回 503。
+    不返回数据库路径或底层异常信息，避免泄漏部署细节。
+    """
+    try:
+        with db() as con:
+            con.execute("SELECT COUNT(*) FROM participants").fetchone()
+        return True, "ok"
+    except (sqlite3.Error, OSError):
+        return False, "research_db_unavailable"
+
+
 @router.get("/consent")
 def consent_status(x_anonymous_id: str = Header(...)):
     pid = participant_id(x_anonymous_id)
