@@ -1,5 +1,7 @@
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from text_validation import ensure_safe_text
 
 from .engine import (
     BattleFinishedError,
@@ -20,11 +22,21 @@ class StartRequest(BaseModel):
     scenario_id: str
     player_name: str = Field(min_length=1, max_length=10)
 
+    @field_validator("player_name")
+    @classmethod
+    def _validate_player_name(cls, value: str) -> str:
+        return ensure_safe_text(value)
+
 
 class ReplyRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     text: str = Field(min_length=1, max_length=500)
+
+    @field_validator("text")
+    @classmethod
+    def _validate_text(cls, value: str) -> str:
+        return ensure_safe_text(value)
 
 
 class ScenarioSummary(BaseModel):

@@ -32,7 +32,8 @@ class QuizListResponse(BaseModel):
 class SubmitRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    answers: list[AnswerInput] = Field(min_length=1)
+    # 上限 20 与抽题上限对齐：防止提交超长列表造成判分响应放大（资源滥用）
+    answers: list[AnswerInput] = Field(min_length=1, max_length=20)
 
 
 router = APIRouter(prefix="/api/knowledge", tags=["反诈知识库"])
@@ -56,7 +57,7 @@ async def get_topic_detail(topic_id: str) -> TopicDetail:
 @router.get("/quiz", response_model=QuizListResponse)
 async def get_quiz(
     count: int = Query(default=5, ge=1, le=20),
-    topic_id: str | None = Query(default=None),
+    topic_id: str | None = Query(default=None, max_length=64),
 ) -> QuizListResponse:
     """随机抽取测验题（不含答案与解析字段）"""
     try:

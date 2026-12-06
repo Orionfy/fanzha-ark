@@ -1,7 +1,9 @@
 """反诈海龟汤 · API 路由（/api/soup/*）。"""
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from text_validation import ensure_safe_text
 
 from .engine import (
     PuzzleNotFoundError,
@@ -27,6 +29,11 @@ class AskRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     text: str = Field(min_length=1, max_length=200)
+
+    @field_validator("text")
+    @classmethod
+    def _validate_text(cls, value: str) -> str:
+        return ensure_safe_text(value)
 
 
 class PuzzleListResponse(BaseModel):
