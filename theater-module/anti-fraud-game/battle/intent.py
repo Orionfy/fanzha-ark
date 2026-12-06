@@ -1,5 +1,10 @@
 import re
-from typing import Final, Literal, TypedDict, assert_never
+from typing import Final, Literal, TypedDict
+
+try:  # assert_never 自 Python 3.11 起进入标准库，3.10 回退到 typing_extensions
+    from typing import assert_never
+except ImportError:  # pragma: no cover - 仅 Python 3.10 命中
+    from typing_extensions import assert_never
 
 from .scenarios import BattleScenario, Round, Signal
 
