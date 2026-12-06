@@ -33,6 +33,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = ROOT / "theater-module" / "anti-fraud-game"
 RUNTIME = ROOT / "runtime"
+EVIDENCE_DIR = Path(os.getenv("EVIDENCE_DIR", str(ROOT / "docs" / "evidence")))
 PYTHON = sys.executable
 PORT = 8011
 BASE = f"http://127.0.0.1:{PORT}"
@@ -355,8 +356,8 @@ def write_report(ck: Checker, evidence: dict, started: float) -> tuple[Path, Pat
     stamp = datetime.now().astimezone().isoformat(timespec="seconds")
     total = len(ck.checks)
     passed = sum(1 for item in ck.checks if item["ok"])
-    md_path = ROOT / "docs" / "evidence" / "knowledge_data_integration.md"
-    json_path = ROOT / "docs" / "evidence" / "knowledge_data_integration.json"
+    md_path = EVIDENCE_DIR / "knowledge_data_integration.md"
+    json_path = EVIDENCE_DIR / "knowledge_data_integration.json"
     md_path.parent.mkdir(parents=True, exist_ok=True)
 
     lines = [

@@ -196,6 +196,44 @@ def main() -> int:
                 finally:
                     context.close()
 
+            # ---------- 1b. 首页个人档案（A 组本机学习记录）与统一配置 ----------
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            install_offline_cdn(context)
+            page = context.new_page()
+            index_errors: list[str] = []
+            page.on("pageerror", lambda err: index_errors.append(str(err)))
+            try:
+                page.goto(f"{front}/index.html?api={api}", wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_selector("#ark-profile-count", timeout=30000)
+                page.wait_for_timeout(1500)
+                index_config = page.evaluate(
+                    """() => ({
+                        base: window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl,
+                        aliasA: window.ArkApiBase,
+                        progress: Boolean(window.ArkProgress),
+                        dialog: Boolean(document.getElementById('ark-check-dialog'))
+                    })"""
+                )
+                profile_values = page.evaluate(
+                    """() => ({
+                        count: document.getElementById('ark-profile-count').textContent.trim(),
+                        coverage: document.getElementById('ark-profile-coverage').textContent.trim(),
+                        accuracy: document.getElementById('ark-profile-accuracy').textContent.trim()
+                    })"""
+                )
+                checks.record("首页：统一 API 配置生效",
+                              index_config["base"] == api and index_config["aliasA"] == api,
+                              f"config={index_config}")
+                checks.record("首页：个人档案（A 组本机学习记录）展示正常",
+                              index_config["progress"] and index_config["dialog"] and bool(profile_values["count"]),
+                              f"values={profile_values}")
+                checks.record("首页：无未捕获 JS 错误", not index_errors, f"pageerror={index_errors[:2]}")
+                page.screenshot(path=str(screenshots / "round3_index_profile.png"), full_page=False)
+            except PlaywrightTimeoutError as error:
+                checks.record("首页：加载与个人档案检查", False, f"超时：{error}")
+            finally:
+                context.close()
+
             # ---------- 2. 知识库完整 UI 流程 + 知情同意 + 研究数据写入 ----------
             context = browser.new_context(viewport={"width": 1280, "height": 1000})
             install_offline_cdn(context)
@@ -279,6 +317,18 @@ def main() -> int:
                 checks.record("研究数据：档案正确率与训练次数可读",
                               profile["training_count"] == 1 and knowledge_stat["total"] == 5,
                               f"training_count={profile['training_count']} total={knowledge_stat['total']} accuracy={knowledge_stat['accuracy']}")
+
+                # 匿名 UUID 稳定性与同意状态持久化（刷新页面后）
+                page.reload(wait_until="domcontentloaded")
+                page.wait_for_timeout(2500)
+                stored_id = page.evaluate("() => localStorage.getItem('ark.research.uuid.v1')")
+                checks.record("研究数据：刷新后匿名 UUID 保持稳定",
+                              bool(stored_id) and stored_id == anonymous_id,
+                              f"before={anonymous_id} after={stored_id}")
+                consent_after = client.get(f"{api}/api/research/consent",
+                                           headers={"X-Anonymous-ID": anonymous_id}).json()
+                checks.record("研究数据：刷新后知情同意状态保持",
+                              consent_after.get("accepted") is True, f"consent={consent_after}")
                 runtime["anonymous_id_present"] = bool(anonymous_id)
                 runtime["profile"] = profile
                 runtime["result_text"] = result_text[:500]

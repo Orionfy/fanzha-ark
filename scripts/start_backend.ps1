@@ -1,4 +1,4 @@
-# 启动《反诈方舟》后端 API（Windows）
+﻿# 启动《反诈方舟》后端 API（Windows）
 # 用法示例：
 #   pwsh -File scripts/start_backend.ps1                      # 本地开发：0.0.0.0:8000
 #   pwsh -File scripts/start_backend.ps1 -Reload              # 开发热重载
