@@ -5,7 +5,11 @@
 
 const TheaterAPI = (function () {
     // 后端基础地址（FastAPI 默认端口 8000）
-    const BASE_URL = 'http://127.0.0.1:8000';
+    // 后端地址统一来源：根目录 api-config.js（B 组维护）；兼容 A/C 组约定的 window.ArkApiBase / ARK_API_BASE_URL
+    const BASE_URL = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl)
+        || window.ArkApiBase
+        || window.ARK_API_BASE_URL
+        || '';
 
     // 请求超时（毫秒）
     const TIMEOUT_MS = 10000;
@@ -17,6 +21,7 @@ const TheaterAPI = (function () {
      * @returns {Promise<any>}
      */
     async function request(path, options = {}) {
+        if (!BASE_URL) throw new APIError('公网训练服务尚未配置', -1);
         const url = BASE_URL + path;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -29,6 +34,7 @@ const TheaterAPI = (function () {
                     // 仅 POST 等带 body 的请求设置 Content-Type；
                     // GET 带上它会被判定为非简单请求而触发 CORS 预检，白白多一次往返
                     ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(window.ArkResearch?.headers() || {}),
                     ...(options.headers || {})
                 }
             });
