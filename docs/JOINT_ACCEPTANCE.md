@@ -8,7 +8,7 @@
 - 证据目录：`docs/evidence/round3/`（本轮原始输出）、`docs/evidence/`（第一/二轮归档）、`docs/audit/`（第一轮审计与浏览器报告）、`docs/screenshots/round3/`（本轮截图）
 - 配套文档：[MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md)（中期技术交接说明）、[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)（部署与故障恢复）、[API_INTEGRATION.md](API_INTEGRATION.md)（统一 API 配置）、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)（知识库 × C 组数据链路）、[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)（B 组阶段成果）、[TEST_REPORT.md](TEST_REPORT.md)（测试记录）
 
-> **文档提交后最终远端状态（2026-12-06 22:15）：** 集成分支 `integration/midterm-abc` = `d2ca245`、B 组分支 `b-group/backend-deploy` = `826c54c`、`main` 保持 `c31d21d`；与 `7988d8b`/`a826f76` 相比仅新增本记录与交接文档提交，**不改变被测代码与测试结果**。PR #6 最终状态以 PR 页面为准（当前 17 提交 / 114 文件、`mergeable=True (clean)`）。
+> **文档提交后远端状态说明（截至 2026-12-06 22:10）：** 文档与版本冻结补记提交会使远端 HEAD 继续前进，**被测代码与证据版本为 `7988d8b`（集成分支）/ `a826f76`（B 组分支）**，文档提交不改变代码与测试结果；最终 HEAD 以 `git ls-remote origin integration/midterm-abc`、`git ls-remote origin b-group/backend-deploy` 与 PR #6 页面为准。
 
 > 一句话结论：集成分支 `integration/midterm-abc` @ `7988d8b` 在真实公网环境（重建后的新隧道地址）完成第三轮复跑——后端回归 `pytest 80/80`、前端单测 `4/4`、知识库 × C 组数据链路 `28/28`、联合 UI 本地 `36/36`、公网 HTTPS `14/14`、公网四模块 E2E `78/78`、公网联合 UI `36/36`；期间发生**真实隧道被 Cloudflare 回收事件**，已按流程重建新隧道并复验通过。本文同时明确：A 组业务/UI 规范、C 组数据规范与正式采集条件**尚未获得跨组书面确认**，相关内容一律标注“待跨组确认”。
 
