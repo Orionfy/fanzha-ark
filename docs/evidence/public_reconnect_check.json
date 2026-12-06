@@ -1,0 +1,275 @@
+{
+  "generated_at": "2026-12-06T14:08:13+08:00",
+  "front_url": "http://127.0.0.1:5500",
+  "api_base": "https://searches-alleged-stay-zshops.trycloudflare.com",
+  "total": 31,
+  "passed": 31,
+  "checks": [
+    {
+      "name": "集成后端健康检查",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "闯关剧场：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasA': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasC': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "闯关剧场：数据来自集成后端（9 条）",
+      "ok": true,
+      "detail": "选择器 .scenario-card 命中 9"
+    },
+    {
+      "name": "闯关剧场：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "闯关剧场：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "闯关剧场：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "话术实战营：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasA': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasC': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "话术实战营：数据来自集成后端（5 条）",
+      "ok": true,
+      "detail": "选择器 .script-card 命中 5"
+    },
+    {
+      "name": "话术实战营：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "话术实战营：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "话术实战营：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "反诈海龟汤：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasA': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasC': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "反诈海龟汤：数据来自集成后端（6 条）",
+      "ok": true,
+      "detail": "选择器 .puzzle-card 命中 6"
+    },
+    {
+      "name": "反诈海龟汤：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "反诈海龟汤：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "反诈海龟汤：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "反诈知识库：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasA': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'aliasC': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "反诈知识库：数据来自集成后端（10 条）",
+      "ok": true,
+      "detail": "选择器 .topic-card 命中 10"
+    },
+    {
+      "name": "反诈知识库：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "反诈知识库：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "反诈知识库：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "知识库：列表加载（10 个主题）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "知识库：主题详情浏览正常",
+      "ok": true,
+      "detail": "详情小节数=6"
+    },
+    {
+      "name": "研究数据：面板加载完成且同意按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "研究数据：同意操作成功（面板显示已同意）",
+      "ok": true,
+      "detail": "研究数据与隐私（自愿）  用于反诈教育平台可用性和学习过程研究。仅记录随机标识、同意状态、模块、事件、时间及适用的答题得分，不记录姓名、学号、联系方式或自由对话。拒绝不影响学习。可随时撤回并删除服务器中的相关记录。已导出并汇总的结果不能保证追回。 当前为开发测试环境。  同意参与拒绝 / 撤回并删除  已同意，可随时撤"
+    },
+    {
+      "name": "研究数据：PUT /api/research/consent 200",
+      "ok": true,
+      "detail": "responses=[{'url': 'https://searches-alleged-stay-zshops.trycloudflare.com/api/research/consent', 'status': 200}, {'url': 'https://searches-alleged-stay-zshops.trycloudflare.com/api/research/consent', 'status': 200}]"
+    },
+    {
+      "name": "知识库：自测交卷并展示结果页",
+      "ok": true,
+      "detail": "防诈新兵 0% 正确率 5 题目总数 0 答对 5 答错 逐题回顾 回答错误 机票退改签票务 骗子能准确报出你的航班号和身份证后四位，这说明？ A 航空公司官方发来通知 你的答案 B 你的出行信息可能已泄露，短信更不可信 正确答案 C 你的会员等级很高 D 你被抽中了幸运旅客 信息准确≠来源可信，出行数据泄露正是此类骗"
+    },
+    {
+      "name": "知识库：结果页包含评级与逐题复盘",
+      "ok": true,
+      "detail": "防诈新兵 0% 正确率 5 题目总数 0 答对 5 答错 逐题回顾 回答错误 机票退改签票务 骗子能准确报出你的航班号和身份证后四位，这说明？ A 航空公司官方发来通知 你的答案 B 你的出行信息可能已泄露，短信更不可信 正确答案 C 你的"
+    },
+    {
+      "name": "研究数据：浏览器已生成匿名 UUID v4",
+      "ok": true,
+      "detail": "uuid=d97126da-dbb4-436b-a3bf-f5888154ba02"
+    },
+    {
+      "name": "研究数据：知识库 started/completed 已写入研究库",
+      "ok": true,
+      "detail": "knowledge={'started': 1, 'completed': 1, 'aborted': 0, 'correct': 0, 'total': 5, 'accuracy': 0.0}"
+    },
+    {
+      "name": "研究数据：档案正确率与训练次数可读",
+      "ok": true,
+      "detail": "training_count=1 total=5 accuracy=0.0"
+    }
+  ],
+  "modules": [
+    {
+      "module": "闯关剧场",
+      "count": 9,
+      "config": {
+        "base": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasA": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasC": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    },
+    {
+      "module": "话术实战营",
+      "count": 5,
+      "config": {
+        "base": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasA": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasC": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    },
+    {
+      "module": "反诈海龟汤",
+      "count": 6,
+      "config": {
+        "base": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasA": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasC": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    },
+    {
+      "module": "反诈知识库",
+      "count": 10,
+      "config": {
+        "base": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasA": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "aliasC": "https://searches-alleged-stay-zshops.trycloudflare.com",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    }
+  ],
+  "runtime": {
+    "anonymous_id_present": true,
+    "profile": {
+      "dataset": "development",
+      "modules": {
+        "theater": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "battle": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "soup": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "knowledge": {
+          "started": 1,
+          "completed": 1,
+          "aborted": 0,
+          "correct": 0,
+          "total": 5,
+          "accuracy": 0.0
+        },
+        "assessment": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "training_count": 1,
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 5,
+      "latest_assessment": null
+    },
+    "result_text": "防诈新兵\n0%\n正确率\n5\n题目总数\n0\n答对\n5\n答错\n逐题回顾\n回答错误\n机票退改签票务\n骗子能准确报出你的航班号和身份证后四位，这说明？\nA\n航空公司官方发来通知\n你的答案\nB\n你的出行信息可能已泄露，短信更不可信\n正确答案\nC\n你的会员等级很高\nD\n你被抽中了幸运旅客\n信息准确≠来源可信，出行数据泄露正是此类骗局的地基。\n回答错误\n网络交友杀猪盘\n杀猪盘中“先投5000元顺利提现5600元”的真实目的是？\nA\n平台收益分红\n你的答案\nB\n用小额甜头建立信任引你加大投入\n正确答案\nC\n测试账户安全性\nD\n返利活动奖励\n首笔“收益”多为骗子垫付的鱼饵，只为引你重金投入。\n回答错误\nAI换脸拟声\n收到“子女”视频电话哭着借钱，画面声音都很像，你应该？\nA\n立即转账救急\n你的答案\nB\n挂断后回拨子女常用号码核实\n正确答案\nC\n先转一半应急\nD\n让对方再视频一次确认\nAI可伪造脸和声音，回拨常用号码才能找到真人。\n回答错误\n游戏账号交易\n交易游戏中“客服”索要账号密码和验证码“协助过户”，你应该？\nA\n提供后及时修改密码\n你的答案\nB\n只给密码不给验证码\nC\n拒绝提供，正规交易无需索要\n"
+  },
+  "api_request_count": 12,
+  "page_errors": [],
+  "console_errors": []
+}

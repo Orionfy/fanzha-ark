@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T12:11:41+08:00",
+  "generated_at": "2026-12-06T14:09:27+08:00",
   "base_url": "https://searches-alleged-stay-zshops.trycloudflare.com",
   "tls": {
     "tls_version": "TLSv1.3",
@@ -26,7 +26,7 @@
     {
       "name": "HTTPS 健康检查 200",
       "ok": true,
-      "detail": "HTTP 200 {'status': 'ok', 'service': 'fanzha-ark-api', 'version': '1.0.0', 'env': 'production', 'uptime_seconds': 396, 'sessions': {'theater': 1, 'battle': 0, 'soup': 0}}"
+      "detail": "HTTP 200 {'status': 'ok', 'service': 'fanzha-ark-api', 'version': '1.0.0', 'env': 'production', 'uptime_seconds': 94, 'sessions': {'theater': 0, 'battle': 0, 'soup': 0}}"
     },
     {
       "name": "生产模式运行（env=production）",
