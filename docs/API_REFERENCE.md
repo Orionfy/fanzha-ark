@@ -4,6 +4,7 @@
 - 对应代码：`theater-module/anti-fraud-game/`（FastAPI 0.162.5 / uvicorn 0.54.0 / pydantic 2.14.4，Python 3.10.11 验证）
 - 接口来源：`docs/evidence/openapi.json`（2026-12-06 本地导出快照，23 条路由）+ 源码 + 真实联调响应
 - 相关文档：[DEPLOYMENT.md](DEPLOYMENT.md)（部署/启动）、[TEST_REPORT.md](TEST_REPORT.md)（真实请求证据）、[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)
+- **地址变更提示（2026-12-06 21:50）：** 文中历史示例使用旧公网地址 `searches-alleged-stay-zshops.trycloudflare.com`，该地址已被 Cloudflare 回收；当前有效地址以 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md) 与 [MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md) 为准。
 
 ---
 
