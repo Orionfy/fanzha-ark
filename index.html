@@ -1871,20 +1871,6 @@
             .team-member h6{ font-size:0.82rem; }
             .team-member p{ font-size:0.7rem; }
         }
-
-/* Homepage refresh: one primary route; the study modules keep their existing endpoints. */
-#home{padding-top:clamp(22px,4vw,55px);padding-bottom:36px}
-.ark-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.86fr);gap:16px;align-items:center;overflow:hidden;border-radius:26px;padding:clamp(26px,4.4vw,62px);isolation:isolate;color:#ecf8fc;background:radial-gradient(ellipse at 81% 39%,#13506b 0%,#102943 40%,#0a192c 77%)}
-.ark-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#94c9de16 1px,transparent 1px),linear-gradient(90deg,#94c9de16 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent 15%,#000 65%)}
-.ark-hero-copy,.ark-hero-art{min-width:0}.ark-overline{display:flex;gap:9px;align-items:center;color:#b6dae9;letter-spacing:.1em;font-size:.84rem;font-weight:650}.ark-overline span,.ark-art-caption span{width:7px;height:7px;border-radius:50%;background:#77f1d7;box-shadow:0 0 12px #77f1d780}
-.ark-hero h1{margin:18px 0 17px;font-size:clamp(3rem,6.2vw,6.2rem);font-weight:900;letter-spacing:-.05em;line-height:.99;color:#f0f8fb;font-family:"Noto Serif SC",serif}.ark-hero h1 em{color:#88eed9;font-style:normal}
-.ark-hero-copy p{max-width:27rem;line-height:1.7;color:#d3e7f2;margin:0 0 23px;font-size:clamp(1rem,1.5vw,1.14rem)}.ark-hero-actions{display:flex;flex-wrap:wrap;gap:10px}.ark-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font:700 1rem/1.2 Inter,system-ui,sans-serif;min-height:48px;padding:11px 18px;border-radius:10px;border:1px solid transparent}.ark-action:focus-visible,.ark-quick a:focus-visible,#training .feature-card:focus-visible{outline:3px solid #3182c9;outline-offset:3px}.ark-primary{background:#83eed7;color:#102c32}.ark-primary:hover{background:#b2ffed;color:#102c32}.ark-secondary{background:#ffffff0e;color:#ebfbff;border-color:#a9c8db92}.ark-secondary:hover{background:#ffffff29;color:white}.ark-local-note{color:#a9cadc;font-size:.82rem;margin-top:16px}
-.ark-hero-art{display:grid;justify-items:center}.ark-hero-art svg{display:block;max-width:100%;height:auto;max-height:440px}.ark-art-caption{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;color:#b8e1ec;letter-spacing:.1em;font-size:.79rem}.ark-art-caption b{font-weight:400;opacity:.5}
-.ark-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}.ark-quick a{display:flex;align-items:center;gap:12px;min-width:0;padding:14px 17px;border:1px solid #d7e4ed;border-radius:13px;background:#fff;color:#122b43;text-decoration:none}.ark-quick a:hover{border-color:#3883a4;background:#f6fcff}.ark-quick i{display:grid;place-items:center;min-width:38px;height:38px;background:#edf7fb;color:#1b6e92;border-radius:9px;font-size:1.2rem}.ark-quick strong,.ark-quick small{display:block}.ark-quick small{color:#486276;font-size:.84rem;padding-top:2px}
-#training .feature-card-img{height:clamp(92px,12vw,165px)} #training .section-header{margin-bottom:24px} #training .feature-card-body h3{font-size:1.14rem!important} #training .feature-card-body p{line-height:1.55}
-@media(max-width:720px){.ark-hero{grid-template-columns:1fr;gap:13px;padding:24px 21px;border-radius:17px}.ark-hero-art svg{max-height:140px}.ark-hero h1 br{display:none}.ark-hero h1{line-height:1.16;margin:12px 0 9px;font-size:clamp(2.2rem,8vw,3.4rem)}.ark-hero-copy p{margin-bottom:14px}.ark-local-note{margin-top:11px}.ark-art-caption{font-size:.7rem}.ark-quick a{padding:12px;gap:8px}#home{padding-bottom:22px}}
-@media(max-width:420px){.ark-quick{grid-template-columns:1fr}.ark-hero-art svg{max-height:105px}.ark-hero{padding:19px 15px}.ark-hero h1{font-size:clamp(1.9rem,9vw,2.5rem)}.ark-action{padding:10px 12px}}
-
     </style>
     <link rel="stylesheet" href="shared/ark-midterm.css">
 </head>
@@ -1975,36 +1961,202 @@
         <div class="deco-dots deco-dots-1"></div>
         <div class="deco-line deco-line-1"></div>
         <div class="container">
-            <div class="ark-hero">
-                <div class="ark-hero-copy">
-                    <div class="ark-overline"><span aria-hidden="true"></span> 中南大学 · 反诈教育项目</div>
-                    <h1>先识破，<br><em>再行动。</em></h1>
-                    <p>从可疑消息到付款请求，在模拟场景里练习识别风险、独立核验和及时求助。</p>
-                    <div class="ark-hero-actions">
-                        <a class="ark-action ark-primary" href="#training"><i class="bi bi-play-fill" aria-hidden="true"></i> 开始训练</a>
-                        <button class="ark-action ark-secondary" id="ark-check-open" type="button"><i class="bi bi-ui-checks" aria-hidden="true"></i> 防诈自查</button>
+            <div class="hero-banner animate-in">
+                <!-- 虚化背景图 -->
+                <div class="hero-banner-bg"></div>
+                <div class="hero-banner-overlay"></div>
+                <div class="hero-banner-glow"></div>
+                <div class="hero-banner-inner">
+                    <!-- 左：主文案 -->
+                    <div class="hero-banner-body">
+                        <span class="hero-eyebrow">CSU · 反诈方舟 · 2026大创</span>
+                        <h2 class="hero-title">筑牢校园<em>反诈防线</em><br>守护中南学子平安</h2>
+                        <p class="hero-desc">以沉浸式情景学习、推理训练和安全习惯自查，构建「预警 — 学习 — 处置 — 关怀」全周期反诈守护体系，让每一位中南学子都能识诈、防诈、不受骗。</p>
                     </div>
-                    <div class="ark-local-note">教学试用版 · 自查与档案记录仅保存在本机</div>
-                </div>
-                <div class="ark-hero-art" aria-hidden="true">
-                    <svg viewBox="0 0 420 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="arkHeroShield" x1="105" y1="32" x2="319" y2="287" gradientUnits="userSpaceOnUse"><stop stop-color="#86f6e6"/><stop offset=".55" stop-color="#40bade"/><stop offset="1" stop-color="#367aff"/></linearGradient>
-                            <radialGradient id="arkHeroRing"><stop stop-color="#27c9c6" stop-opacity=".28"/><stop offset="1" stop-color="#27c9c6" stop-opacity="0"/></radialGradient>
-                        </defs>
-                        <circle cx="214" cy="175" r="178" fill="url(#arkHeroRing)"/>
-                        <g stroke="#74b9e2" stroke-opacity=".46"><circle cx="214" cy="175" r="146" stroke-dasharray="2 10"/><circle cx="214" cy="175" r="123"/><circle cx="214" cy="175" r="100" stroke-opacity=".3"/><path d="M33 175h362M214 12v332" stroke-dasharray="3 10"/></g>
-                        <path d="M214 79c28 18 53 27 79 31v53c0 54-32 87-79 109-47-22-79-55-79-109v-53c26-4 51-13 79-31Z" fill="#123958" stroke="url(#arkHeroShield)" stroke-width="4"/>
-                        <path d="M214 99c25 14 44 21 60 24v42c0 40-23 66-60 86-37-20-60-46-60-86v-42c16-3 35-10 60-24Z" fill="#0b2943" stroke="url(#arkHeroShield)" stroke-opacity=".47"/>
-                        <path d="m181 173 24 24 46-50" stroke="url(#arkHeroShield)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-                        <g fill="#91f4e3"><circle cx="214" cy="52" r="4"/><circle cx="337" cy="175" r="4"/><circle cx="91" cy="175" r="4"/><circle cx="214" cy="298" r="4"/></g>
-                    </svg>
-                    <div class="ark-art-caption"><span></span> 识别风险 <b>·</b> 独立核验 <b>·</b> 及时求助</div>
+                    <!-- 右：功能入口竖排 -->
+                    <div class="hero-banner-entries">
+                        <a class="hero-entry" href="#training">
+                            <div class="he-icon he-cyan"><i class="bi bi-play-circle-fill"></i></div>
+                            <div class="he-text">
+                                <span class="he-label">情景剧场</span>
+                                <span class="he-sub">沉浸式闯关学习</span>
+                            </div>
+                            <i class="bi bi-chevron-right he-arrow"></i>
+                        </a>
+                        <a class="hero-entry" href="#training">
+                            <div class="he-icon he-indigo"><i class="bi bi-cpu-fill"></i></div>
+                            <div class="he-text">
+                                <span class="he-label">AI推理训练</span>
+                                <span class="he-sub">识破诈骗话术套路</span>
+                            </div>
+                            <i class="bi bi-chevron-right he-arrow"></i>
+                        </a>
+                        <a class="hero-entry" href="#treehole">
+                            <div class="he-icon he-emerald"><i class="bi bi-chat-heart-fill"></i></div>
+                            <div class="he-text">
+                                <span class="he-label">反诈树洞</span>
+                                <span class="he-sub">尚未开放发帖</span>
+                            </div>
+                            <i class="bi bi-chevron-right he-arrow"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
-            <div class="ark-quick" aria-label="快捷入口">
-                <a href="#profile"><i class="bi bi-person-badge" aria-hidden="true"></i><span><strong>个人档案</strong><small>回看训练进度和自查成绩</small></span></a>
-                <a href="#tools"><i class="bi bi-life-preserver" aria-hidden="true"></i><span><strong>遇事求助</strong><small>学校官方联系方式与处置指南</small></span></a>
+            <div class="info-alert-custom animate-in">
+                <div class="ia-icon-wrap">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+                <div class="ia-content">
+                    <span class="ia-label">项目公示</span>
+                    <span class="ia-text">本平台为大创项目教学试用版；本站自查和本机练习记录保存在当前浏览器，不用于正式研究采样。</span>
+                </div>
+            </div>
+            <!-- 核心特性四卡 -->
+            <div class="feature-strip">
+                <div class="fs-card fs-c1">
+                    <div class="fs-card-bg"></div>
+                    <i class="bi bi-controller fs-card-deco-icon"></i>
+                    <div>
+                        <div class="fs-icon"><i class="bi bi-controller"></i></div>
+                        <div class="fs-num">4</div>
+                        <div class="fs-label">情景化学习</div>
+                    </div>
+                    <div class="fs-sub">沉浸剧场 · 推理训练 · 闯关解锁</div>
+                </div>
+                <div class="fs-card fs-c2">
+                    <div class="fs-card-bg"></div>
+                    <i class="bi bi-tree-fill fs-card-deco-icon"></i>
+                    <div>
+                        <div class="fs-icon"><i class="bi bi-tree-fill"></i></div>
+                        <div class="fs-num">待开放</div>
+                        <div class="fs-label">树洞社区</div>
+                    </div>
+                    <div class="fs-sub">暂不接受发帖或个人经历</div>
+                </div>
+                <div class="fs-card fs-c3">
+                    <div class="fs-card-bg"></div>
+                    <i class="bi bi-person-bounding-box fs-card-deco-icon"></i>
+                    <div>
+                        <div class="fs-icon"><i class="bi bi-person-bounding-box"></i></div>
+                        <div class="fs-num">6 题</div>
+                        <div class="fs-label">防诈习惯自查</div>
+                    </div>
+                    <div class="fs-sub">场景答题 · 逐题建议 · 非心理测评</div>
+                </div>
+                <div class="fs-card fs-c4">
+                    <div class="fs-card-bg"></div>
+                    <i class="bi bi-shield-lock-fill fs-card-deco-icon"></i>
+                    <div>
+                        <div class="fs-icon"><i class="bi bi-shield-lock-fill"></i></div>
+                        <div class="fs-num">本机</div>
+                        <div class="fs-label">个人档案</div>
+                    </div>
+                    <div class="fs-sub">自查及学习进度 · 不跨设备同步</div>
+                </div>
+            </div>
+            <div class="row g-4 mt-3">
+                <div class="col-md-3 col-sm-6">
+                    <a class="feature-card fc-theme-1" href="#training" style="text-decoration:none;color:inherit;">
+                        <div class="fc-bg-gradient"></div>
+                        <div class="feature-card-img">
+                            <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&q=75" alt="情景剧场" loading="lazy">
+                            <div class="feature-card-img-overlay"></div>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-icon"><i class="bi bi-film"></i></div>
+                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">情景剧场</h3>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">沉浸式闯关，玩中学防诈</p>
+                            <button class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</button>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a class="feature-card fc-theme-2" href="#profile" style="text-decoration:none;color:inherit;">
+                        <div class="fc-bg-gradient"></div>
+                        <div class="feature-card-img">
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=75" alt="专属档案" loading="lazy">
+                            <div class="feature-card-img-overlay"></div>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-icon"><i class="bi bi-person-badge"></i></div>
+                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">专属档案</h3>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">查看练习进度与自查结果</p>
+                            <button class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</button>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a class="feature-card fc-theme-3" href="#treehole" style="text-decoration:none;color:inherit;">
+                        <div class="fc-bg-gradient"></div>
+                        <div class="feature-card-img">
+                            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=400&q=75" alt="反诈树洞" loading="lazy">
+                            <div class="feature-card-img-overlay"></div>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-icon"><i class="bi bi-tree"></i></div>
+                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈树洞</h3>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">尚未开放，暂不接受发帖</p>
+                            <button class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</button>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a class="feature-card fc-theme-4" href="#tools" style="text-decoration:none;color:inherit;">
+                        <div class="fc-bg-gradient"></div>
+                        <div class="feature-card-img">
+                            <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&q=75" alt="实用工具" loading="lazy">
+                            <div class="feature-card-img-overlay"></div>
+                        </div>
+                        <div class="feature-card-body">
+                            <div class="feature-icon"><i class="bi bi-tools"></i></div>
+                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">实用工具</h3>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">应急指南，全流程处置指引</p>
+                            <button class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</button>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 测防诈人格卡片 -->
+            <div class="personality-card animate-in" onclick="new bootstrap.Modal(document.getElementById('devModal')).show()" style="margin-top:24px;">
+                <div class="pc-bg-deco">
+                    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:32px 32px;"></div>
+                    <div class="pc-glow-1"></div>
+                    <div class="pc-glow-2"></div>
+                    <div class="pc-scanline"></div>
+                    <!-- 雷达图装饰 -->
+                    <svg class="pc-brain-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="130" cy="130" r="100" stroke="white" stroke-width="1.5" stroke-dasharray="6 4"/>
+                        <circle cx="130" cy="130" r="70" stroke="white" stroke-width="1"/>
+                        <circle cx="130" cy="130" r="40" stroke="white" stroke-width="1.5"/>
+                        <circle cx="130" cy="130" r="10" fill="white"/>
+                        <line x1="130" y1="30" x2="130" y2="60" stroke="white" stroke-width="1.5"/>
+                        <line x1="130" y1="200" x2="130" y2="230" stroke="white" stroke-width="1.5"/>
+                        <line x1="30" y1="130" x2="60" y2="130" stroke="white" stroke-width="1.5"/>
+                        <line x1="200" y1="130" x2="230" y2="130" stroke="white" stroke-width="1.5"/>
+                        <line x1="59" y1="59" x2="80" y2="80" stroke="white" stroke-width="1"/>
+                        <line x1="180" y1="80" x2="201" y2="59" stroke="white" stroke-width="1"/>
+                        <line x1="59" y1="201" x2="80" y2="180" stroke="white" stroke-width="1"/>
+                        <line x1="180" y1="180" x2="201" y2="201" stroke="white" stroke-width="1"/>
+                        <circle cx="130" cy="30" r="5" fill="white" opacity="0.6"/>
+                        <circle cx="230" cy="130" r="5" fill="white" opacity="0.6"/>
+                        <circle cx="59" cy="59" r="4" fill="white" opacity="0.4"/>
+                        <circle cx="201" cy="59" r="4" fill="white" opacity="0.4"/>
+                    </svg>
+                    <div class="pc-question-strip">
+                        <div class="pc-q-bar" style="width:120px;"></div>
+                        <div class="pc-q-bar" style="width:90px;"></div>
+                        <div class="pc-q-bar" style="width:110px;"></div>
+                        <div class="pc-q-bar" style="width:75px;"></div>
+                        <div class="pc-q-bar" style="width:105px;"></div>
+                    </div>
+                </div>
+                <div class="pc-content">
+                    <div class="pc-tag"><i class="bi bi-lightning-charge-fill"></i> 练习版 · 非心理测评</div>
+                    <h3 class="pc-title">防诈习惯自查</h3>
+                    <p class="pc-desc">用 6 道模拟场景练习独立核验、信息保护及应对措施。结果只反映本次题目表现，不评定人格或被骗风险。</p>
+                    <button id="ark-check-open" type="button" class="pc-btn"><i class="bi bi-play-fill"></i> 开始自查</button>
+                </div>
             </div>
         </div>
     </section>
@@ -2020,6 +2172,13 @@
                 <h2 class="section-title">反诈训练营</h2>
                 <p class="section-subtitle">沉浸式学习 + 推理能力训练 + 诈骗话术识别</p>
             </div>
+            <!-- 训练营横幅图 -->
+            <div class="training-hero-img animate-in">
+                <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=80" alt="反诈训练" loading="lazy">
+                <div class="training-hero-img-overlay">
+                    <p><i class="bi bi-shield-fill-check"></i>&nbsp; 通过案例改编的练习，了解风险信号与安全核验方法。</p>
+                </div>
+            </div>
             <div class="row g-4">
                 <div class="col-md-3 col-sm-6">
                     <a href="theater.html" class="feature-card fc-theme-5 animate-in stagger-1" style="text-decoration:none;color:inherit;">
@@ -2032,7 +2191,7 @@
                             <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">闯关剧场</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">沉浸式体验，双视角识破诈骗套路</p>
-                            <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#1e40af,#3b82f6);border:none;padding:6px 18px;">进入剧场</span>
+                            <button class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#1e40af,#3b82f6);border:none;padding:6px 18px;">进入剧场</button>
                         </div>
                     </a>
                 </div>
@@ -2047,7 +2206,7 @@
                             <div class="feature-icon"><i class="bi bi-chat-square-text"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">话术实战营</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">自由对话攻防，实时拆解诈骗话术</p>
-                            <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#8b5cf6,#a78bfa);border:none;padding:6px 18px;">进入实战</span>
+                            <button class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#8b5cf6,#a78bfa);border:none;padding:6px 18px;">进入实战</button>
                         </div>
                     </a>
                 </div>
@@ -2062,7 +2221,7 @@
                             <div class="feature-icon"><i class="bi bi-lightbulb"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈海龟汤</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">推理还原，识破诈骗逻辑</p>
-                            <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:6px 18px;">进入推理</span>
+                            <button class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:6px 18px;">进入推理</button>
                         </div>
                     </a>
                 </div>
@@ -2077,7 +2236,7 @@
                             <div class="feature-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈知识库</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">诈骗类型详解，真实案例剖析</p>
-                            <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#047857,#10b981);border:none;padding:6px 18px;">进入知识库</span>
+                            <button class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#047857,#10b981);border:none;padding:6px 18px;">进入知识库</button>
                         </div>
                     </a>
                 </div>
@@ -2517,7 +2676,7 @@
         if (initialHash && initialHash.length > 1) {
             try { hashTarget = document.querySelector(initialHash); } catch (e) { hashTarget = null; }
         }
-        if (!hashTarget) hashTarget = homeSection;
+        if (!hashTarget) document.body.style.overflow = 'hidden';
 
         /* ── 涟漪 ── */
         function createRipple(e){
