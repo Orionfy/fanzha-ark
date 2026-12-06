@@ -1,10 +1,10 @@
 # 《反诈方舟》B2/B3/B4 测试报告（B 组）
 
-- 文档版本：v1.0，2026-12-06
+- 文档版本：v1.1，2026-12-06（v1.0 第一轮 B2/B3/B4；v1.1 追加第二轮联合验收测试，见第 13 节）
 - 测试对象：`theater-module/anti-fraud-game/`（FastAPI 后端，四模块接口）与四个前端模块页面
-- 测试范围：**B2 四大模块联调**、**B3 稳定性测试**、**B4 部署安全**（含 B1 公网 HTTPS 验收与浏览器 UI 验收）
+- 测试范围：**B2 四大模块联调**、**B3 稳定性测试**、**B4 部署安全**（含 B1 公网 HTTPS 验收与浏览器 UI 验收）；**第二轮：服务稳定性、API 统一与跨组联合验收**（第 13 节）
 - 证据目录：`docs/evidence/`（脚本输出归档）、`docs/screenshots/`（真实浏览器截图）、`docs/audit/ui_e2e_report.md`（浏览器验收详细报告）
-- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)、[DEPLOYMENT.md](DEPLOYMENT.md)、[API_REFERENCE.md](API_REFERENCE.md)
+- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)、[DEPLOYMENT.md](DEPLOYMENT.md)、[API_REFERENCE.md](API_REFERENCE.md)、第二轮新增 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)、[API_INTEGRATION.md](API_INTEGRATION.md)、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)
 
 > 本报告只记录**实际执行过**的测试与真实结果；截图与原始请求/响应片段均可按第 2 节命令复跑。所有测试均未修改业务数据，创建的临时会话已通过 `DELETE` 清理（TTL 兜底）。
 
@@ -37,7 +37,7 @@
 | `scripts/stability_check.py` | B3 | 稳定性测试（自建 8100–8103 独立 uvicorn 子进程，28 项） | `.\.venv\Scripts\python.exe ..\..\scripts\stability_check.py` |
 | `scripts/verify_public.py` | B1/B4 | 公网 HTTPS/TLS/生产模式/CORS 验收（14 项） | `.\.venv\Scripts\python.exe ..\..\scripts\verify_public.py --base-url https://<公网地址>` |
 | `scripts/ui_e2e_playwright.py` | B2/B4 | 真实浏览器 UI 端到端验收（四模块 + 截图） | 见第 6 节命令 |
-| `pytest` 套件 | 回归 | 后台单元/API 回归（76 项） | `.\.venv\Scripts\python.exe -m pytest -q` |
+| `pytest` 套件 | 回归 | 后台单元/API 回归（第一轮 76 项；第二轮起含 C 组用例共 80 项） | `.\.venv\Scripts\python.exe -m pytest -q` |
 
 联调脚本特点：不做 mock、不直接调用内部函数；通过真实 HTTP 驱动，并可只读导入 `knowledge.data.QUIZ_BANK`、`soup.puzzles.PUZZLES` 作为白盒标准答案核对判分与线索命中；每局结束清理并复查 404。
 
@@ -415,7 +415,7 @@ $env:PYTHONIOENCODING="utf-8"
 
 ---
 
-## 9. 全量回归测试（76 passed）
+## 9. 全量回归测试（第一轮 76 passed；第二轮复跑 80 passed，见第 13 节）
 
 执行：`cd theater-module/anti-fraud-game` 后 `.\.venv\Scripts\python.exe -m pytest`；输出见 [`evidence/pytest_output.txt`](evidence/pytest_output.txt)：
 
@@ -444,7 +444,7 @@ collected 76 items
 | 证据文件 | 生成时间（本机 UTC+8） | 生成方式 | 内容 |
 | --- | --- | --- | --- |
 | [`evidence/public_https_verification.md`](evidence/public_https_verification.md) / `.json` | 2026-12-06 12:11:52 | `scripts/verify_public.py` | 公网 HTTPS/TLS/生产模式/CORS 14 项 |
-| [`evidence/pytest_output.txt`](evidence/pytest_output.txt) | 2026-12-06 12:12:01 | `pytest` | 76 passed 全量输出 |
+| [`evidence/pytest_output.txt`](evidence/pytest_output.txt) | 2026-12-06（第一轮 12:12；第二轮归档更新至 14:12） | `pytest` | 全量 pytest 输出（第一轮 76 passed；第二轮起 80 passed，见第 13 节） |
 | [`evidence/openapi.json`](evidence/openapi.json) | 2026-12-06 12:12:02 | 本地 development 模式导出 | 23 条路由与模型 schema（含调试路由） |
 | [`evidence/stability.md`](evidence/stability.md) / `.json` | 2026-12-06 12:13:07 | `scripts/stability_check.py` | 稳定性 28 项明细 |
 | [`evidence/e2e_local.md`](evidence/e2e_local.md) / `.json` | 2026-12-06 12:13:40 | `scripts/e2e_full_flow.py` | 本机四模块 78 项与真实请求/响应 |
@@ -486,3 +486,136 @@ collected 76 items
 - **遗留事项**：永久公网部署（需平台账号）、会话鉴权（可接受风险）、48/92 结局接线与场景 9 报警配置（业务数据）、部分前端体验问题（A 组）——均已如实记录在 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) 第 7 节。
 
 > 复现提示：本报告所有测试可重复执行；若隧道地址已变化，请先按 [DEPLOYMENT.md](DEPLOYMENT.md) 获取新地址，再运行第 2 节命令重新生成证据。
+
+---
+
+## 13. 第二轮联合验收测试（2026-12-06）
+
+> 第二轮在集成分支 `integration/midterm-abc`（HEAD `9cedbac`：统一接线 `ff12be7` 后追加 A 组兼容层修复与前端单测证据；已合并 main/A/C 组分支并完成 API 统一）上执行，覆盖"公网服务故障恢复 + A/B/C API 统一 + 知识库 × C 组数据链路 + 浏览器联合验收"。所有数字来自 `docs/evidence/` 原始证据文件或本轮实测输出。
+
+### 13.1 测试环境与方法
+
+| 项目 | 第二轮实际值 |
+| --- | --- |
+| 被测代码 | `integration/midterm-abc` @ `9cedbac`（2026-12-06 14:12:49；统一接线 `ff12be7` 后追加 A 组兼容层修复；最新以 `git log` 为准） |
+| 公网后端 | <https://searches-alleged-stay-zshops.trycloudflare.com>（集成代码 B+C，`APP_ENV=production`，单 worker） |
+| 集成后端（本机验收） | `http://127.0.0.1:8001`（B+C 同进程 + 真实 SQLite） |
+| 前端静态服务 | `http://127.0.0.1:5500`（集成分支工作区） |
+| C 组数据库 | 真实 SQLite：测试用 `runtime/joint_knowledge_data.sqlite3`；公网部署为 `runtime/public_research.sqlite3` |
+| 浏览器 | 本机 Chrome（Playwright headless，1280×900） |
+| 本机网络限制 | 无法访问外部 CDN（jsdelivr/Google Fonts/Unsplash）；浏览器测试在浏览器层注入最小 Bootstrap 兜底，**未改仓库前端代码**，不影响业务断言（详见 13.5） |
+| 服务可用性 | 8000 公网后端、8001 集成后端、5500 静态服务均在运行；故障恢复演练为真实停止/重启 8000 进程 |
+
+### 13.2 结果总览
+
+| 测试项 | 检查项 | 通过 | 失败 | 证据 |
+| --- | --- | --- | --- | --- |
+| 后端回归测试（含 C 组用例） | 80 | **80** | 0 | 本轮实测（B 76 + C 4），归档 [`evidence/pytest_output.txt`](evidence/pytest_output.txt)（`collected 80 items` / `80 passed`）；提交 `ff12be7` 记录 80/80 |
+| 前端单元测试（Node `--test`） | 4 | **4** | 0 | [`evidence/frontend_unit_tests.txt`](evidence/frontend_unit_tests.txt)（`tests/ark-progress.test.cjs` 3 项 + `tests/research-client.test.cjs` 1 项；集成提交 `9cedbac` 归档） |
+| 知识库 × C 组数据链路（真实进程 + SQLite + 重启） | 28 | **28** | 0 | [`evidence/knowledge_data_integration.md`](evidence/knowledge_data_integration.md) / `.json` |
+| 浏览器联合 UI（A 前端 × B 后端 × C 研究数据） | 31 | **31** | 0 | [`evidence/joint_ui_check.md`](evidence/joint_ui_check.md) / `.json` |
+| 公网恢复后前端重新连接 | 31 | **31** | 0 | [`evidence/public_reconnect_check.md`](evidence/public_reconnect_check.md) / `.json` |
+| 公网 HTTPS / TLS / 生产模式 / CORS | 14 | **14** | 0 | [`evidence/public_https_verification.md`](evidence/public_https_verification.md) / `.json` |
+| 公网四模块端到端联调 | 78 | **78** | 0 | [`evidence/e2e_public.md`](evidence/e2e_public.md) / `.json`（以最新文件为准） |
+| 故障恢复演练 | 1 轮真实停服/重启 + 1 轮隧道重建 | **通过** | 0 | [`evidence/deployment_recovery_drill.md`](evidence/deployment_recovery_drill.md) / `.json` |
+
+### 13.3 后端回归测试 80/80（B 76 + C 4）
+
+- 执行：`cd theater-module/anti-fraud-game` 后 `.\.venv\Scripts\python.exe -m pytest -q`；
+- 本轮实测输出：`80 passed, 2 warnings in 1.88s`（2 条 warning 均为第三方库弃用提示，与业务无关）；
+- 组成：第一轮 76 项（`test_battle.py` 41、`test_knowledge.py` 14、`test_security_hardening.py` 11、`test_soup.py` 7、`test_theater_api.py` 3）+ C 组合并后新增 `tests/test_research.py` **4 项**：
+
+| C 组新增用例 | 覆盖内容 |
+| --- | --- |
+| `test_consent_persistence_export_and_withdrawal` | 同意持久化、导出、撤回删除、旧事件接口 403、档案隔离 |
+| `test_all_four_modules_server_tracking` | 四模块训练事件由服务端记录 |
+| `test_invalid_quiz_and_wrong_identity` | 非法 quiz_id / 错误匿名标识处理 |
+| `test_assessment_survives_fresh_process` | 教育性自查在新进程后仍可读取 |
+
+> 归档：第二轮 80 项实测输出已更新到 [`evidence/pytest_output.txt`](evidence/pytest_output.txt)（`collected 80 items`、`80 passed, 2 warnings in 1.89s`，其中含 `tests/test_research.py` 4 项）。第一轮该文件曾记录 C 组用例合并前的 `76 passed`；集成分支提交 `ff12be7` 的提交信息明确记录 "全部测试：pytest 80/80 通过"，与本轮实测一致。
+
+### 13.4 知识库 × C 组数据链路 28/28
+
+- 执行：`.\.venv\Scripts\python.exe scripts\knowledge_data_integration_check.py`（真实 Uvicorn 8011 + 真实 SQLite + 真实进程重启，自动清理测试库）；
+- 结果：**28 项全部通过，失败 0，总耗时 3.2 s**；
+- 分组：启动 1、原有功能 2、知情同意 7、知识库 2、数据写入 5、异常处理 2、授权导出 2、重启恢复 4、跨模块埋点 1、兼容性 2；
+- 关键实测：同意后知识库产生 `started/completed` 两条事件（correct=5、total=5）；重启后档案与 CSV 完全一致（CSV 318=318、events=2 无重复）；未同意/拒绝无记录；撤回删除记录；旧事件接口 403；重复交卷 409；旧客户端兼容 200。
+
+> 完整明细与 SQLite 快照见 [KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md) §7。
+
+### 13.5 浏览器联合 UI 31/31（A × B × C）
+
+- 执行：`scripts/joint_ui_check.py`（静态服务 5500 + 集成后端 8001；API 通过 `?api=` 指向 8001 属测试手段）；
+- 结果：**31/31 通过**，四模块列表 9/5/6/10；**三别名配置一致**（`ARK_API_CONFIG.baseUrl`、`ArkApiBase`、`ARK_API_BASE_URL` 同值）；页面 `/api/` 请求共 12 个（每模块 3 个）**全部发往集成后端**，发往 `127.0.0.1:8000` 的回环请求 **0**；`pageerror=[]`、`console error=[]`；
+- 知识库链路：列表 10、详情小节 6、自测交卷并展示结果页、研究数据面板同意成功、`PUT /api/research/consent` 200、档案正确率/训练次数可读；
+- 截图：`docs/screenshots/joint_knowledge_consent.png`、`docs/screenshots/joint_knowledge_result.png`；
+- **测试环境限制（如实说明）**：本机无法访问外部 CDN（`cdn.jsdelivr.net`、Google Fonts、Unsplash），脚本在浏览器层注入最小 Bootstrap 兜底（`d-none`/`hidden` 等工具类与 Collapse/Modal 空实现），**未修改仓库前端代码**，线上有网络的用户仍加载真实资源；该限制不影响本轮所有业务断言（API 域名、数据条数、判分、研究数据写入）。
+
+### 13.6 公网恢复后前端重连 31/31
+
+- 执行：故障恢复后，用真实浏览器加载集成分支前端并把 API 指向**恢复后的公网地址**（`scripts/joint_ui_check.py --api-base https://...`）；
+- 结果：**31/31 通过**；四模块列表 9/5/6/10；12 个 `/api/` 请求全部发往公网隧道地址、回环 0；研究数据同意/写入/档案读取正常；
+- 结论：后端重启后，前端刷新即可重连（无缓存/地址变更问题），统一配置在 HTTPS 公网环境下同样生效。
+
+### 13.7 公网服务故障恢复演练
+
+| 阶段 | 实测 |
+| --- | --- |
+| 停服 → 公网不可用 | 约 **1.04 s** 后公网 `/api/health` 返回 **502**（源站不可达），本机 8000 无监听 |
+| 重启后端 | `start_backend.ps1 -AppEnv production -TrustProxyHeaders` |
+| 恢复耗时 | 本机 **0.09 s**、公网 **0.89 s** 恢复 200；**隧道无需重建** |
+| 恢复后接口复验 | 四模块列表 200（9/5/6/10）+ `/api/research/notice` 200（`midterm-v1`）；CORS 正确；`/docs` 404 |
+| 隧道重建演练 | 第二条隧道新地址 200，原隧道同时 200（未中断现有服务），演练后恢复生产地址记录 |
+| 恢复后前端重连 | 31/31 通过（见 13.6） |
+
+> 完整记录：[`evidence/deployment_recovery_drill.md`](evidence/deployment_recovery_drill.md)；操作手册：[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md) §3–§6。
+
+### 13.8 公网 HTTPS 14/14（集成分支版本复验）
+
+- 2026-12-06 14:09:27 对集成分支运行实例复验：**14/14 通过**；TLSv1.3 / `TLS_AES_256_GCM_SHA384`；健康检查 `env=production`；四模块列表 9/5/6/10；`/docs`、`/redoc`、`/openapi.json`、`/api/games` 均 404；CORS 放行 GitHub Pages、拒绝未知来源；HTTP 301 跳 HTTPS。
+
+### 13.9 公网四模块端到端 78/78（集成分支版本复验）
+
+- 2026-12-06 14:12:15 对集成分支公网实例复跑：**78/78 通过**（剧场 24、实战营 19、海龟汤 14、知识库 13、通用/部署 8），总耗时 158.0 s；剧场 9/9 场景完整通关；知识库抽题/判分接口正常。
+- 证据：[`evidence/e2e_public.md`](evidence/e2e_public.md) / `.json`（文件会因复跑覆盖，**以最新文件为准**）。
+
+### 13.10 第二轮新增证据文件与复现命令
+
+| 证据 | 生成方式 |
+| --- | --- |
+| [`evidence/deployment_recovery_drill.md`](evidence/deployment_recovery_drill.md) / `.json` | 真实停服/重启探测 + `scripts/make_recovery_evidence.py` 归档 |
+| [`evidence/joint_ui_check.md`](evidence/joint_ui_check.md) / `.json` | `scripts/joint_ui_check.py`（5500 静态服务 + 8001 集成后端） |
+| [`evidence/public_reconnect_check.md`](evidence/public_reconnect_check.md) / `.json` | 同上脚本，指向恢复后的公网地址 |
+| [`evidence/knowledge_data_integration.md`](evidence/knowledge_data_integration.md) / `.json` | `scripts/knowledge_data_integration_check.py`（8011 真实进程 + SQLite + 重启） |
+| `evidence/public_https_verification.*`、`evidence/e2e_public.*` | `scripts/verify_public.py`、`scripts/e2e_full_flow.py`（集成分支复跑） |
+
+```powershell
+cd C:\Users\12839\Desktop\dachuang\fanzha-ark
+
+# 后端回归（80）
+cd theater-module\anti-fraud-game
+.\.venv\Scripts\python.exe -m pytest -q
+cd ..\..
+
+# 知识库 × C 组数据链路（28）
+.\theater-module\anti-fraud-game\.venv\Scripts\python.exe scripts\knowledge_data_integration_check.py
+
+# 浏览器联合 UI（31）与公网重连（31）
+.\theater-module\anti-fraud-game\.venv\Scripts\python.exe scripts\joint_ui_check.py --help
+
+# 公网 HTTPS（14）与公网 E2E（78）
+.\theater-module\anti-fraud-game\.venv\Scripts\python.exe scripts\verify_public.py --base-url https://<公网地址>
+.\theater-module\anti-fraud-game\.venv\Scripts\python.exe scripts\e2e_full_flow.py --base-url https://<公网地址>
+```
+
+### 13.11 第二轮已知限制与状态说明
+
+| # | 事项 | 说明 |
+| --- | --- | --- |
+| 1 | 小样本/演示规模 | 所有数字为中期验收规模（单实例、合成测试数据），不代表正式研究样本量或生产负载能力 |
+| 2 | 线上 GitHub Pages 状态 | 线上站点由 `main` 构建；当前 `origin/main`=`c31d21d` **尚未包含** `api-config.js`/`research-client.js`，公网打开四模块仍请求访问者本机 `127.0.0.1:8000`。需 PR #6 与集成分支合并方案合入 main 后重新执行线上 Pages 验收（此前 25/25 为 `main` 曾短暂包含 B 组版本的窗口）。以 PR 页面/最新 `git log` 为准 |
+| 3 | 临时隧道地址 | 域名随 `cloudflared` 进程重启变化，证据中的公网地址仅对当前隧道进程有效 |
+| 4 | 单 worker 限制 | 限流/容量/内存会话/知识库 quiz 会话均在进程内；多 worker 需共享存储（中期不启用） |
+| 5 | formal 模式未启用 | C 组研究数据为 `development`；正式采集需合规确认与独立数据库 |
+| 6 | 导出未配置 | 公网部署未配置 `ARK_RESEARCH_EXPORT_TOKEN`，`/api/research/export.csv` 返回 503 属预期安全行为 |
+| 7 | 证据文件编码显示 | `docs/evidence/` 下部分由 PowerShell 重定向生成的 `.md` 在 GBK 控制台直接 `Get-Content` 可能显示乱码，但文件本身为 UTF-8（浏览器/Markdown 阅读器正常）；引用时以文件内容为准 |
