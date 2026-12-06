@@ -1,0 +1,11 @@
+﻿participant_id,run_id,module,event_type,date_utc,dataset,correct,total,score
+beb8dce5-5125-4299-8046-15900ab3c744,50399e26-2540-4763-964f-ce5debe29c72,theater,started,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,50399e26-2540-4763-964f-ce5debe29c72,theater,completed,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,b8f69495-ae1d-4cd2-b61a-8c6cb9708a32,battle,started,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,b8f69495-ae1d-4cd2-b61a-8c6cb9708a32,battle,completed,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,781fd67b-4e4d-40f0-991e-2b865152192b,soup,started,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,781fd67b-4e4d-40f0-991e-2b865152192b,soup,completed,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,480890e9-556c-4d4c-9f10-0f2027105622,knowledge,started,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,480890e9-556c-4d4c-9f10-0f2027105622,knowledge,completed,2026-12-06,development,0,5,
+beb8dce5-5125-4299-8046-15900ab3c744,fb9c5220-fe39-4305-ba78-bc41cc44ba25,assessment,started,2026-12-06,development,,,
+beb8dce5-5125-4299-8046-15900ab3c744,fb9c5220-fe39-4305-ba78-bc41cc44ba25,assessment,completed,2026-12-06,development,,,100.0

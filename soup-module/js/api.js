@@ -30,6 +30,7 @@ const SoupAPI = (function () {
                 headers: {
                     // GET 不带 Content-Type，避免触发不必要的 CORS 预检请求
                     ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(window.ArkResearch?.headers() || {}),
                     ...(options.headers || {})
                 }
             });

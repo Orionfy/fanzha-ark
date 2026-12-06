@@ -13,6 +13,7 @@ const KnowledgeAPI = (function () {
 
     // 请求超时（毫秒）
     const TIMEOUT_MS = 10000;
+    let quizId = null;
 
     class APIError extends Error {
         constructor(message, status) {
@@ -43,6 +44,7 @@ const KnowledgeAPI = (function () {
                 headers: {
                     // GET 不带 Content-Type，避免触发不必要的 CORS 预检请求
                     ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(window.ArkResearch?.headers() || {}),
                     ...(options.headers || {})
                 }
             });
@@ -92,16 +94,23 @@ const KnowledgeAPI = (function () {
         async getQuiz(count, topicId) {
             const params = new URLSearchParams({ count: String(count) });
             if (topicId) params.set('topic_id', String(topicId));
+            if (quizId) {
+                try { await request(`/api/knowledge/quiz/${encodeURIComponent(quizId)}`, {method:'DELETE'}); } catch (_) {}
+                quizId = null;
+            }
             const data = await request(`/api/knowledge/quiz?${params.toString()}`);
+            quizId = data.quiz_id || null;
             return data.questions || [];
         },
 
         /** 交卷判分：answers: [{qid, choice}] → 总分/正确率/称号/逐题回顾 */
         async submitQuiz(answers) {
-            return await request('/api/knowledge/quiz/submit', {
+            const result = await request('/api/knowledge/quiz/submit', {
                 method: 'POST',
-                body: JSON.stringify({ answers })
+                body: JSON.stringify({ answers, quiz_id: quizId })
             });
+            quizId = null;
+            return result;
         },
 
         /** 健康检查（用于连接失败重试） */

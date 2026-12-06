@@ -83,7 +83,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
                     <div class="form-field">
                         <label class="form-label" for="inputName">你的昵称</label>
                         <input type="text" id="inputName" class="form-control" minlength="1" maxlength="10" autocomplete="nickname" placeholder="例如：小北" aria-describedby="nameHint nameFeedback">
-                        <div id="nameHint" class="input-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> 这是你在骗子面前的称呼</div>
+                        <div id="nameHint" class="input-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> 仅使用虚构昵称，请勿填写真实姓名或其他个人信息</div>
                         <div class="form-feedback" id="nameFeedback" role="alert"></div>
                     </div>
                     <div class="setup-note"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>训练只分析本局回复，不会保存你的真实身份信息。</span></div>
@@ -128,7 +128,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
                 <div id="signalPreview" class="signal-preview d-none" aria-label="本轮可疑信号"></div>
                 <div class="composer-row">
                     <label class="visually-hidden" for="replyInput">输入你的回复</label>
-                    <textarea id="replyInput" rows="1" maxlength="500" placeholder="输入你的真实回复…" aria-describedby="composerHint"></textarea>
+                    <textarea id="replyInput" rows="1" maxlength="500" placeholder="输入模拟回复（请勿填写个人信息）…" aria-describedby="composerHint"></textarea>
                     <button id="sendReplyBtn" class="send-btn" type="button" aria-label="发送回复"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
                 </div>
                 <div id="composerHint" class="composer-hint"><span>Enter 发送 · Shift + Enter 换行</span><span id="charCount">0/500</span></div>
@@ -162,6 +162,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 <script src="api-config.js"></script>
 <script src="shared/ark-api-config.js"></script>
 <script src="shared/ark-progress.js"></script>
+<script src="research-client.js"></script>
 <script src="battle-module/js/api.js"></script>
 <script src="battle-module/js/battle-main.js"></script>
 </body>
