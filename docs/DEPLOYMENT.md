@@ -30,7 +30,7 @@ Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycl
 | 组件 | 运行方式 | 端口 | 说明 |
 | --- | --- | --- | --- |
 | 后端 API | `python -m uvicorn api:app --host 0.0.0.0 --port 8000`，`APP_ENV=production` | 8000 | 主要服务；`/api/health` 用于探活 |
-| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队既有公网静态站点为 GitHub Pages，新分支前端以推送/部署后状态为准 |
+| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队公网静态站点为 GitHub Pages，**新前端已合入 `main` 并推送，线上站点即为最新版本** |
 | 公网 HTTPS 隧道 | `cloudflared tunnel --url http://127.0.0.1:8000` | 出站连接，无本地端口 | 生成 `https://<random>.trycloudflare.com` |
 
 ### 1.3 当前公网地址与运行状态
@@ -43,6 +43,7 @@ Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycl
 | 生产模式收敛 | `/docs`、`/redoc`、`/openapi.json`、`/api/games` 均返回 404 |
 | CORS | 放行 `https://orionfy.github.io` 与本机开发端口；未知来源不返回 `Access-Control-Allow-Origin` |
 | 前端连接方式 | 根目录 `api-config.js` 的 `DEPLOYED_API_BASE` 指向该地址；或页面 URL 加 `?api=<地址>` 临时验证 |
+| 线上前端站点 | <https://orionfy.github.io/fanzha-ark/>（GitHub Pages，`main` 分支，已包含 `api-config.js`；从公网打开时默认直接连上面的公网 API，无需本机后端） |
 
 > 临时地址以演示时 `runtime/public_url.txt` 或 `scripts/start_public_tunnel.ps1` 的终端输出为准；地址每次隧道重启都会变化。
 
@@ -162,6 +163,30 @@ cd fanzha-ark
 ```
 
 期望输出末尾：`检查项 14 项，通过 14 项，失败 0 项`。若失败，按第 7 节逐项排查。
+
+### 3.6 线上 GitHub Pages 前端验收（默认配置，不带 `?api=`）
+
+后端与前端推送 `main` 后，用真实浏览器验证「普通访问者打开线上网址即可用」：
+
+```powershell
+cd fanzha-ark
+$env:PYTHONIOENCODING="utf-8"
+.\theater-module\anti-fraud-game\.venv\Scripts\python.exe scripts\verify_pages_live.py `
+    --pages-url https://orionfy.github.io/fanzha-ark `
+    --output docs/evidence/pages_live_verification.md `
+    --output-json docs/evidence/pages_live_verification.json
+```
+
+2026-12-06 实测 **25/25 通过**：四个模块页面 `window.ARK_API_CONFIG.source=deployed`（使用 `api-config.js` 默认地址，而非 `?api=` 覆盖），
+列表数据分别为 9/5/6/10 条且全部来自公网后端，`/api/` 请求无失败、无回环地址；证据
+[`docs/evidence/pages_live_verification.md`](evidence/pages_live_verification.md)，截图 `docs/screenshots/pages_live_*.png`。
+
+**隧道地址变化后的完整同步步骤**：
+
+1. `pwsh -File scripts/start_public_tunnel.ps1` 获取新地址；
+2. 修改仓库根目录 `api-config.js` 的 `DEPLOYED_API_BASE`；
+3. 提交并推送 `main`，等待 GitHub Pages 构建（约 1 分钟）；
+4. 重新执行上面的 `verify_pages_live.py` 验收。
 
 ---
 

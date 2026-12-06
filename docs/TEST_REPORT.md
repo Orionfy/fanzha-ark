@@ -54,6 +54,7 @@
 | 安全加固回归测试 | B4 | 11 | **11** | 0 | [`evidence/pytest_output.txt`](evidence/pytest_output.txt) |
 | 密钥/凭证扫描 | B4 | 工作区 87 文件 + 54 提交 | **0 命中** | — | `docs/audit/security_findings.md` §1 |
 | 浏览器 UI 验收（四模块 + 附加首页） | B2/B4 | 4 模块 48 步断言 + 首页 2 步 | **四模块 4/4、首页 2/2 通过** | 0 | [`docs/audit/ui_e2e_report.md`](../docs/audit/ui_e2e_report.md)、`docs/screenshots/` |
+| 线上 GitHub Pages 默认配置验收 | B1 | 25 | **25** | 0 | [`evidence/pages_live_verification.md`](evidence/pages_live_verification.md) |
 | 剧场节点图审计 | B2 | 9 场景 / 450 节点 | **9/9 真实通关，不可达节点 0** | 0 | `docs/audit/theater_graph.md` |
 | 全量 pytest 回归 | 回归 | 76 | **76** | 0 | [`evidence/pytest_output.txt`](evidence/pytest_output.txt) |
 
@@ -276,6 +277,36 @@ $env:PYTHONIOENCODING="utf-8"
 - 截图由 Chromium 真实渲染生成，脚本会校验 PNG 头与宽度，避免空白图被当证据。
 - 四模块验收后演示实例会短暂残留内存会话（前端结算/返回首页不主动 DELETE，见 `docs/audit/frontend_protocol.md` P3-7），由 30 分钟 TTL 自动回收；不影响验收结论，重启后端可立即清空。
 
+### 6.6 线上 GitHub Pages 默认配置验收（25/25，B1 收口）
+
+6.1–6.5 用 `?api=<公网地址>` 显式指定后端；本节验证**线上站点默认配置**（答辩同学直接打开线上网址、不附加任何参数）即可连上公网后端。
+
+- 线上站点：`https://orionfy.github.io/fanzha-ark/`（`main` 分支 GitHub Pages）
+- 脚本：`scripts/verify_pages_live.py`（Playwright + 本机 Chrome，真实浏览器）
+- 执行命令：
+
+```powershell
+cd fanzha-ark
+$env:PYTHONIOENCODING="utf-8"
+.\theater-module\anti-fraud-game\.venv\Scripts\python.exe scripts\verify_pages_live.py `
+    --output docs/evidence/pages_live_verification.md `
+    --output-json docs/evidence/pages_live_verification.json
+```
+
+真实结果（2026-12-06 12:30，线上 `api-config.js` 读取到的默认后端即当前公网隧道地址）：
+
+| 检查项（每模块 5 项） | 闯关剧场 | 话术实战营 | 反诈海龟汤 | 反诈知识库 |
+| --- | --- | --- | --- | --- |
+| API base 为公网默认地址（`source=deployed`，非 `?api=`） | 通过 | 通过 | 通过 | 通过 |
+| 列表数据来自公网后端 | 9/9 场景 | 5/5 剧本 | 6/6 谜题 | 10/10 主题 |
+| `/api/` 请求全部发往公网域名且无失败 | 通过 | 通过 | 通过 | 通过 |
+| 无未捕获 JS 报错 | 通过 | 通过 | 通过 | 通过 |
+| 无非 favicon 静态资源 4xx | 通过 | 通过 | 通过 | 通过 |
+
+- **合计 25/25 通过，0 失败**；证据 [`evidence/pages_live_verification.md`](evidence/pages_live_verification.md)、`evidence/pages_live_verification.json`；
+- 每模块线上页面截图：`docs/screenshots/pages_live_{theater,battle,soup,knowledge}.png`；
+- 已知轻微问题：线上站点未提供 `favicon.ico`，浏览器控制台会有一条 favicon 404（不影响页面与 API），属 A 组前端资源项，记录在本文第 11 节。
+
 ---
 
 ## 7. B3 稳定性测试明细（28/28）
@@ -423,6 +454,8 @@ collected 76 items
 | [`docs/audit/security_findings.md`](../docs/audit/security_findings.md) | 2026-12-06 12:03 | 安全审计（真实探测） | 安全风险清单（P0/P1/P2/P3）与复测结果 |
 | [`docs/audit/frontend_protocol.md`](../docs/audit/frontend_protocol.md) | 2026-12-06 12:04 | 协议一致性审计 | 前端/后端字段与错误分支问题清单 |
 | [`docs/audit/theater_graph.md`](../docs/audit/theater_graph.md) | 2026-12-06 12:08 | 节点图审计脚本 `docs/audit/theater_walk.py` | 9 场景 450 节点可达性与 9/9 通关验证 |
+| [`evidence/pages_live_verification.md`](evidence/pages_live_verification.md) / `.json` | 2026-12-06 12:30 | `scripts/verify_pages_live.py` | 线上 GitHub Pages 默认配置 25 项验收 |
+| `docs/screenshots/pages_live_{theater,battle,soup,knowledge}.png` | 2026-12-06 12:30 | 同上 | 线上站点四模块列表页真实浏览器截图 |
 
 ---
 
@@ -440,12 +473,14 @@ collected 76 items
 | 8 | 非 API 静态资源（Unsplash 封面）偶尔 requestfailed | 封闭网络下图片不显示，不影响流程 | 外部 CDN 波动，验收时已记录 |
 | 9 | 浏览器 UI 报告仍在持续修订（截图尺寸统一、首页附加项已修正为通过 2/2） | 报告数字以最新 `docs/audit/ui_e2e_report.md` 为准 | 四模块结论 4/4、首页附加 2/2 与 35 个公网请求已确认可直接采用 |
 | 10 | 限流/容量为单进程计数；`TRUST_PROXY_HEADERS` 未在证据中记录当前实例取值 | 多 worker 或未开该开关时，限流按单一 IP 共享 | 部署检查项，见 [DEPLOYMENT.md](DEPLOYMENT.md) 第 5、9 节 |
+| 11 | 线上 GitHub Pages 无 `favicon.ico`，浏览器控制台有一条 favicon 404 | 无功能影响（自动请求，页面/API 均正常） | 已知轻微问题，属 A 组前端资源；线上验收已单独区分该 404，不计为失败 |
 
 ---
 
 ## 12. 结论
 
 - **B2 达标**：四大模块在本机与公网 HTTPS 各 78/78 项通过，剧场 9/9 场景完整通关，真实浏览器四模块 4/4 通过、35 个 API 请求全部指向公网域名。
+- **B1 达标（临时隧道形态）**：公网 HTTPS 验收 14/14；代码已合入 `main` 并推送，线上 GitHub Pages 用默认配置（`source=deployed`，无 `?api=`）打开四模块页面 25/25 通过，全部 `/api/` 请求指向公网 HTTPS 后端。
 - **B3 达标**：稳定性 28/28 项通过，启动/重启/故障恢复/TTL/限流/容量/隔离/日志隐私均有实测记录，启动与恢复说明见 [DEPLOYMENT.md](DEPLOYMENT.md)。
 - **B4 达标**：密钥扫描 0 命中；请求限制（413/429/503）、输入校验（422 不回显、非法字符拒绝）、错误处理（统一 JSON、500 不泄露堆栈）、生产收敛（docs/调试接口关闭、CORS 白名单）均经真实探测或回归测试验证。
 - **遗留事项**：永久公网部署（需平台账号）、会话鉴权（可接受风险）、48/92 结局接线与场景 9 报警配置（业务数据）、部分前端体验问题（A 组）——均已如实记录在 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) 第 7 节。
