@@ -2,11 +2,12 @@
 
 - 项目： 「反诈方舟」——沉浸式反诈教育平台研究与实践
 - 编写单位：B 组（后端开发与部署）
-- 文档版本：v1.0，2026-12-06
+- 文档版本：v1.1，2026-12-06（v1.0 第一轮 B1–B4 验收；v1.1 追加第二轮跨组联合验收，见第 9 节）
 - 代码仓库：<https://github.com/Orionfy/fanzha-ark>
-- 工作分支：`b-group/backend-deploy`（基线 `main` @ `ec85032`，本文编写时 HEAD `1996d04`）
+- 工作分支：第一轮 `b-group/backend-deploy`（基线 `main` @ `ec85032`）；第二轮集成分支 `integration/midterm-abc`（HEAD `9cedbac`，已合并 main/A/C 组分支并完成 API 统一，**未合并 main**；最新以 `git log` 为准）
 - 公网 API（临时隧道）：<https://searches-alleged-stay-zshops.trycloudflare.com>
 - 证据目录：`docs/evidence/`（测试输出与原始 JSON）、`docs/screenshots/`（真实浏览器截图）、`docs/audit/`（内部审计报告，含问题清单）
+- 第二轮新增交付件：[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)（部署与故障恢复速查）、[API_INTEGRATION.md](API_INTEGRATION.md)（三组统一 API 配置与协议）、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)（知识库 × C 组数据链路）
 
 > 本报告所有数字均来自上述真实证据文件，可逐条核验；未完成、未验证或需人工操作的事项均在正文中标明，不以计划代替结果。
 
@@ -21,6 +22,8 @@
 | 回归测试 | 不破坏原有玩法 | `pytest` 76 passed（剧场/实战营/海龟汤/知识库/安全加固） | 已完成 |
 
 整体判断：B 组承接的四模块后端已在 **production 模式**下提供公网 HTTPS 服务，前端完成地址统一并可连接真实部署后端；联调、稳定性、安全三类测试均有可复现脚本与落盘证据，满足中期检查"可运行、可演示、可核验"的要求。永久部署（固定域名云平台）与最终的 Git 推送属于需人工/主协调者完成的事项，见第 6、7 节。
+
+> 第二轮（跨组联合验收）结论见第 9 节：公网服务故障恢复演练通过（停服约 1 s 后公网 502，重启后本机 0.09 s / 公网 0.89 s 恢复 200）；A/B/C 三组 API 地址统一到根目录 `api-config.js`；知识库 × C 组数据链路 28/28、浏览器联合 UI 31/31、公网重连 31/31、`pytest 80/80`。集成分支 `integration/midterm-abc` 未合并 `main`，线上 GitHub Pages 更新仍需人工合并，见 9.5 与 7.4。
 
 ---
 
@@ -371,7 +374,9 @@ ec85032（基线，等待 PR #6 合并）
 
 | 事项 | 操作人 | 说明 |
 | --- | --- | --- |
-| **审核并合并 PR #6** | 负责人/评审人 | <https://github.com/Orionfy/fanzha-ark/pull/6>；当前 `main` 为基线版本，PR 合并后线上 GitHub Pages 自动更新为最新前端（含 `api-config.js`） |
+| **审核并合并 PR #6** | 负责人/评审人 | <https://github.com/Orionfy/fanzha-ark/pull/6>。第二轮复核时的远端状态：源分支 `origin/b-group/backend-deploy` 为 `9393df8`（相对当时 `main` **9 个提交**，此前为 mergeable clean）；`main` 已推进到 `c31d21d`（A 组 Ark V11 前端发布）；B 组本地分支已合并 `origin/main`（`733033e`）**待推送**更新 PR。合并后线上 GitHub Pages 的更新还取决于 A/C 组分支与集成分支提交（`ff12be7`/`9cedbac`）的合并方案（见下一行）。**PR 提交数/可合并状态以 PR #6 页面与最新 `git log` 为准** |
+| **集成分支合并与线上 GitHub Pages 重新验收** | 主协调者/评审人 | 线上 Pages 由 `main` 构建。当前 `origin/main`=`c31d21d` **尚未包含** `api-config.js` 与 `research-client.js`（A/B/C 三组分支与集成分支均未合并 main），因此线上站点仍是旧版本：从公网打开时四模块仍会请求访问者本机 `http://127.0.0.1:8000`，业务不可用。需按评审确认的合并方案（PR #6 + A 组 `bbf0e53` + C 组 `46f95b3` + 集成分支提交 `ff12be7`/`9cedbac`）合入 `main` 后，重新执行 `scripts/verify_pages_live.py` 验收线上站点。此前 `pages_live_verification.md` 的 25/25 是在 `main` 短暂包含 B 组版本的窗口内测得（见 6.3 说明） |
+| **研究数据导出令牌与持久卷** | C 组/部署人 | 当前公网部署 `ARK_RESEARCH_DB=runtime/public_research.sqlite3`、未配置 `ARK_RESEARCH_EXPORT_TOKEN`，`/api/research/export.csv` 返回 503 属**预期安全行为**；正式研究前由 C 组按合规流程注入令牌并配置持久卷/备份 |
 | 隧道进程常开 / 演示机保持开机联网 | 演示负责人 | 隧道重启会导致公网地址变化，需同步 `api-config.js`；建议演示前用 `runtime/public_url.txt` 核对地址 |
 | 确认演示实例启动参数 | 部署人 | 建议以 `-AppEnv production -TrustProxyHeaders` 启动；本报告编写时只读复核确认 `env=production`，`TRUST_PROXY_HEADERS` 是否为 1 未在证据中记录 |
 | 永久部署平台账号 | 主协调者/负责人 | 注册 Render 或提供云主机后按 DEPLOYMENT.md 部署 |
@@ -404,7 +409,7 @@ ec85032（基线，等待 PR #6 合并）
 | 公网部署验收原始证据 | [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md) | 14 项 HTTPS/TLS/生产模式/CORS 实测 | 答辩材料 |
 | 四模块联调原始证据 | [`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md) | 78+78 项真实请求/响应片段与耗时 | 答辩材料/A 组回归 |
 | 稳定性原始证据 | [`docs/evidence/stability.md`](evidence/stability.md) | 28 项明细与实测数字 | 答辩材料 |
-| 回归测试输出 | [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt) | `76 passed` 全量 pytest 输出 | 答辩材料 |
+| 回归测试输出 | [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt) | pytest 全量输出（第一轮 76 passed；第二轮归档更新为 80 passed，见 9.2） | 答辩材料 |
 | OpenAPI 快照 | [`docs/evidence/openapi.json`](evidence/openapi.json) | 本地导出的 23 条路由与模型 schema（含开发调试路由） | A/C 组联调 |
 | 浏览器验收报告与截图 | [`docs/audit/ui_e2e_report.md`](../docs/audit/ui_e2e_report.md)、`docs/screenshots/{theater,battle,soup,knowledge}.png` | 四模块完整浏览器流程、DOM 断言、35 个 API 请求域名核验 | 答辩 PPT（D 组） |
 | 内部审计报告 | [`docs/audit/frontend_protocol.md`](../docs/audit/frontend_protocol.md)、[`docs/audit/security_findings.md`](../docs/audit/security_findings.md)、[`docs/audit/theater_graph.md`](../docs/audit/theater_graph.md) | 问题清单与证据（含未修复项） | 主协调者/各组排期 |
@@ -429,7 +434,7 @@ ec85032（基线，等待 PR #6 合并）
 2. 四模块端到端联调 **本机 78/78、公网 78/78**；剧场 **9/9 场景**完整通关。
 3. 稳定性测试 **28/28**（冷启动 1355ms、重启恢复 1303ms、并发 120/120、TTL/限流/容量全通过）。
 4. 部署安全：密钥扫描 **0 命中**（87 文件 + 54 提交），安全加固回归 **11/11**，限流 429 / 请求体 413 / 容量 503 / 输入校验 422 均实测有效。
-5. 回归测试 **76 passed**；真实浏览器四模块 UI **4/4 通过**，35 个 API 请求全部走公网域名。
+5. 回归测试 **第一轮 76 passed；第二轮复跑 80 passed（B 76 + C 组 4）**；真实浏览器四模块 UI **4/4 通过**，35 个 API 请求全部走公网域名。
 
 ### 8.4 交接注意事项
 
@@ -440,4 +445,108 @@ ec85032（基线，等待 PR #6 合并）
 
 ---
 
-> 附：本文引用的所有证据文件生成时间集中在 2026-12-06 12:11–12:18（本机时间，UTC+8）；复核命令、原始 JSON 与截图均保留在仓库 `docs/evidence/` 与 `docs/screenshots/` 中，可直接复跑对应脚本重新生成。
+## 9. 第二轮：服务稳定性、API 统一与跨组联合验收（2026-12-06）
+
+> 第二轮（跨组联合验收）在集成分支 `integration/midterm-abc`（HEAD `9cedbac`，统一接线 `ff12be7` 后追加兼容层修复）上完成：把 `main`（`c31d21d`）、A 组最新前端分支（`bbf0e53`）、C 组数据分支（`46f95b3`）合并为一个可运行整体，统一 A/B/C 三组前端 API 地址来源，并完成"真实停服 → 重启 → 前端重连"的故障恢复演练与知识库 × C 组数据链路验收。本章所有数字均来自 `docs/evidence/` 原始证据文件或 git 记录。
+
+### 9.1 任务书四类联合验收标准 checklist
+
+#### ① 公网服务（部署与故障恢复）
+
+| 验收标准 | 实际结论 | 证据 |
+| --- | --- | --- |
+| 公网 API 可通过 HTTPS 访问且为生产模式 | ✅ 公网 HTTPS **14/14**；`env=production`；TLS 1.3；`/docs`、`/redoc`、`/openapi.json`、`/api/games` 均 404；CORS 白名单正确 | [evidence/public_https_verification.md](evidence/public_https_verification.md) |
+| 有明确的部署架构与启动方式（Windows/Linux/环境变量） | ✅ 已交付 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)：架构图、公网地址、启动命令、环境变量、隧道启动/失效判断/重建、后端重启、恢复后验证命令 | 本文档 + [DEPLOYMENT.md](DEPLOYMENT.md) |
+| 可判断服务故障并恢复 | ✅ 停服约 **1 s** 后公网返回 **502**；重启后本机 **0.09 s**、公网 **0.89 s** 恢复 200，**隧道无需重建** | [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md) / `.json` |
+| 恢复后接口与安全策略复验 | ✅ 四模块列表 200（9/5/6/10）+ C 组 notice 200；CORS `ACAO=https://orionfy.github.io`；`/docs` 404 保持 | 同上 §4 |
+| 隧道失效可重建且不影响现有服务 | ✅ 第二条隧道新地址 200，原隧道同时 200；演练后清理并恢复生产地址记录 | 同上 §5 |
+| 恢复后前端可重新连接真实业务 | ✅ 真实浏览器四模块 + 知识库自测 + 研究数据同意/写入/档案读取 **31/31** | [evidence/public_reconnect_check.md](evidence/public_reconnect_check.md) |
+| 公网四模块完整业务回归 | ✅ 公网端到端 **78/78**（剧场 24 / 实战营 19 / 海龟汤 14 / 知识库 13 / 通用 8） | [evidence/e2e_public.md](evidence/e2e_public.md)（以最新文件为准） |
+
+#### ② API 统一（A/B/C 三组）
+
+| 验收标准 | 实际结论 | 证据 |
+| --- | --- | --- |
+| 全站后端地址唯一来源 | ✅ 唯一来源=根目录 `api-config.js`；同时暴露 `ARK_API_CONFIG.baseUrl`、`ArkApiBase`、`ARK_API_BASE_URL` 三个别名；A 组兼容层 `shared/ark-api-config.js` 改为别名同步（不再保存地址/密钥；`9cedbac` 补充页面未加载统一配置时的本机回退） | [API_INTEGRATION.md](API_INTEGRATION.md) §2；`git show ff12be7`、`git show 9cedbac` |
+| 四模块不再硬编码 127.0.0.1 | ✅ 四个模块 `api.js` 与 C 组 `research-client.js` 统一解析链；业务请求地址全部来自配置（仅配置本机回退与本机兜底保留回环字符串，不在公网生效） | 代码审查 + 浏览器断言 |
+| 四模块页面统一配置生效 | ✅ 浏览器逐页断言三别名一致（`config.base/aliasA/aliasC` 同值） | [evidence/joint_ui_check.md](evidence/joint_ui_check.md) |
+| 页面请求全部指向统一后端且无旧地址回环 | ✅ 四模块页面 `/api/` 请求共 **12 个**（每模块 3 个）全部发往集成后端；发往 `127.0.0.1:8000` 的请求 **0**；未捕获 JS 错误 **0** | 同上"汇总请求统计" |
+| C 组研究接口与 B 组训练接口同进程挂载 | ✅ `/api/research/*` 与四模块接口同一 FastAPI 进程；统一错误结构、CORS、限流、请求体限制、安全头继承 | [API_INTEGRATION.md](API_INTEGRATION.md) §5–§7 |
+| 公网恢复后统一配置仍生效 | ✅ 公网重连 31/31：12 个请求全部发往公网隧道地址、回环 0 | [evidence/public_reconnect_check.md](evidence/public_reconnect_check.md) |
+
+#### ③ 知识库整合（知识库 × C 组数据链路）
+
+| 验收标准 | 实际结论 | 证据 |
+| --- | --- | --- |
+| 原有知识库功能不退化 | ✅ 列表 10 主题、详情完整、抽题、交卷判分、评级与逐题复盘全部正常（28/28 中"原有功能/知识库"组） | [evidence/knowledge_data_integration.md](evidence/knowledge_data_integration.md)；[evidence/joint_ui_check.md](evidence/joint_ui_check.md) |
+| 知情同意后知识库训练写入研究数据 | ✅ 服务端 `quiz_id` 会话；同意后产生 started/completed 两条事件并落 SQLite；`correct/total=5/5`、`accuracy=1.0` | 同上"数据写入"5 项 |
+| 未同意/拒绝/撤回逻辑正确 | ✅ 未同意、拒绝均无任何记录但可正常训练；撤回删除该标识全部记录 | 同上"知情同意"7 项 |
+| 进程重启后数据不丢、不重 | ✅ 档案 before=after 完全一致；CSV 318=318；events=2 无重复；重启耗时 **1029.6 ms** | 同上"重启恢复"4 项 + SQLite 快照 |
+| 事件不可伪造、旧客户端兼容 | ✅ 旧事件接口 403；无 `quiz_id`/无匿名标识仍可练习但不形成记录；重复交卷 409 | 同上"异常处理/兼容性"4 项 |
+| 浏览器真实链路可用 | ✅ 知识库自测 + 同意面板 + 结果页 + 档案读取通过（联合 UI 31/31、公网重连 31/31） | 同上；截图 `docs/screenshots/joint_knowledge_consent.png`、`joint_knowledge_result.png` |
+
+#### ④ Git 管理
+
+| 验收标准 | 实际结论 | 证据 |
+| --- | --- | --- |
+| 集成分支完成三方合并且可运行 | ✅ `integration/midterm-abc` = `main c31d21d` + A 组 `bbf0e53` + C 组 `46f95b3`，合并提交 `c396ca0`/`ff2c023`/`f3ad016`，适配提交 `ff12be7`（4 文件 +20/−5）+ 兼容层修复 `9cedbac`（2 文件 +34/−5）；合并后全量测试通过 | `git log --oneline -6`；`git show --stat ff12be7`、`9cedbac` |
+| 未经确认不合并 main | ✅ 集成分支**未合并 main**；B 组分支 `b-group/backend-deploy` 保持 PR #6 评审流程 | `git log -1 integration/midterm-abc`；[DEPLOYMENT.md](DEPLOYMENT.md) §1.2 |
+| B 组改动经 PR #6 评审 | ✅ 第一轮 9 个提交推送至 `origin/b-group/backend-deploy` 并创建 PR #6；第二轮本地分支已合并 `origin/main`（`733033e`）待推送更新 | §6.3、§9.4 |
+| 不伪造证据、工作区状态可核验 | ✅ 本轮证据文件均由脚本真实生成（`scripts/joint_ui_check.py`、`knowledge_data_integration_check.py`、`make_recovery_evidence.py`）；未提交证据基线的运行产物（截图、SQLite）如实标注为本地运行产物 | `git status`；各 `docs/evidence/*.json` 的 `generated_at` |
+
+### 9.2 第二轮测试数字汇总
+
+| 测试项 | 结果 | 证据 |
+| --- | --- | --- |
+| 后端回归测试 `pytest` | **80/80 通过**（B 组 76 + C 组 `test_research.py` 4；`80 passed, 2 warnings`） | 本轮实测（`theater-module/anti-fraud-game`）；归档 [`evidence/pytest_output.txt`](evidence/pytest_output.txt)（`collected 80 items` / `80 passed`）；提交 `ff12be7` 提交信息记录 80/80 |
+| 前端单元测试（Node `--test`） | **4/4 通过**（`tests/ark-progress.test.cjs` 3 项 + `tests/research-client.test.cjs` 1 项） | [`evidence/frontend_unit_tests.txt`](evidence/frontend_unit_tests.txt)（集成提交 `9cedbac` 归档） |
+| 知识库 × C 组数据链路（真实进程+SQLite+重启） | **28/28 通过**（3.2 s） | [evidence/knowledge_data_integration.md](evidence/knowledge_data_integration.md) |
+| 浏览器联合 UI（A×B×C） | **31/31 通过**（集成后端 8001；12 个 API 请求全部指向集成后端） | [evidence/joint_ui_check.md](evidence/joint_ui_check.md) |
+| 公网恢复后前端重连 | **31/31 通过**（真实公网 HTTPS 后端） | [evidence/public_reconnect_check.md](evidence/public_reconnect_check.md) |
+| 公网 HTTPS/TLS/生产模式/CORS | **14/14 通过** | [evidence/public_https_verification.md](evidence/public_https_verification.md) |
+| 公网四模块端到端 | **78/78 通过** | [evidence/e2e_public.md](evidence/e2e_public.md)（以最新文件为准） |
+| 故障恢复演练 | 停服后公网 502（约 1 s）；重启后本机 0.09 s、公网 0.89 s 恢复 200；隧道重建新地址 200 且原隧道未中断 | [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md) |
+
+> ⚠️ 浏览器测试环境限制（如实说明）：本机验收网络无法访问外部 CDN（jsdelivr/Google Fonts/Unsplash）。`scripts/joint_ui_check.py` 在**浏览器层**注入最小 Bootstrap 兜底（`d-none` 等工具类与 Collapse/Modal 空实现），**未修改仓库前端代码**；线上有正常网络的用户不受影响。该限制不影响本轮业务断言。
+
+### 9.3 部署版本说明（第二轮）
+
+- **公网服务当前运行集成分支代码**（B 组后端 + C 组研究数据模块）：集成分支 `integration/midterm-abc`，HEAD `9cedbac`（2026-12-06 14:12:49；后端代码与 `ff12be7` 相同，`9cedbac` 仅改前端兼容层与证据）；公网 `<https://searches-alleged-stay-zshops.trycloudflare.com>` 的 `/api/health` 返回 `env=production`、`/api/research/notice` 返回 `midterm-v1`。
+- **数据环境**：C 组研究数据为 `development` 数据集，`ARK_RESEARCH_DB=runtime/public_research.sqlite3`；未配置 `ARK_RESEARCH_EXPORT_TOKEN`（导出返回 503 属预期安全行为）。
+- **运行方式**：Uvicorn `127.0.0.1:8000`（`APP_ENV=production`、`TRUST_PROXY_HEADERS=1`）+ Cloudflare 快速隧道回源；永久部署配置已备未上线（需平台账号）。
+- **线上前端（GitHub Pages）状态更正**：线上站点由 `main` 构建，当前 `origin/main`=`c31d21d`（A 组 Ark V11）**尚未包含** `api-config.js` / `research-client.js`，从公网打开时四模块仍会请求访问者本机 `127.0.0.1:8000`，业务不可用。此前 `pages_live_verification.md` 的 25/25 是在 `main` 曾短暂包含 B 组版本的窗口内测得；需按 9.4 合并方案合入 `main` 后重新验收（见 7.4）。
+
+### 9.4 PR #6 与分支状态（时效性说明）
+
+| 项目 | 第二轮验收时状态（2026-12-06 下午） |
+| --- | --- |
+| PR #6 | `b-group/backend-deploy` → `main`，<https://github.com/Orionfy/fanzha-ark/pull/6>；此前为 **9 个提交、mergeable clean** |
+| 远端源分支 | `origin/b-group/backend-deploy` = `9393df8` |
+| 本地源分支 | 已合并 `origin/main` 为 `733033e`（**待推送**更新 PR） |
+| `main` | `c31d21d`（A 组 Ark V11 前端发布，不含 B/C/集成分支改动） |
+| 集成分支 | `integration/midterm-abc` = `9cedbac`（含 main + A + C + 统一接线 `ff12be7` + 兼容层修复 `9cedbac`，**未合并 main**；最新以 `git log` 为准） |
+
+> 声明：PR #6 的提交数、是否可合并、最终 HEAD 等随推送变化。**写作与答辩前必须以 PR #6 页面与最新 `git log` 为准**，本文不把该快照当作最终状态；B 组不擅自合并 `main`。
+
+### 9.5 第二轮遗留问题与人工事项
+
+| 事项 | 归属 | 说明 |
+| --- | --- | --- |
+| 合并 PR #6 与集成分支、重新验收线上 Pages | 主协调者/评审人 | 线上 Pages 需 main 包含统一配置后才有公网业务能力；合并后重跑 `scripts/verify_pages_live.py`（此前 25/25 的窗口已过） |
+| 隧道地址同步与机器常开 | 演示负责人 | 隧道重启后需改 `api-config.js` 的 `DEPLOYED_API_BASE` 并发布；演示机需开机联网（见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md) §7） |
+| C 组正式采集合规确认（formal 模式） | C/D 组 | 当前 `development`；正式文案、保留期限、导出授权、`formal` 数据库需合规确认，B 组不擅自开启 |
+| 研究数据持久卷与导出令牌 | C 组/部署人 | 正式部署需持久卷 + 备份；`ARK_RESEARCH_EXPORT_TOKEN` 由平台注入，禁止入库/前端 |
+| 永久部署（固定域名） | 主协调者/负责人 | Render/Docker/Procfile 配置已备，需平台账号；本次未执行（见 [DEPLOYMENT.md](DEPLOYMENT.md) §8） |
+| 已知安全边界与业务遗留 | — | 会话无鉴权（IDOR，当前匿名玩法可接受）、单 worker 限流/会话、48/92 结局未接线、场景 9 报警死配置等仍见第 7 节 |
+
+### 9.6 第二轮新增文档索引
+
+| 文档 | 内容 |
+| --- | --- |
+| [`docs/B_GROUP_DEPLOYMENT.md`](B_GROUP_DEPLOYMENT.md) | 当前服务架构、公网地址、部署代码版本、Windows/Linux 启动、隧道启停/失效判断/重建、后端重启、恢复后验证命令、真实恢复演练记录、局限性与永久部署方案 |
+| [`docs/API_INTEGRATION.md`](API_INTEGRATION.md) | 三组 API 配置统一前差异清单、统一方案（唯一来源+三别名+加载顺序）、职责边界、请求/错误/状态码/CORS/限流约定、接口总表、验证结果、分支与协作事项 |
+| [`docs/KNOWLEDGE_DATA_INTEGRATION.md`](KNOWLEDGE_DATA_INTEGRATION.md) | 知识库原有功能、`quiz_id` 服务端抽题会话、数据记录流程、三表字段、同意/拒绝/撤回逻辑、持久化参数、重启恢复 28/28、浏览器 UI 证据与边界 |
+
+---
+
+> 附：本文引用的所有证据文件生成时间集中在 2026-12-06 12:11–12:18（本机时间，UTC+8）；复核命令、原始 JSON 与截图均保留在仓库 `docs/evidence/` 与 `docs/screenshots/` 中，可直接复跑对应脚本重新生成。第二轮证据生成时间为 2026-12-06 14:02–14:17（UTC+8，以各证据文件最新时间戳为准），见 9.1–9.2 各链接。

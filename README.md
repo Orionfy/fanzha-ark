@@ -303,10 +303,15 @@ B 组（后端开发与部署）在保持原有玩法与数据不变的前提下
 | 文档 | 内容 |
 | --- | --- |
 | [docs/B_GROUP_REPORT.md](docs/B_GROUP_REPORT.md) | B 组技术报告暨部署与跨组联调接口协议（对应 C 组技术报告格式，供中期检查/答辩/跨组交接） |
-| [docs/B_GROUP_ACCEPTANCE.md](docs/B_GROUP_ACCEPTANCE.md) | B 组阶段成果报告（原始状态 / 修改清单 / 部署成果 / 验收结果 / 遗留问题 / 交接材料） |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 公网 API 地址、HTTPS 记录、启动/重启/故障恢复、永久部署方案、环境变量 |
+| [docs/B_GROUP_ACCEPTANCE.md](docs/B_GROUP_ACCEPTANCE.md) | B 组阶段成果报告（原始状态 / 修改清单 / 部署成果 / 验收结果 / 遗留问题 / 交接材料；含第二轮跨组联合验收第 9 节） |
+| [docs/B_GROUP_DEPLOYMENT.md](docs/B_GROUP_DEPLOYMENT.md) | 第二轮部署与故障恢复速查/验收交付件：当前服务架构、公网地址、部署代码版本、启动/隧道/重启/恢复验证、真实恢复演练、局限性与永久部署 |
+| [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md) | A/B/C 三组统一 API 配置与接口协议：统一前差异、唯一地址来源+三别名、脚本加载顺序、职责边界、错误结构/CORS/限流、接口总表与验证结果 |
+| [docs/KNOWLEDGE_DATA_INTEGRATION.md](docs/KNOWLEDGE_DATA_INTEGRATION.md) | 知识库 × C 组研究数据链路：原有功能、`quiz_id` 服务端抽题会话、数据流程、三表字段、同意/拒绝/撤回、重启恢复 28/28、浏览器 UI 证据 |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 公网 API 地址、HTTPS 记录、启动/重启/故障恢复、永久部署方案、环境变量（含 C 组 `ARK_RESEARCH_*` 部署值） |
 | [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | 后端全部接口说明（请求/响应示例、错误码、CORS、限流） |
-| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | B2 四模块联调、B3 稳定性、B4 安全检查的真实测试记录与证据 |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | B2 四模块联调、B3 稳定性、B4 安全检查的真实测试记录与证据；第二轮联合验收测试见第 13 节 |
+
+> 第二轮联合验收（2026-12-06）：公网故障恢复演练通过（停服约 1 s 后 502，重启后公网 0.89 s 恢复 200）、A/B/C API 统一到 `api-config.js`、知识库 × C 组数据链路 28/28、浏览器联合 UI 31/31、`pytest 80/80`。注意：集成分支 `integration/midterm-abc` 尚未合并 `main`，线上 GitHub Pages 需在合并后才是统一新版本（状态以 PR 页面/最新 `git log` 为准）。
 
 常用运维入口：
 

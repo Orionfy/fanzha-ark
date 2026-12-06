@@ -1,11 +1,11 @@
 # 《反诈方舟》后端部署与运维说明（B 组）
 
-- 文档版本：v1.0，2026-12-06
+- 文档版本：v1.1，2026-12-06（v1.0 第一轮 B1–B4；v1.1 补充第二轮集成分支候选版本部署状态与 C 组研究数据部署参数）
 - 适用对象：演示负责人、运维同学、A/C 组联调人员、中期检查答辩材料
 - 代码位置：`theater-module/anti-fraud-game/`（FastAPI 后端）；前端为仓库根目录静态页面
-- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)（阶段成果）、[API_REFERENCE.md](API_REFERENCE.md)（接口）、[TEST_REPORT.md](TEST_REPORT.md)（测试记录）
+- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)（阶段成果）、[API_REFERENCE.md](API_REFERENCE.md)（接口）、[TEST_REPORT.md](TEST_REPORT.md)（测试记录）；第二轮新增：[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)（部署与故障恢复速查/验收交付件）、[API_INTEGRATION.md](API_INTEGRATION.md)（三组统一 API 配置）、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)（知识库 × C 组数据链路）
 
-> 一句话结论：当前后端以 **production 模式**运行在演示机上，经 **Cloudflare 快速隧道**提供公网 HTTPS；地址为 <https://searches-alleged-stay-zshops.trycloudflare.com>（**临时地址，隧道重启后会变化**）。永久部署配置已备好（Render / Docker / Procfile），但尚未实际部署，需要平台账号后人工执行。
+> 一句话结论：当前后端以 **production 模式**运行在演示机上，经 **Cloudflare 快速隧道**提供公网 HTTPS；地址为 <https://searches-alleged-stay-zshops.trycloudflare.com>（**临时地址，隧道重启后会变化**）。**第二轮起公网服务运行的是集成分支 `integration/midterm-abc` 的候选集成版本（B 组后端 + C 组研究数据模块）**，故障恢复速查与演练记录见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)。永久部署配置已备好（Render / Docker / Procfile），但尚未实际部署，需要平台账号后人工执行。
 
 ---
 
@@ -22,30 +22,49 @@ Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycl
         ▼
 本机 Uvicorn：theater-module/anti-fraud-game/api.py（APP_ENV=production）
         └─ /api/health /api/scenarios /api/game/* /api/battle/* /api/soup/* /api/knowledge/*
-           内存会话（theater/battle/soup），无数据库、无外部服务
+           内存会话（theater/battle/soup + 知识库 quiz 会话）
+        └─ /api/research/*（C 组研究数据模块，SQLite 持久化）
 ```
 
 ### 1.2 组件与端口
 
 | 组件 | 运行方式 | 端口 | 说明 |
 | --- | --- | --- | --- |
-| 后端 API | `python -m uvicorn api:app --host 0.0.0.0 --port 8000`，`APP_ENV=production` | 8000 | 主要服务；`/api/health` 用于探活 |
-| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队公网静态站点为 GitHub Pages，**新前端在 `b-group/backend-deploy` 分支并已提交 PR #6，合并后线上站点即为最新版本** |
+| 后端 API | `python -m uvicorn api:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=*`，`APP_ENV=production` | 8000 | 主要服务；`/api/health` 用于探活；同时挂载 C 组 `/api/research/*` |
+| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队公网静态站点为 GitHub Pages。**第二轮统一前端（含 `api-config.js`、`research-client.js`）在集成分支 `integration/midterm-abc`，尚未合入 `main`，线上 Pages 在合并前仍是旧版本**（状态更正见 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) §9.3、§7.4） |
 | 公网 HTTPS 隧道 | `cloudflared tunnel --url http://127.0.0.1:8000` | 出站连接，无本地端口 | 生成 `https://<random>.trycloudflare.com` |
+| C 组研究数据 | 同进程 `/api/research/*` + SQLite | — | 第二轮起随集成分支一起部署；当前部署值见 §1.4 |
 
 ### 1.3 当前公网地址与运行状态
 
 | 项目 | 值 |
 | --- | --- |
 | 公网 API | <https://searches-alleged-stay-zshops.trycloudflare.com> |
+| 运行代码版本 | **集成分支 `integration/midterm-abc` @ `9cedbac`（B 组后端 + C 组研究数据模块，候选集成版本，未合并 `main`；统一接线提交 `ff12be7`，最新以 `git log` 为准）** |
 | 健康检查 | `GET /api/health` → 200，`env=production`，返回 `version=1.0.0`、`uptime_seconds`、三类会话计数 |
 | TLS | TLSv1.3 / `TLS_AES_256_GCM_SHA384`；证书 CN=`trycloudflare.com`，签发者 WE1（Google Trust Services），有效期至 **2027-03-03 23:00:34 GMT** |
 | 生产模式收敛 | `/docs`、`/redoc`、`/openapi.json`、`/api/games` 均返回 404 |
 | CORS | 放行 `https://orionfy.github.io` 与本机开发端口；未知来源不返回 `Access-Control-Allow-Origin` |
+| C 组研究数据 | `/api/research/*` 已挂载；`/api/research/notice` 返回 `version=midterm-v1`；当前 `dataset=development`（详见 §1.4） |
 | 前端连接方式 | 根目录 `api-config.js` 的 `DEPLOYED_API_BASE` 指向该地址；或页面 URL 加 `?api=<地址>` 临时验证 |
-| 线上前端站点 | <https://orionfy.github.io/fanzha-ark/>（GitHub Pages，`main` 分支，已包含 `api-config.js`；从公网打开时默认直接连上面的公网 API，无需本机后端） |
+| 线上前端站点 | <https://orionfy.github.io/fanzha-ark/>（GitHub Pages，由 `main` 构建）。当前 `origin/main`=`c31d21d`（A 组 Ark V11）**尚未包含**统一 API 配置（`api-config.js`/`research-client.js`），公网打开四模块仍请求访问者本机 `127.0.0.1:8000`——需按 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) §9.4 的合并方案合入 `main` 后重新验收 |
 
 > 临时地址以演示时 `runtime/public_url.txt` 或 `scripts/start_public_tunnel.ps1` 的终端输出为准；地址每次隧道重启都会变化。
+
+### 1.4 第二轮部署补充：集成分支候选版本与 C 组研究数据
+
+> 第二轮（跨组联合验收）把 `main`、A 组前端分支、C 组数据分支合并为集成分支 `integration/midterm-abc` 后，公网 8000 实例**已按该集成分支代码运行**（B+C）。完整的架构速查、启动/重启/隧道恢复命令见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)；真实故障恢复演练记录见 [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md)。
+
+补充部署事实（2026-12-06 第二轮实测）：
+
+| 项目 | 当前值 | 说明 |
+| --- | --- | --- |
+| 集成分支 | `integration/midterm-abc` @ `9cedbac`（合并 `main c31d21d`、A 组 `bbf0e53`、C 组 `46f95b3`；统一接线 `ff12be7` + 兼容层修复 `9cedbac`） | 未合并 `main`（遵守"未经确认不合并 main"）；最新状态以 `git log`/PR 页面为准 |
+| 故障恢复实测 | 停服约 1 s 后公网 502；重启后本机 **0.09 s**、公网 **0.89 s** 恢复 200；隧道无需重建 | [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md) |
+| 恢复后前端重连 | 真实浏览器 **31/31** 通过（四模块统一配置生效） | [evidence/public_reconnect_check.md](evidence/public_reconnect_check.md) |
+| `ARK_RESEARCH_DB` | `runtime/public_research.sqlite3`（本地运行产物，不入库） | C 组 SQLite 持久化路径；正式部署需持久卷 |
+| `ARK_RESEARCH_MODE` | 未设置（默认 `development`） | `formal` 需合规确认后才可启用；development/formal 必须独立数据库 |
+| `ARK_RESEARCH_EXPORT_TOKEN` | **未配置** | `/api/research/export.csv` 返回 **503「导出未配置」属预期安全行为**，不是故障；正式导出前由 C 组/部署人注入令牌 |
 
 ---
 
@@ -235,6 +254,9 @@ cloudflared tunnel --url http://127.0.0.1:8000 --no-autoupdate
 | `TRUST_PROXY_HEADERS` | `0` | 是否信任反代/隧道注入的 `CF-Connecting-IP`/`X-Forwarded-For` 头 | **隧道/反代后设 `1`**；仅当前置反代是唯一入口时开启 |
 | `ENABLE_DOCS` | production 下 `0` | 是否开放 `/docs`、`/redoc`、`/openapi.json` | 生产保持关闭 |
 | `ENABLE_DEBUG_ENDPOINTS` | production 下 `0` | 是否开放调试查询接口 `/api/games`（会暴露内存会话 ID） | 生产保持关闭 |
+| `ARK_RESEARCH_DB` | 默认 `~/.local/share/fanzha-ark/{development,formal}.sqlite3`；**当前部署 `runtime/public_research.sqlite3`** | C 组研究数据 SQLite 路径（同进程 `/api/research/*`） | 持久卷 + 权限 0600，不得位于静态公开目录 |
+| `ARK_RESEARCH_MODE` | `development`（默认，当前未设置） | 数据集标记；`formal` 为正式研究环境 | **当前保持 development**；formal 需合规确认 + 独立数据库 |
+| `ARK_RESEARCH_EXPORT_TOKEN` | 未配置（当前） | 研究数据 CSV 导出授权令牌；未配置时 `/api/research/export.csv` 返回 **503（预期安全行为）** | 由部署平台密钥注入，禁止入库/前端/URL |
 
 > 重要：`TRUST_PROXY_HEADERS=1` 时，若后端可被绕过反代直连，则客户端可伪造 `X-Forwarded-For` 绕过限流。仅当"反代/隧道是唯一入口"时开启。
 
@@ -303,6 +325,8 @@ APP_ENV=production TRUST_PROXY_HEADERS=1 bash scripts/start_backend.sh 8000
 | 请求返回 413 | 请求体超过 64KB | 检查前端是否误传大字段；必要时调高 `MAX_REQUEST_BYTES` |
 | 建局返回 503 | 内存会话达到 `MAX_SESSIONS=2000` | 等待 TTL 回收或重启后端；检查是否有异常脚本持续建局 |
 | 重启/演示中途对局 404、前端提示重新开始 | 后端重启或 TTL 到期会清空内存会话（预期行为） | 重新开局即可；无持久化数据损失（持久化研究数据由 C 组负责） |
+| `/api/research/export.csv` 返回 503「导出未配置」 | `ARK_RESEARCH_EXPORT_TOKEN` 未配置（当前部署即如此） | **预期安全行为，不是故障**；正式导出前注入令牌（见 §5） |
+| `/api/research/*` 返回 503/5xx 或研究数据不落库 | SQLite 路径不可写/磁盘满/权限问题 | 检查 `ARK_RESEARCH_DB` 目录权限与剩余空间；训练功能不受影响（研究存储失败不阻断学习） |
 | `/docs` 打不开 | production 模式已关闭，属预期 | 本地开发时用 `development` 模式启动 |
 
 ---
@@ -365,8 +389,14 @@ cd theater-module\anti-fraud-game
 
 # 回归测试
 .\.venv\Scripts\python.exe -m pytest -q
+
+# 第二轮联合验收（集成分支）
+.\.venv\Scripts\python.exe ..\..\scripts\knowledge_data_integration_check.py   # 知识库×C组数据链路 28 项
+.\.venv\Scripts\python.exe ..\..\scripts\joint_ui_check.py --help               # 浏览器联合 UI 31 项（5500+8001）
+.\.venv\Scripts\python.exe ..\..\scripts\verify_public.py --base-url https://<公网地址>   # 公网 HTTPS 14 项
+.\.venv\Scripts\python.exe ..\..\scripts\e2e_full_flow.py --base-url https://<公网地址>   # 公网 E2E 78 项
 ```
 
 ---
 
-> 证据索引：公网 HTTPS 14/14 → [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)；联调 78/78 → [`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md)；稳定性 28/28 → [`docs/evidence/stability.md`](evidence/stability.md)；回归 76 passed → [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt)。
+> 证据索引：公网 HTTPS 14/14 → [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)；联调 78/78 → [`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md)；稳定性 28/28 → [`docs/evidence/stability.md`](evidence/stability.md)；回归 pytest（第一轮 76 passed；第二轮 80 passed，含 C 组 4 项）→ [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt)；**第二轮**：故障恢复演练 → [`docs/evidence/deployment_recovery_drill.md`](evidence/deployment_recovery_drill.md)、知识库×C组数据链路 28/28 → [`docs/evidence/knowledge_data_integration.md`](evidence/knowledge_data_integration.md)、联合 UI 31/31 → [`docs/evidence/joint_ui_check.md`](evidence/joint_ui_check.md)、公网重连 31/31 → [`docs/evidence/public_reconnect_check.md`](evidence/public_reconnect_check.md)；第二轮回归明细见 [TEST_REPORT.md](TEST_REPORT.md) §13。
