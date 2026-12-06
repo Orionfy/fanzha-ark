@@ -1,0 +1,31 @@
+# Render 蓝图：把后端 API 部署为永久公网服务（需要人工注册 Render 账号并授权 GitHub 仓库）
+# 使用方式：
+#   1) 注册 https://render.com 并绑定 GitHub 账号；
+#   2) New → Blueprint → 选择 Orionfy/fanzha-ark 仓库，Render 自动读取本文件；
+#   3) 部署完成后把 Render 分配的 https://xxx.onrender.com 地址填入 api-config.js 的 DEPLOYED_API_BASE。
+# 说明：
+#   - 免费实例闲置一段时间会休眠，首次唤醒需数十秒（演示前先访问 /api/health 预热）；
+#   - 内存会话在实例休眠/重启后丢失，属预期行为（与 C 组数据持久化边界无关）。
+services:
+  - type: web
+    name: fanzha-ark-api
+    runtime: python
+    plan: free
+    rootDir: theater-module/anti-fraud-game
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: TRUST_PROXY_HEADERS
+        value: "1"
+      # 前端来源：GitHub Pages 站点（自定义域名时改为实际域名）
+      - key: CORS_ORIGINS
+        value: https://orionfy.github.io
+      # 可选：收紧限流（默认 600/min 已满足课堂演示）
+      # - key: RATE_LIMIT_PER_MINUTE
+      #   value: "300"

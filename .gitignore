@@ -27,3 +27,11 @@ __pycache__/
 *.log
 tmp/
 .temp/
+
+# B组本地运行产物与审计草稿（不提交）
+runtime/
+.pid/
+_audit/
+.env
+.env.*
+!.env.example
