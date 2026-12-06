@@ -281,7 +281,7 @@ $env:PYTHONIOENCODING="utf-8"
 
 6.1–6.5 用 `?api=<公网地址>` 显式指定后端；本节验证**线上站点默认配置**（答辩同学直接打开线上网址、不附加任何参数）即可连上公网后端。
 
-- 线上站点：`https://orionfy.github.io/fanzha-ark/`（`main` 分支 GitHub Pages）
+- 线上站点：`https://orionfy.github.io/fanzha-ark/`（`main` 分支 GitHub Pages）；验收时 `main` 曾包含新前端版本，为遵循 PR 评审流程随后回退到基线，**PR #6 合并后线上自动恢复最新版本**；本节证据为当时的真实运行结果。
 - 脚本：`scripts/verify_pages_live.py`（Playwright + 本机 Chrome，真实浏览器）
 - 执行命令：
 
@@ -480,7 +480,7 @@ collected 76 items
 ## 12. 结论
 
 - **B2 达标**：四大模块在本机与公网 HTTPS 各 78/78 项通过，剧场 9/9 场景完整通关，真实浏览器四模块 4/4 通过、35 个 API 请求全部指向公网域名。
-- **B1 达标（临时隧道形态）**：公网 HTTPS 验收 14/14；代码已合入 `main` 并推送，线上 GitHub Pages 用默认配置（`source=deployed`，无 `?api=`）打开四模块页面 25/25 通过，全部 `/api/` 请求指向公网 HTTPS 后端。
+- **B1 达标（临时隧道形态）**：公网 HTTPS 验收 14/14；前端改动已推送 `b-group/backend-deploy` 并创建 PR #6，线上 GitHub Pages 用默认配置（`source=deployed`，无 `?api=`）打开四模块页面 25/25 通过（验收时 `main` 含该版本，PR 合并后线上恢复最新），全部 `/api/` 请求指向公网 HTTPS 后端。
 - **B3 达标**：稳定性 28/28 项通过，启动/重启/故障恢复/TTL/限流/容量/隔离/日志隐私均有实测记录，启动与恢复说明见 [DEPLOYMENT.md](DEPLOYMENT.md)。
 - **B4 达标**：密钥扫描 0 命中；请求限制（413/429/503）、输入校验（422 不回显、非法字符拒绝）、错误处理（统一 JSON、500 不泄露堆栈）、生产收敛（docs/调试接口关闭、CORS 白名单）均经真实探测或回归测试验证。
 - **遗留事项**：永久公网部署（需平台账号）、会话鉴权（可接受风险）、48/92 结局接线与场景 9 报警配置（业务数据）、部分前端体验问题（A 组）——均已如实记录在 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) 第 7 节。

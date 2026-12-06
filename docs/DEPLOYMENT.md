@@ -30,7 +30,7 @@ Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycl
 | 组件 | 运行方式 | 端口 | 说明 |
 | --- | --- | --- | --- |
 | 后端 API | `python -m uvicorn api:app --host 0.0.0.0 --port 8000`，`APP_ENV=production` | 8000 | 主要服务；`/api/health` 用于探活 |
-| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队公网静态站点为 GitHub Pages，**新前端已合入 `main` 并推送，线上站点即为最新版本** |
+| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队公网静态站点为 GitHub Pages，**新前端在 `b-group/backend-deploy` 分支并已提交 PR #6，合并后线上站点即为最新版本** |
 | 公网 HTTPS 隧道 | `cloudflared tunnel --url http://127.0.0.1:8000` | 出站连接，无本地端口 | 生成 `https://<random>.trycloudflare.com` |
 
 ### 1.3 当前公网地址与运行状态
@@ -166,7 +166,7 @@ cd fanzha-ark
 
 ### 3.6 线上 GitHub Pages 前端验收（默认配置，不带 `?api=`）
 
-后端与前端推送 `main` 后，用真实浏览器验证「普通访问者打开线上网址即可用」：
+在 PR #6 合并、GitHub Pages 重新构建后（或合并前的验收窗口内），用真实浏览器验证「普通访问者打开线上网址即可用」：
 
 ```powershell
 cd fanzha-ark

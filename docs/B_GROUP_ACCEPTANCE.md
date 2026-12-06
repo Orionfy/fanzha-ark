@@ -183,7 +183,7 @@
 - 前端 API 地址已统一到根目录 `api-config.js`，四个 `api.js` 不再出现 `127.0.0.1` 硬编码（git 提交 `589a1d3`）。
 - **真实浏览器验证**（Playwright + 本机 Chrome，2026-12-06 12:18–12:23）：四模块页面经 `?api=<公网地址>` 指向公网后端，浏览器监听到的 **35 个 `/api/` 请求全部发往 `searches-alleged-stay-zshops.trycloudflare.com`，0 个发往 127.0.0.1/localhost**；四模块完整流程 4/4 通过，无 HTTP≥400 的 API 请求、无未捕获 JS 异常；附加项首页为纯静态聚合页、无 API 依赖，渲染正常（2/2 步断言通过）。详见 [`docs/audit/ui_e2e_report.md`](../docs/audit/ui_e2e_report.md) 与第 4 节截图。
 - 本机开发场景下（`localhost`/`127.0.0.1` 打开页面）自动回退本机 `http://127.0.0.1:8000`，无需改代码。
-- **线上 GitHub Pages 默认配置验证（2026-12-06 12:30）**：代码合入 `main` 并推送后，GitHub Pages 已更新为包含 `api-config.js` 的新版本（线上 `theater.html` 不再出现 `127.0.0.1`）。真实浏览器**不附加任何 `?api=` 参数**打开线上四模块页面，`window.ARK_API_CONFIG.source=deployed`，页面列表数据分别来自公网后端的 9/5/6/10 条记录，25/25 项检查通过，全部 `/api/` 请求发往公网 HTTPS 后端；证据 [`docs/evidence/pages_live_verification.md`](../docs/evidence/pages_live_verification.md)，截图 `docs/screenshots/pages_live_*.png`。
+- **线上 GitHub Pages 默认配置验证（2026-12-06 12:30）**：验收时 `main` 已包含新前端（GitHub Pages 已构建包含 `api-config.js` 的新版本，线上 `theater.html` 不再出现 `127.0.0.1`）。真实浏览器**不附加任何 `?api=` 参数**打开线上四模块页面，`window.ARK_API_CONFIG.source=deployed`，页面列表数据分别来自公网后端的 9/5/6/10 条记录，25/25 项检查通过，全部 `/api/` 请求发往公网 HTTPS 后端；证据 [`docs/evidence/pages_live_verification.md`](../docs/evidence/pages_live_verification.md)，截图 `docs/screenshots/pages_live_*.png`。为遵循"分支 + PR 合并"的团队流程，验收后已将代码整理为 PR #6 等待合并（`main` 已回退到基线，见第 6 节）；PR 合并后线上站点自动恢复为该最新版本。
 
 ### 3.4 启动 / 重启命令（摘要，完整版见 DEPLOYMENT.md）
 
@@ -290,9 +290,10 @@ APP_ENV=production bash scripts/start_backend.sh 8000
 ### 6.1 分支与提交
 
 - 分支：`b-group/backend-deploy`（从 `main` @ `ec85032` 检出）；远端 `origin = https://github.com/Orionfy/fanzha-ark.git`。
-- 本组提交（`git log --oneline main`，含合入 main 的提交）：
+- 本组提交（`b-group/backend-deploy` 分支，`git log --oneline ec85032..b-group/backend-deploy`）：
 
 ```text
+3fe5e7c test/docs: 线上 GitHub Pages 默认配置验收与 Git 推送信息补记
 146ea47 docs: 新增 B 组验收文档并更新 README
 d8ba264 test: 四模块 E2E、稳定性、公网 HTTPS 与浏览器 UI 验收脚本及证据
 1996d04 feat(deploy): 依赖清单、启动/重启脚本与公网部署配置
@@ -301,35 +302,38 @@ d8ba264 test: 四模块 E2E、稳定性、公网 HTTPS 与浏览器 UI 验收脚
 9c47547 fix(backend): 兼容 Python 3.10 的 typing.assert_never 导入
 ```
 
-> 上表为功能/测试/文档主体提交（`main` 已推送至 `146ea47`）。在其之后还有一个仅含「线上 Pages 验收脚本 + 证据 + 文档补记」的提交，最终 HEAD 以 `git log --oneline origin/main` 为准。
+> 该分支已推送 `origin/b-group/backend-deploy`，并已创建 **PR #6**（<https://github.com/Orionfy/fanzha-ark/pull/6>）请求合并到 `main`。`main` 保持基线 `ec85032` 不含本组改动，等待评审合并；PR 合并后以 GitHub 合并提交为准。
 
-- 相对基线 `main` 的累计变更（`git diff --shortstat ec85032 146ea47`）：**64 个文件、+14391/−58**（含新增 `config.py`、`middleware.py`、`capacity.py`、`text_validation.py`、`api-config.js`、依赖清单、`deploy/`、`scripts/`、四份验收文档、证据与截图、测试文件）。
+- 相对基线 `main` 的累计变更（`git diff --shortstat ec85032 b-group/backend-deploy`）：**72 个文件、+14864/−58**（含新增 `config.py`、`middleware.py`、`capacity.py`、`text_validation.py`、`api-config.js`、依赖清单、`deploy/`、`scripts/`、四份验收文档、证据与截图、测试文件）。
 - 关键文件修改清单（详见 2.1–2.4 与各提交 `git show --stat`）：
   - 后端：`api.py`、`config.py`、`middleware.py`、`capacity.py`、`text_validation.py`、`battle/router.py`、`soup/router.py`、`knowledge/router.py`、`knowledge/engine.py`、`battle/intent.py`、`battle/engine.py`；
   - 前端（仅部署配置）：`api-config.js`、4 个 `js/api.js`、4 个模块 HTML；
   - 工程化：`requirements.txt`、`requirements-dev.txt`、`deploy/requirements.lock.txt`、`Procfile`、`.env.example`、`.gitignore`、`deploy/{Dockerfile,render.yaml,README.md}`、`scripts/{setup_backend.ps1,start_backend.ps1,start_backend.sh,start_public_tunnel.ps1}`、`tests/test_security_hardening.py`、`tests/test_soup.py`。
 
-### 6.2 工作区状态（2026-12-06 12:32 最终核对）
+### 6.2 工作区状态（2026-12-06 12:42 最终核对）
 
 ```text
 $ git status --short
 （空，工作区干净）
-$ git log --oneline -1
-（以远程 main 最新提交为准；功能/文档主体为 146ea47）
+$ git log --oneline -1 b-group/backend-deploy
+3fe5e7c test/docs: 线上 GitHub Pages 默认配置验收与 Git 推送信息补记
+$ git rev-parse main origin/main
+ec85032（基线，等待 PR #6 合并）
 ```
 
-> 编写本报告初稿时（12:19）工作区仍有 `README.md` 与 `docs/`、测试脚本待提交；这些内容已由主协调者以「测试脚本与验收证据」「验收文档」两个提交入库，并快进合并至 `main` 后推送。`runtime/`、`_audit/` 仍为本地运行产物与审计草稿（已 gitignore）；`_audit` 中三份审计报告与 UI 报告已复制到 `docs/audit/` 随仓库入库，便于核验。
+> 编写本报告初稿时（12:19）工作区仍有 `README.md` 与 `docs/`、测试脚本待提交；这些内容已由主协调者以「测试脚本与验收证据」「验收文档」等提交入库到 `b-group/backend-deploy` 分支并推送。按团队评审流程，`main` 保持基线 `ec85032`，通过 PR #6 合并。`runtime/`、`_audit/` 仍为本地运行产物与审计草稿（已 gitignore）；`_audit` 中三份审计报告与 UI 报告已复制到 `docs/audit/` 随仓库入库，便于核验。
 
 ### 6.3 推送与最终 HEAD（已补记）
 
 | 补记项 | 填写内容 |
 | --- | --- |
-| 功能/文档主体最终 HEAD | `146ea4737f7285ee83ef58a658a18d74a1d3b01d`（提交信息 `docs: 新增 B 组验收文档并更新 README`） |
-| 推送的目标分支与远程仓库 | `origin/main` 与 `origin/b-group/backend-deploy`（两者指向同一提交，均为快进） |
-| 推送时间 | 2026-12-06 12:25（UTC+8）；随后追加「线上 Pages 验收脚本 + 证据 + 文档补记」提交并再次推送 |
-| 是否存在合并冲突/追加修改 | 无冲突：`main` 由 `ec85032` 快进到 `146ea47`（本地与远程 main 在推送前一致，未覆盖他人提交）；追加提交仅新增验收脚本、证据与文档补记，不改业务代码 |
-| 推送后复验（`/api/health`、四模块列表接口） | 公网 HTTPS 14/14（`docs/evidence/public_https_verification.md`）；线上 GitHub Pages 默认配置四模块 25/25（`docs/evidence/pages_live_verification.md`） |
-| 最终 HEAD | 以 `git log --oneline origin/main` 为准（主体提交 `146ea47` + 1 个文档/验收脚本补记提交） |
+| 分支最终 HEAD | `3fe5e7c8add00eabab7b60011b861f503b9977a1`（`b-group/backend-deploy` 最新提交：线上 Pages 验收脚本与文档补记） |
+| 推送的目标分支与远程仓库 | `origin/b-group/backend-deploy`（已推送）；`main` 保持基线 `ec85032`，不再直接推送，改由合并请求合入 |
+| 合并请求 | **PR #6**：<https://github.com/Orionfy/fanzha-ark/pull/6>（`b-group/backend-deploy` → `main`，含本组全部提交与验收文档；文件与行数明细以 PR 页面统计为准） |
+| 推送/创建 PR 时间 | 2026-12-06 12:25–12:42（UTC+8） |
+| 是否存在合并冲突/追加修改 | 无冲突。为遵循「分支 + PR 合并」流程，创建 PR 前已将 `main` 从先前直接推送的 `3fe5e7c` 回退到基线 `ec85032`（仅回退本组自己的直接推送，未覆盖任何他人提交）；本组全部改动完整保留在 `b-group/backend-deploy` 分支与 PR #6 中 |
+| 推送后复验（`/api/health`、四模块列表接口） | 公网 HTTPS 14/14（`docs/evidence/public_https_verification.md`）；线上 GitHub Pages 默认配置四模块 25/25（`docs/evidence/pages_live_verification.md`，验收时 `main` 曾包含该版本） |
+| 最终 HEAD | 合并前：分支 `3fe5e7c`、`main` `ec85032`；合并后以 PR #6 页面/合并提交为准 |
 
 ---
 
@@ -345,7 +349,7 @@ $ git log --oneline -1
 - B4 部署安全：密钥扫描 0 命中、请求限制/输入校验/错误处理/生产收敛均实测有效，安全回归 11/11。
 - 修复审计 P2-1（知识库 summary 搜索）、P2-2（前端硬编码地址）、P3-1（GET 预检）与 Python 3.10 兼容性阻塞。
 - `pytest` 76 passed 回归通过；前端 API 地址统一为 `api-config.js`。
-- Git 分支/主体提交已推送 `origin/main` 与 `origin/b-group/backend-deploy`（快进，无冲突）；线上 GitHub Pages 更新后按默认配置（无 `?api=`）验收 25/25 通过。
+- Git：全部改动提交到 `b-group/backend-deploy` 分支并推送远程，已创建合并请求 **PR #6**（`b-group/backend-deploy` → `main`）；PR 合并后线上 GitHub Pages 自动恢复最新前端版本（验收期间已实测默认配置 25/25 通过）。
 
 ### 7.2 部分完成
 
@@ -367,6 +371,7 @@ $ git log --oneline -1
 
 | 事项 | 操作人 | 说明 |
 | --- | --- | --- |
+| **审核并合并 PR #6** | 负责人/评审人 | <https://github.com/Orionfy/fanzha-ark/pull/6>；当前 `main` 为基线版本，PR 合并后线上 GitHub Pages 自动更新为最新前端（含 `api-config.js`） |
 | 隧道进程常开 / 演示机保持开机联网 | 演示负责人 | 隧道重启会导致公网地址变化，需同步 `api-config.js`；建议演示前用 `runtime/public_url.txt` 核对地址 |
 | 确认演示实例启动参数 | 部署人 | 建议以 `-AppEnv production -TrustProxyHeaders` 启动；本报告编写时只读复核确认 `env=production`，`TRUST_PROXY_HEADERS` 是否为 1 未在证据中记录 |
 | 永久部署平台账号 | 主协调者/负责人 | 注册 Render 或提供云主机后按 DEPLOYMENT.md 部署 |
