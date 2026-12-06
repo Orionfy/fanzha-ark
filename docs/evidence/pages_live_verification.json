@@ -1,0 +1,134 @@
+{
+  "generated_at": "2026-12-06T12:30:06+08:00",
+  "pages_url": "https://orionfy.github.io/fanzha-ark",
+  "deployed_api": "https://searches-alleged-stay-zshops.trycloudflare.com",
+  "total": 25,
+  "passed": 25,
+  "checks": [
+    {
+      "name": "线上 api-config.js 可访问且声明公网后端",
+      "ok": true,
+      "detail": "DEPLOYED_API_BASE=https://searches-alleged-stay-zshops.trycloudflare.com"
+    },
+    {
+      "name": "闯关剧场：页面加载后 API base 为公网默认地址",
+      "ok": true,
+      "detail": "config={'baseUrl': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'deployed'}"
+    },
+    {
+      "name": "闯关剧场：列表数据来自公网后端（9 条）",
+      "ok": true,
+      "detail": "选择器 .scenario-card 命中 9 条"
+    },
+    {
+      "name": "闯关剧场：/api/ 请求全部发往公网后端且无失败",
+      "ok": true,
+      "detail": "api请求=1 失败=0 错误域名=0 回环=0 示例=[{'url': 'https://searches-alleged-stay-zshops.trycloudflare.com/api/scenarios', 'status': 200}]"
+    },
+    {
+      "name": "闯关剧场：无未捕获 JS 报错",
+      "ok": true,
+      "detail": "console.error=[]"
+    },
+    {
+      "name": "闯关剧场：无非 favicon 静态资源 4xx",
+      "ok": true,
+      "detail": "favicon 404 属已知轻微问题；其它静态 4xx=[]"
+    },
+    {
+      "name": "闯关剧场：线上截图已保存",
+      "ok": true,
+      "detail": "docs\\screenshots\\pages_live_theater.png (402846 bytes)"
+    },
+    {
+      "name": "话术实战营：页面加载后 API base 为公网默认地址",
+      "ok": true,
+      "detail": "config={'baseUrl': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'deployed'}"
+    },
+    {
+      "name": "话术实战营：列表数据来自公网后端（5 条）",
+      "ok": true,
+      "detail": "选择器 .script-card 命中 5 条"
+    },
+    {
+      "name": "话术实战营：/api/ 请求全部发往公网后端且无失败",
+      "ok": true,
+      "detail": "api请求=1 失败=0 错误域名=0 回环=0 示例=[{'url': 'https://searches-alleged-stay-zshops.trycloudflare.com/api/battle/scenarios', 'status': 200}]"
+    },
+    {
+      "name": "话术实战营：无未捕获 JS 报错",
+      "ok": true,
+      "detail": "console.error=[]"
+    },
+    {
+      "name": "话术实战营：无非 favicon 静态资源 4xx",
+      "ok": true,
+      "detail": "favicon 404 属已知轻微问题；其它静态 4xx=[]"
+    },
+    {
+      "name": "话术实战营：线上截图已保存",
+      "ok": true,
+      "detail": "docs\\screenshots\\pages_live_battle.png (787315 bytes)"
+    },
+    {
+      "name": "反诈海龟汤：页面加载后 API base 为公网默认地址",
+      "ok": true,
+      "detail": "config={'baseUrl': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'deployed'}"
+    },
+    {
+      "name": "反诈海龟汤：列表数据来自公网后端（6 条）",
+      "ok": true,
+      "detail": "选择器 .puzzle-card, .soup-puzzle-card 命中 6 条"
+    },
+    {
+      "name": "反诈海龟汤：/api/ 请求全部发往公网后端且无失败",
+      "ok": true,
+      "detail": "api请求=1 失败=0 错误域名=0 回环=0 示例=[{'url': 'https://searches-alleged-stay-zshops.trycloudflare.com/api/soup/puzzles', 'status': 200}]"
+    },
+    {
+      "name": "反诈海龟汤：无未捕获 JS 报错",
+      "ok": true,
+      "detail": "console.error=[]"
+    },
+    {
+      "name": "反诈海龟汤：无非 favicon 静态资源 4xx",
+      "ok": true,
+      "detail": "favicon 404 属已知轻微问题；其它静态 4xx=[]"
+    },
+    {
+      "name": "反诈海龟汤：线上截图已保存",
+      "ok": true,
+      "detail": "docs\\screenshots\\pages_live_soup.png (272505 bytes)"
+    },
+    {
+      "name": "反诈知识库：页面加载后 API base 为公网默认地址",
+      "ok": true,
+      "detail": "config={'baseUrl': 'https://searches-alleged-stay-zshops.trycloudflare.com', 'source': 'deployed'}"
+    },
+    {
+      "name": "反诈知识库：列表数据来自公网后端（10 条）",
+      "ok": true,
+      "detail": "选择器 [class*='topic-card'] 命中 10 条"
+    },
+    {
+      "name": "反诈知识库：/api/ 请求全部发往公网后端且无失败",
+      "ok": true,
+      "detail": "api请求=1 失败=0 错误域名=0 回环=0 示例=[{'url': 'https://searches-alleged-stay-zshops.trycloudflare.com/api/knowledge/topics', 'status': 200}]"
+    },
+    {
+      "name": "反诈知识库：无未捕获 JS 报错",
+      "ok": true,
+      "detail": "console.error=[]"
+    },
+    {
+      "name": "反诈知识库：无非 favicon 静态资源 4xx",
+      "ok": true,
+      "detail": "favicon 404 属已知轻微问题；其它静态 4xx=[]"
+    },
+    {
+      "name": "反诈知识库：线上截图已保存",
+      "ok": true,
+      "detail": "docs\\screenshots\\pages_live_knowledge.png (488971 bytes)"
+    }
+  ]
+}

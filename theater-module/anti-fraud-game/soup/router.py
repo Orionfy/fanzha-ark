@@ -1,7 +1,10 @@
 """反诈海龟汤 · API 路由（/api/soup/*）。"""
 
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, HTTPException, Header
+from research import track_training
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from text_validation import ensure_safe_text
 
 from .engine import (
     PuzzleNotFoundError,
@@ -28,6 +31,11 @@ class AskRequest(BaseModel):
 
     text: str = Field(min_length=1, max_length=200)
 
+    @field_validator("text")
+    @classmethod
+    def _validate_text(cls, value: str) -> str:
+        return ensure_safe_text(value)
+
 
 class PuzzleListResponse(BaseModel):
     model_config = ConfigDict(frozen=True)
@@ -51,10 +59,12 @@ async def get_puzzles() -> PuzzleListResponse:
 
 
 @router.post("/start")
-async def start(request: StartRequest):
+async def start(request: StartRequest, x_anonymous_id: str | None = Header(default=None)):
     """开始解谜：返回汤面 + 线索进度"""
     try:
-        return start_session(request.puzzle_id)
+        result = start_session(request.puzzle_id)
+        track_training('soup', result.session_id, 'started', x_anonymous_id)
+        return result
     except PuzzleNotFoundError as error:
         raise HTTPException(status_code=400, detail="谜题不存在") from error
 
@@ -86,10 +96,12 @@ async def hint(session_id: str):
 
 
 @router.post("/{session_id}/reveal")
-async def reveal(session_id: str):
+async def reveal(session_id: str, x_anonymous_id: str | None = Header(default=None)):
     """揭晓汤底：完整还原 + 线索复盘 + 侦探评级"""
     try:
-        return reveal_answer(session_id)
+        result = reveal_answer(session_id)
+        track_training('soup', session_id, 'completed', x_anonymous_id)
+        return result
     except SoupNotFoundError as error:
         raise HTTPException(status_code=404, detail="解谜会话不存在") from error
     except SoupFinishedError as error:
@@ -99,10 +111,11 @@ async def reveal(session_id: str):
 
 
 @router.delete("/{session_id}", response_model=MessageResponse)
-async def remove(session_id: str) -> MessageResponse:
+async def remove(session_id: str, x_anonymous_id: str | None = Header(default=None)) -> MessageResponse:
     """退出解谜，清理会话"""
     try:
         delete_session(session_id)
+        track_training('soup', session_id, 'aborted', x_anonymous_id)
     except SoupNotFoundError as error:
         raise HTTPException(status_code=404, detail="解谜会话不存在") from error
     return MessageResponse(message="解谜已结束")

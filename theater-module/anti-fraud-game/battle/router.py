@@ -1,5 +1,8 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, HTTPException, Header
+from research import track_training
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from text_validation import ensure_safe_text
 
 from .engine import (
     BattleFinishedError,
@@ -20,11 +23,21 @@ class StartRequest(BaseModel):
     scenario_id: str
     player_name: str = Field(min_length=1, max_length=10)
 
+    @field_validator("player_name")
+    @classmethod
+    def _validate_player_name(cls, value: str) -> str:
+        return ensure_safe_text(value)
+
 
 class ReplyRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     text: str = Field(min_length=1, max_length=500)
+
+    @field_validator("text")
+    @classmethod
+    def _validate_text(cls, value: str) -> str:
+        return ensure_safe_text(value)
 
 
 class ScenarioSummary(BaseModel):
@@ -73,17 +86,22 @@ async def get_battle_scenarios() -> ScenarioListResponse:
 
 
 @router.post("/start", response_model=BattleState)
-async def start(request: StartRequest) -> BattleState:
+async def start(request: StartRequest, x_anonymous_id: str | None = Header(default=None)) -> BattleState:
     try:
-        return start_battle(request.scenario_id, request.player_name)
+        result = start_battle(request.scenario_id, request.player_name)
+        track_training('battle', result.battle_id, 'started', x_anonymous_id)
+        return result
     except ScenarioNotFoundError as error:
         raise HTTPException(status_code=400, detail="对战场景不存在") from error
 
 
 @router.post("/{battle_id}/reply", response_model=BattleState)
-async def reply(battle_id: str, request: ReplyRequest) -> BattleState:
+async def reply(battle_id: str, request: ReplyRequest, x_anonymous_id: str | None = Header(default=None)) -> BattleState:
     try:
-        return reply_to_battle(battle_id, request.text)
+        result = reply_to_battle(battle_id, request.text)
+        if result.is_over:
+            track_training('battle', battle_id, 'completed', x_anonymous_id)
+        return result
     except BattleNotFoundError as error:
         raise HTTPException(status_code=404, detail="对战不存在") from error
     except BattleFinishedError as error:
@@ -91,17 +109,20 @@ async def reply(battle_id: str, request: ReplyRequest) -> BattleState:
 
 
 @router.post("/{battle_id}/abort", response_model=BattleState)
-async def abort(battle_id: str) -> BattleState:
+async def abort(battle_id: str, x_anonymous_id: str | None = Header(default=None)) -> BattleState:
     try:
-        return abort_battle(battle_id)
+        result = abort_battle(battle_id)
+        track_training('battle', battle_id, 'aborted', x_anonymous_id)
+        return result
     except BattleNotFoundError as error:
         raise HTTPException(status_code=404, detail="对战不存在") from error
 
 
 @router.delete("/{battle_id}", response_model=MessageResponse)
-async def remove(battle_id: str) -> MessageResponse:
+async def remove(battle_id: str, x_anonymous_id: str | None = Header(default=None)) -> MessageResponse:
     try:
         delete_battle(battle_id)
+        track_training('battle', battle_id, 'aborted', x_anonymous_id)
     except BattleNotFoundError as error:
         raise HTTPException(status_code=404, detail="对战不存在") from error
     return MessageResponse(message="对战已结束")

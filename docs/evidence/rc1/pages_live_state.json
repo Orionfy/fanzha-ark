@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-07T02:10:55+08:00",
+  "url": "https://orionfy.github.io/fanzha-ark/",
+  "indexStatus": 200,
+  "indexBytes": 153044,
+  "indexScripts": [
+    "https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
+    "shared/ark-progress.js",
+    "shared/ark-midterm.js",
+    "shared/ark-profile-dialog.js"
+  ],
+  "apiConfigStatus": 404,
+  "theaterApiStatus": 200,
+  "theaterApiHasLoopback": true,
+  "theaterApiBaseLine": [
+    "const BASE_URL = 'http://127.0.0.1:8000';",
+    "const url = BASE_URL + path;"
+  ],
+  "liveTheaterScripts": [
+    "shared/ark-progress.js",
+    "theater-module/js/api.js"
+  ]
+}

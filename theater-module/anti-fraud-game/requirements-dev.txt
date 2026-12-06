@@ -1,0 +1,9 @@
+# 《反诈方舟》后端开发/测试依赖（B组维护）
+-r requirements.txt
+
+# 单元测试 + HTTP 集成测试
+pytest>=8.0
+httpx>=0.27
+
+# 浏览器端到端验收（可选，需本机安装 Chrome/Edge；见 docs/TEST_REPORT.md）
+# playwright>=1.40

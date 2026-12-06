@@ -1,0 +1,83 @@
+﻿{
+    "generatedAt":  "2026-12-07T01:46:33.2962289+08:00",
+    "gitCommit":  "39f3a5e",
+    "backendPort":  8000,
+    "appEnv":  "production",
+    "dataDir":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data",
+    "researchDb":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data\\research.sqlite3",
+    "publicUrl":  "",
+    "exitCode":  0,
+    "summary":  {
+                    "pass":  10,
+                    "fail":  0,
+                    "skip":  1
+                },
+    "results":  [
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "Python 环境与依赖",
+                        "status":  "PASS",
+                        "detail":  "Python 3.10.11；fastapi=0.162.5,uvicorn=0.54.0,pydantic=2.14.4"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "后端健康检查",
+                        "status":  "PASS",
+                        "detail":  "status=ok env=production version=1.0.0 uptime=21s"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "剧场-场景列表",
+                        "status":  "PASS",
+                        "detail":  "HTTP 200，9 条"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "实战营-剧本列表",
+                        "status":  "PASS",
+                        "detail":  "HTTP 200，5 条"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "海龟汤-谜题列表",
+                        "status":  "PASS",
+                        "detail":  "HTTP 200，6 条"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "知识库-主题列表",
+                        "status":  "PASS",
+                        "detail":  "HTTP 200，10 条"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "知识库抽题→交卷→判分",
+                        "status":  "PASS",
+                        "detail":  "2 题；accuracy=0；review=2 条"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "知情同意→答题→研究记录→档案",
+                        "status":  "PASS",
+                        "detail":  "quiz_id=True；submit HTTP=200；profile knowledge.completed=1；已撤回同意并清理测试记录"
+                    },
+                    {
+                        "environment":  "LOCAL",
+                        "name":  "研究数据库完整性",
+                        "status":  "PASS",
+                        "detail":  "路径=C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data\\research.sqlite3；integrity=ok；events=4, participants=2, server_runs=2"
+                    },
+                    {
+                        "environment":  "INTEGRATION",
+                        "name":  "C 组数据链路自动化测试（tests/test_research.py）",
+                        "status":  "PASS",
+                        "detail":  "4 passed, 2 warnings in 2.94s"
+                    },
+                    {
+                        "environment":  "PUBLIC",
+                        "name":  "公网 API 检查",
+                        "status":  "SKIP",
+                        "detail":  "未提供 -PublicUrl；公网验收需在发布后单独执行"
+                    }
+                ]
+}

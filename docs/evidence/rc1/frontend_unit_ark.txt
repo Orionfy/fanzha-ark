@@ -1,0 +1,11 @@
+﻿✔ actual completed sessions only, scoped accuracy and dedupe across reload (2.831ms)
+✔ storage denial and malformed contents are safe (1.0432ms)
+✔ deployed front end never defaults to a user’s loopback address (3.3213ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.0878

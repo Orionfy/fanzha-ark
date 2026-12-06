@@ -1872,99 +1872,21 @@
             .team-member p{ font-size:0.7rem; }
         }
 
-        /* Homepage-only artwork refresh. Keep the existing grid, widths and entrance cards. */
-        #home .hero-banner{
-            isolation:isolate;
-            background:#eef8ff;
-            border-color:#c8dfed;
-            box-shadow:0 10px 26px rgba(30,74,116,.13);
-        }
-        #home .hero-banner-bg{
-            background:linear-gradient(110deg,#f6fbff 3%,#e7f4f7 44%,#c2e0e7 78%,#b3d4e7);
-            filter:none;transform:none;
-            pointer-events:none;
-        }
-        #home .hero-banner-overlay{
-            z-index:1;pointer-events:none;
-            background:linear-gradient(98deg,rgba(249,253,255,.94) 3%,rgba(240,250,252,.75) 27%,rgba(232,246,247,.15) 57%,transparent 72%);
-        }
-        #home .hero-art{
-            position:absolute;pointer-events:none;
-            inset:auto 13% 0 auto;width:min(76%,880px);height:100%;
-            overflow:visible;
-        }
-        #home .hero-eyebrow{color:#085c88}
-        #home .hero-title em{background-image:linear-gradient(90deg,#087eab,#4353b9)}
-        #home .hero-desc{color:#334e6c}
-        #home .hero-entry{background:rgba(250,253,255,.87);border-color:rgba(68,122,163,.22)}
-        #home .hero-entry:hover,#home .hero-entry:focus-visible{background:#fff}
-        #home .he-sub{color:#45607b}
-        #home .personality-card{
-            isolation:isolate;cursor:default;
-            border-color:#5f68a9;
-            background:
-                radial-gradient(ellipse at 81% 34%,rgba(132,117,237,.30),transparent 48%),
-                radial-gradient(ellipse at 100% 104%,rgba(64,169,211,.32),transparent 49%),
-                linear-gradient(117deg,#121b3c 8%,#272659 64%,#253c72);
-            box-shadow:0 8px 25px rgba(32,33,84,.23);
-        }
-        #home .personality-card:hover{transform:none;box-shadow:0 8px 25px rgba(32,33,84,.23)}
-        #home .pc-bg-deco::before{
-            content:'';position:absolute;inset:0;
-            background-image:radial-gradient(circle,rgba(173,192,247,.32) 1px,transparent 1.4px);
-            background-size:19px 19px;
-            mask-image:linear-gradient(90deg,transparent 25%,rgba(0,0,0,.6) 64%,#000);
-        }
-        #home .pc-mind-art{
-            position:absolute;right:3%;top:50%;
-            width:min(46%,470px);height:auto;transform:translateY(-50%);
-        }
-        #home .pc-tag{color:#f0e7ff;border-color:#9383bd;background:rgba(101,75,154,.5)}
-        #home .pc-desc{color:#e3edff;font-size:.91rem}
-        #home .pc-btn{color:#191640;background:linear-gradient(105deg,#dbccff,#a3dcfa);
-            box-shadow:0 5px 15px rgba(12,13,41,.27)}
-        #home .pc-btn:focus-visible{outline:2px solid #f4ecff;outline-offset:4px}
-        @media(max-width:767px){
-            #home .hero-art{inset:0 -22% auto auto;width:118%;height:100%;opacity:.67}
-            #home .hero-banner-overlay{background:linear-gradient(100deg,rgba(247,252,255,.96),rgba(238,248,255,.42) 78%)}
-            #home .pc-mind-art{right:-15%;width:68%;opacity:.42}
-            #home .pc-desc{font-size:.85rem;max-width:28ch}
-        }
-        #treehole .treehole-compose{
-            position:relative;isolation:isolate;overflow:hidden;
-            border-color:#d5e9e2;
-            background:radial-gradient(ellipse at right top,#e8f5ef 0%,transparent 55%),
-                linear-gradient(155deg,#fff 28%,#f6fbf8 100%);
-        }
-        #treehole .treehole-card-head{position:relative;z-index:1;margin-bottom:1rem}
-        #treehole .treehole-card-head h5{display:flex;align-items:center;gap:.55rem;margin:0;color:#204a45}
-        #treehole .treehole-card-head i{color:#2f7966}
-        #treehole .treehole-card-head p{margin:.4rem 0 0;color:#3d635a;font-size:.88rem}
-        #treehole .treehole-state{
-            display:inline-block;padding:.18rem .55rem;border-radius:999px;
-            color:#305a50;background:#deeee7;font:600 .68rem/1.45 'Noto Sans SC',sans-serif;
-        }
-        #treehole .treehole-card-art{
-            position:absolute;z-index:-1;pointer-events:none;
-            top:0;right:8px;width:min(36%,255px);height:auto;
-        }
-        #treehole .treehole-compose .form-select:disabled,
-        #treehole .treehole-compose .form-control:disabled{
-            background-color:rgba(247,252,249,.92);color:#486860;
-            border-color:#d8e8e2;
-        }
-        @media(max-width:767px){
-            #treehole .treehole-card-art{width:154px;right:-12px;opacity:.6}
-        }
-        @media(prefers-reduced-motion:reduce){
-            #home .hero-entry,#home .pc-btn{transition:none}
-            #home .hero-entry:hover,#home .pc-btn:hover{transform:none}
-        }
+/* Homepage refresh: one primary route; the study modules keep their existing endpoints. */
+#home{padding-top:clamp(22px,4vw,55px);padding-bottom:36px}
+.ark-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.86fr);gap:16px;align-items:center;overflow:hidden;border-radius:26px;padding:clamp(26px,4.4vw,62px);isolation:isolate;color:#ecf8fc;background:radial-gradient(ellipse at 81% 39%,#13506b 0%,#102943 40%,#0a192c 77%)}
+.ark-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#94c9de16 1px,transparent 1px),linear-gradient(90deg,#94c9de16 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent 15%,#000 65%)}
+.ark-hero-copy,.ark-hero-art{min-width:0}.ark-overline{display:flex;gap:9px;align-items:center;color:#b6dae9;letter-spacing:.1em;font-size:.84rem;font-weight:650}.ark-overline span,.ark-art-caption span{width:7px;height:7px;border-radius:50%;background:#77f1d7;box-shadow:0 0 12px #77f1d780}
+.ark-hero h1{margin:18px 0 17px;font-size:clamp(3rem,6.2vw,6.2rem);font-weight:900;letter-spacing:-.05em;line-height:.99;color:#f0f8fb;font-family:"Noto Serif SC",serif}.ark-hero h1 em{color:#88eed9;font-style:normal}
+.ark-hero-copy p{max-width:27rem;line-height:1.7;color:#d3e7f2;margin:0 0 23px;font-size:clamp(1rem,1.5vw,1.14rem)}.ark-hero-actions{display:flex;flex-wrap:wrap;gap:10px}.ark-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font:700 1rem/1.2 Inter,system-ui,sans-serif;min-height:48px;padding:11px 18px;border-radius:10px;border:1px solid transparent}.ark-action:focus-visible,.ark-quick a:focus-visible,#training .feature-card:focus-visible{outline:3px solid #3182c9;outline-offset:3px}.ark-primary{background:#83eed7;color:#102c32}.ark-primary:hover{background:#b2ffed;color:#102c32}.ark-secondary{background:#ffffff0e;color:#ebfbff;border-color:#a9c8db92}.ark-secondary:hover{background:#ffffff29;color:white}.ark-local-note{color:#a9cadc;font-size:.82rem;margin-top:16px}
+.ark-hero-art{display:grid;justify-items:center}.ark-hero-art svg{display:block;max-width:100%;height:auto;max-height:440px}.ark-art-caption{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;color:#b8e1ec;letter-spacing:.1em;font-size:.79rem}.ark-art-caption b{font-weight:400;opacity:.5}
+.ark-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}.ark-quick a{display:flex;align-items:center;gap:12px;min-width:0;padding:14px 17px;border:1px solid #d7e4ed;border-radius:13px;background:#fff;color:#122b43;text-decoration:none}.ark-quick a:hover{border-color:#3883a4;background:#f6fcff}.ark-quick i{display:grid;place-items:center;min-width:38px;height:38px;background:#edf7fb;color:#1b6e92;border-radius:9px;font-size:1.2rem}.ark-quick strong,.ark-quick small{display:block}.ark-quick small{color:#486276;font-size:.84rem;padding-top:2px}
+#training .feature-card-img{height:clamp(92px,12vw,165px)} #training .section-header{margin-bottom:24px} #training .feature-card-body h3{font-size:1.14rem!important} #training .feature-card-body p{line-height:1.55}
+@media(max-width:720px){.ark-hero{grid-template-columns:1fr;gap:13px;padding:24px 21px;border-radius:17px}.ark-hero-art svg{max-height:140px}.ark-hero h1 br{display:none}.ark-hero h1{line-height:1.16;margin:12px 0 9px;font-size:clamp(2.2rem,8vw,3.4rem)}.ark-hero-copy p{margin-bottom:14px}.ark-local-note{margin-top:11px}.ark-art-caption{font-size:.7rem}.ark-quick a{padding:12px;gap:8px}#home{padding-bottom:22px}}
+@media(max-width:420px){.ark-quick{grid-template-columns:1fr}.ark-hero-art svg{max-height:105px}.ark-hero{padding:19px 15px}.ark-hero h1{font-size:clamp(1.9rem,9vw,2.5rem)}.ark-action{padding:10px 12px}}
+
     </style>
     <link rel="stylesheet" href="shared/ark-midterm.css">
-    <link rel="stylesheet" href="shared/ark-campus-v9.css">
-    <link rel="stylesheet" href="shared/ark-campus-v10.css">
-    <link rel="stylesheet" href="shared/ark-campus-v11.css">
 </head>
 <body>
     <div class="transition-overlay" id="transOverlay"></div>
@@ -2019,7 +1941,7 @@
                 </div>
                 <div class="nav-logo-text-wrap">
                     <span class="nav-logo-title">反诈方舟</span>
-                    <span class="nav-logo-sub" style="display:inline;">Anti-Fraud Ark</span>
+                    <span class="nav-logo-sub" style="display:inline;">Anti-Fraud Ark · CSU</span>
                 </div>
             </a>
 
@@ -2030,7 +1952,9 @@
                 <ul class="navbar-nav mx-auto">
                     <li class="nav-item"><a class="nav-link active" href="#home">首页</a></li>
                     <li class="nav-item"><a class="nav-link" href="#training">训练营</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#profile">个人档案</a></li>
                     <li class="nav-item"><a class="nav-link" href="#treehole">树洞</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tools">实用工具</a></li>
                     <li class="nav-item"><a class="nav-link" href="#about">关于</a></li>
                 </ul>
                 <ul class="navbar-nav">
@@ -2040,15 +1964,6 @@
                         </a>
                     </li>
                 </ul>
-            </div>
-            <div class="ark-user-area">
-                <button class="ark-user-button" id="ark-profile-open" type="button" aria-label="用户菜单" aria-expanded="false" aria-controls="ark-user-menu" title="用户菜单">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2"/><path d="M5.2 19c.4-3.3 3-5.1 6.8-5.1s6.4 1.8 6.8 5.1"/></svg>
-                </button>
-                <div id="ark-user-menu" class="ark-user-menu" hidden>
-                    <button type="button" data-ark-dialog="ark-profile-dialog"><i class="bi bi-person-badge" aria-hidden="true"></i><span>个人档案</span></button>
-                    <button type="button" data-ark-dialog="ark-tools-dialog"><i class="bi bi-tools" aria-hidden="true"></i><span>实用工具</span></button>
-                </div>
             </div>
         </div>
     </nav>
@@ -2060,209 +1975,36 @@
         <div class="deco-dots deco-dots-1"></div>
         <div class="deco-line deco-line-1"></div>
         <div class="container">
-            <div class="hero-banner animate-in">
-                <div class="hero-banner-bg" aria-hidden="true"></div>
-                <div class="hero-banner-overlay" aria-hidden="true"></div>
-                <div class="hero-banner-inner">
-                    <!-- 左：主文案 -->
-                    <div class="hero-banner-body">
-                        <span class="hero-eyebrow">反诈方舟 · 大学生反诈平台</span>
-                        <h2 class="hero-title">筑牢校园<em>反诈防线</em></h2>
-                        <p class="hero-desc">从兼职、二手交易到冒充辅导员，练习识别大学生活里的常见骗局。</p>
+            <div class="ark-hero">
+                <div class="ark-hero-copy">
+                    <div class="ark-overline"><span aria-hidden="true"></span> 中南大学 · 反诈教育项目</div>
+                    <h1>先识破，<br><em>再行动。</em></h1>
+                    <p>从可疑消息到付款请求，在模拟场景里练习识别风险、独立核验和及时求助。</p>
+                    <div class="ark-hero-actions">
+                        <a class="ark-action ark-primary" href="#training"><i class="bi bi-play-fill" aria-hidden="true"></i> 开始训练</a>
+                        <button class="ark-action ark-secondary" id="ark-check-open" type="button"><i class="bi bi-ui-checks" aria-hidden="true"></i> 防诈自查</button>
                     </div>
+                    <div class="ark-local-note">教学试用版 · 自查与档案记录仅保存在本机</div>
+                </div>
+                <div class="ark-hero-art" aria-hidden="true">
+                    <svg viewBox="0 0 420 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="arkHeroShield" x1="105" y1="32" x2="319" y2="287" gradientUnits="userSpaceOnUse"><stop stop-color="#86f6e6"/><stop offset=".55" stop-color="#40bade"/><stop offset="1" stop-color="#367aff"/></linearGradient>
+                            <radialGradient id="arkHeroRing"><stop stop-color="#27c9c6" stop-opacity=".28"/><stop offset="1" stop-color="#27c9c6" stop-opacity="0"/></radialGradient>
+                        </defs>
+                        <circle cx="214" cy="175" r="178" fill="url(#arkHeroRing)"/>
+                        <g stroke="#74b9e2" stroke-opacity=".46"><circle cx="214" cy="175" r="146" stroke-dasharray="2 10"/><circle cx="214" cy="175" r="123"/><circle cx="214" cy="175" r="100" stroke-opacity=".3"/><path d="M33 175h362M214 12v332" stroke-dasharray="3 10"/></g>
+                        <path d="M214 79c28 18 53 27 79 31v53c0 54-32 87-79 109-47-22-79-55-79-109v-53c26-4 51-13 79-31Z" fill="#123958" stroke="url(#arkHeroShield)" stroke-width="4"/>
+                        <path d="M214 99c25 14 44 21 60 24v42c0 40-23 66-60 86-37-20-60-46-60-86v-42c16-3 35-10 60-24Z" fill="#0b2943" stroke="url(#arkHeroShield)" stroke-opacity=".47"/>
+                        <path d="m181 173 24 24 46-50" stroke="url(#arkHeroShield)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                        <g fill="#91f4e3"><circle cx="214" cy="52" r="4"/><circle cx="337" cy="175" r="4"/><circle cx="91" cy="175" r="4"/><circle cx="214" cy="298" r="4"/></g>
+                    </svg>
+                    <div class="ark-art-caption"><span></span> 识别风险 <b>·</b> 独立核验 <b>·</b> 及时求助</div>
                 </div>
             </div>
-            <div class="info-alert-custom animate-in">
-                <div class="ia-icon-wrap">
-                    <i class="bi bi-info-circle"></i>
-                </div>
-                <div class="ia-content">
-                    <span class="ia-label">校园情景练习</span>
-                    <span class="ia-text">可以先体验闯关剧场，再试试话术推理和知识练习。</span>
-                </div>
-            </div>
-            <!-- 核心特性四卡 -->
-            <div class="feature-strip">
-                <div class="fs-card fs-c1">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-controller fs-card-deco-icon"></i>
-                    <div>
-                        <div class="fs-icon"><i class="bi bi-controller"></i></div>
-                        <div class="fs-num">4</div>
-                        <div class="fs-label">情景化学习</div>
-                    </div>
-                    <div class="fs-sub">沉浸剧场 · 推理训练 · 闯关解锁</div>
-                </div>
-                <div class="fs-card fs-c2">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-tree-fill fs-card-deco-icon"></i>
-                    <div>
-                        <div class="fs-icon"><i class="bi bi-tree-fill"></i></div>
-                        <div class="fs-num">待开放</div>
-                        <div class="fs-label">树洞社区</div>
-                    </div>
-                    <div class="fs-sub">交流与求助指引</div>
-                </div>
-                <div class="fs-card fs-c3">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-person-bounding-box fs-card-deco-icon"></i>
-                    <div>
-                        <div class="fs-icon"><i class="bi bi-person-bounding-box"></i></div>
-                        <div class="fs-num">6 题</div>
-                        <div class="fs-label">心理测评</div>
-                    </div>
-                    <div class="fs-sub">情境答题 · 即时反馈</div>
-                </div>
-                <div class="fs-card fs-c4">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-shield-lock-fill fs-card-deco-icon"></i>
-                    <div>
-                        <div class="fs-icon"><i class="bi bi-mortarboard"></i></div>
-                        <div class="fs-num">校园</div>
-                        <div class="fs-label">日常反诈</div>
-                    </div>
-                    <div class="fs-sub">兼职 · 网购 · 二手交易</div>
-                </div>
-            </div>
-            <div class="row g-4 mt-3">
-                <div class="col-md-3 col-sm-6">
-                    <a class="feature-card fc-theme-1" href="#training" style="text-decoration:none;color:inherit;">
-                        <div class="fc-bg-gradient"></div>
-                        <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&q=75" alt="情景剧场" loading="lazy">
-                            <div class="feature-card-img-overlay"></div>
-                        </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M14 15l28-5 5 23-29 5Z M13 15l31-5-4-6-29 6Z M17 9l5 5m8-8 5 6"/><path d="m27 20 1 10 9-7z"/><path d="m52 12 3-5m0 15 6-1"/></svg>
-                            <div class="feature-icon"><i class="bi bi-film"></i></div>
-                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">情景剧场</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">沉浸式闯关，玩中学防诈</p>
-                            <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <a class="feature-card fc-theme-2" href="#assessment" style="text-decoration:none;color:inherit;">
-                        <div class="fc-bg-gradient"></div>
-                        <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=75" alt="心理测评" loading="lazy">
-                            <div class="feature-card-img-overlay"></div>
-                        </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M15 16q-4-10 4-11 8-2 11 5 4-7 11-3 6 4 1 11L29 31Z"/><path d="M8 38c7-4 17-3 21 0 6-4 17-3 25 0M51 10l4 1m-9-6 2-4"/></svg>
-                            <div class="feature-icon"><i class="bi bi-clipboard2-pulse"></i></div>
-                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">心理测评</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">完成六道校园情境题，查看建议</p>
-                            <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <a class="feature-card fc-theme-3" href="#treehole" style="text-decoration:none;color:inherit;">
-                        <div class="fc-bg-gradient"></div>
-                        <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=400&q=75" alt="反诈树洞" loading="lazy">
-                            <div class="feature-card-img-overlay"></div>
-                        </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M15 28q-8-2-8-10c0-8 10-12 19-11s16 5 16 12-8 10-17 10l-9 5Z"/><path d="M43 12c9 1 14 5 13 10s-6 7-10 7l1 6-7-5m-26-12h18m-13 4h11"/></svg>
-                            <div class="feature-icon"><i class="bi bi-tree"></i></div>
-                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈树洞</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">交流与校园求助指引</p>
-                            <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <a class="feature-card fc-theme-4" href="knowledge.html" style="text-decoration:none;color:inherit;">
-                        <div class="fc-bg-gradient"></div>
-                        <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&q=75" alt="知识速查" loading="lazy">
-                            <div class="feature-card-img-overlay"></div>
-                        </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M10 13q11-2 20 5 9-7 24-5l-3 23q-12-3-21 5-10-7-22-4Z M30 18v22M15 22q6 0 9 3m12 0q4-4 11-4"/><path d="M49 6l1-4m5 6 5-2"/></svg>
-                            <div class="feature-icon"><i class="bi bi-journal-bookmark"></i></div>
-                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">知识速查</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">核对常见骗局与风险信号</p>
-                            <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 心理测评 -->
-            <div id="assessment" class="personality-card animate-in" style="margin-top:24px;">
-                <div class="pc-bg-deco" aria-hidden="true">
-                    <svg class="pc-comic-art ark-comic-quad" viewBox="0 0 500 270" fill="none" aria-hidden="true" focusable="false">
- <defs><radialGradient id="v11ComicHalo"><stop stop-color="#c998ff" stop-opacity=".48"/><stop offset="1" stop-color="#a16bd4" stop-opacity="0"/></radialGradient></defs>
- <ellipse cx="251" cy="132" rx="245" ry="131" fill="url(#v11ComicHalo)"/>
- <g stroke="#c9a6fa" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 8" opacity=".72">
- <path d="M154 71q59-19 83 44m-104 88q51 8 103-63m29-22q30-51 91-48m-91 72q37 59 103 53"/>
- </g>
- <g class="pc-mini-panel pc-mini-0" transform="translate(34 14) rotate(-6 63 51)">
- <rect x="5" y="6" width="126" height="105" rx="9" fill="#171431" opacity=".55"/>
- <rect width="126" height="105" rx="9" fill="#f8d3a5" stroke="#272040" stroke-width="3"/>
- <path d="M6 16V7h12m96 86 7-7M7 79l19-17m84-32 10-8" stroke="#fff5e9" stroke-width="3" stroke-linecap="round" opacity=".9"/>
- <path d="M13 78h39m45-52h22M92 74h21" stroke="#e69654" stroke-opacity=".64" stroke-width="2" stroke-linecap="round"/>
- <g stroke="#322646" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
- <path d="M39 77q8-10 24-10 16 0 27 10l5 8H34Z" fill="#e69654"/>
- <path d="M56 63v10q7 6 14 0V63" fill="#ffcc9d"/>
- <path d="M43 41q0-19 20-20 19 1 20 20l-1 12q-5 16-19 18-14-1-19-16Z" fill="#ffcc9d"/>
- <path d="M41 42c-9-18 3-31 17-31 21-6 34 9 28 31l-8-11-12 2-9-9-11 12Z" fill="#29324d"/><path d="M43 45h15v9H43zm22 0h14v9H65zm-7 4h7" fill="none"/><path d="M61 59q4 3 8 0" fill="none"/>
- </g>
- <path d="M9 83h108v12q0 5-6 5H15q-6 0-6-5Z" fill="#fff9ea" opacity=".94"/>
- <text x="63" y="95" fill="#2e2641" text-anchor="middle" font-family="'Noto Sans SC',system-ui,sans-serif" font-size="11" font-weight="750" letter-spacing="1">观察派</text>
- </g><g class="pc-mini-panel pc-mini-1" transform="translate(347 12) rotate(6 63 51)">
- <rect x="5" y="6" width="126" height="105" rx="9" fill="#171431" opacity=".55"/>
- <rect width="126" height="105" rx="9" fill="#d7cafa" stroke="#272040" stroke-width="3"/>
- <path d="M6 16V7h12m96 86 7-7M7 79l19-17m84-32 10-8" stroke="#fff5e9" stroke-width="3" stroke-linecap="round" opacity=".9"/>
- <path d="M13 78h39m45-52h22M92 74h21" stroke="#967bcd" stroke-opacity=".64" stroke-width="2" stroke-linecap="round"/>
- <g stroke="#322646" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
- <path d="M39 77q8-10 24-10 16 0 27 10l5 8H34Z" fill="#967bcd"/>
- <path d="M56 63v10q7 6 14 0V63" fill="#db9b78"/>
- <path d="M43 41q0-19 20-20 19 1 20 20l-1 12q-5 16-19 18-14-1-19-16Z" fill="#db9b78"/>
- <path d="M42 42q-2-30 27-30 21 5 17 29l-9-6-9 3-7-11-11 9Z" fill="#3c2943"/><path d="M76 46q4-4 8 0m-29 0 5 2m3 13 9-1"/><path d="M61 59q4 3 8 0" fill="none"/>
- </g>
- <path d="M9 83h108v12q0 5-6 5H15q-6 0-6-5Z" fill="#fff9ea" opacity=".94"/>
- <text x="63" y="95" fill="#2e2641" text-anchor="middle" font-family="'Noto Sans SC',system-ui,sans-serif" font-size="11" font-weight="750" letter-spacing="1">核实派</text>
- </g><g class="pc-mini-panel pc-mini-2" transform="translate(14 152) rotate(5 63 51)">
- <rect x="5" y="6" width="126" height="105" rx="9" fill="#171431" opacity=".55"/>
- <rect width="126" height="105" rx="9" fill="#bde5df" stroke="#272040" stroke-width="3"/>
- <path d="M6 16V7h12m96 86 7-7M7 79l19-17m84-32 10-8" stroke="#fff5e9" stroke-width="3" stroke-linecap="round" opacity=".9"/>
- <path d="M13 78h39m45-52h22M92 74h21" stroke="#6eb5aa" stroke-opacity=".64" stroke-width="2" stroke-linecap="round"/>
- <g stroke="#322646" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
- <path d="M39 77q8-10 24-10 16 0 27 10l5 8H34Z" fill="#6eb5aa"/>
- <path d="M56 63v10q7 6 14 0V63" fill="#ffc4a8"/>
- <path d="M43 41q0-19 20-20 19 1 20 20l-1 12q-5 16-19 18-14-1-19-16Z" fill="#ffc4a8"/>
- <path d="M40 47c-10-23 9-38 27-35 17-1 26 15 21 33L75 32 65 35 55 25 45 40Z" fill="#263e51"/><path d="M41 45q-2 21 10 29m34-30q2 21-9 29m-23-25 5 1m12 0 5-1"/><path d="M61 59q4 3 8 0" fill="none"/>
- </g>
- <path d="M9 83h108v12q0 5-6 5H15q-6 0-6-5Z" fill="#fff9ea" opacity=".94"/>
- <text x="63" y="95" fill="#2e2641" text-anchor="middle" font-family="'Noto Sans SC',system-ui,sans-serif" font-size="11" font-weight="750" letter-spacing="1">冷静派</text>
- </g><g class="pc-mini-panel pc-mini-3" transform="translate(357 148) rotate(-5 63 51)">
- <rect x="5" y="6" width="126" height="105" rx="9" fill="#171431" opacity=".55"/>
- <rect width="126" height="105" rx="9" fill="#f4c1d7" stroke="#272040" stroke-width="3"/>
- <path d="M6 16V7h12m96 86 7-7M7 79l19-17m84-32 10-8" stroke="#fff5e9" stroke-width="3" stroke-linecap="round" opacity=".9"/>
- <path d="M13 78h39m45-52h22M92 74h21" stroke="#d889ab" stroke-opacity=".64" stroke-width="2" stroke-linecap="round"/>
- <g stroke="#322646" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
- <path d="M39 77q8-10 24-10 16 0 27 10l5 8H34Z" fill="#d889ab"/>
- <path d="M56 63v10q7 6 14 0V63" fill="#e0a486"/>
- <path d="M43 41q0-19 20-20 19 1 20 20l-1 12q-5 16-19 18-14-1-19-16Z" fill="#e0a486"/>
- <path d="M42 41Q42 19 61 17c10-6 27 2 26 20l-12-3-8 5-8-9-9 10Z" fill="#594047"/><path d="M49 26q4-15 28-15l7 10-33 9Z" fill="#f0ba7e"/><path d="M52 49q3-3 7 0m11 0q3-3 7 0"/><path d="M61 59q4 3 8 0" fill="none"/>
- </g>
- <path d="M9 83h108v12q0 5-6 5H15q-6 0-6-5Z" fill="#fff9ea" opacity=".94"/>
- <text x="63" y="95" fill="#2e2641" text-anchor="middle" font-family="'Noto Sans SC',system-ui,sans-serif" font-size="11" font-weight="750" letter-spacing="1">互助派</text>
- </g>
- <g class="pc-center-question">
- <path d="m249 82 11 18 22-12 3 23 28 3-14 20 14 20-26 4-4 25-23-12-10 21-11-21-21 10-4-23-28-4 16-21-14-18 26-6 2-22 23 11Z" fill="#f6dc94" stroke="#251a3b" stroke-width="4" stroke-linejoin="round"/>
- <circle cx="249" cy="134" r="34" fill="#fff3d4" stroke="#614386" stroke-width="2"/>
- <path d="M236 122q0-12 13-13 13 0 14 11c0 10-13 10-13 21m0 10v1" stroke="#382457" stroke-width="6" stroke-linecap="round"/>
- </g>
- <g stroke="#ffdd98" stroke-width="2.1" stroke-linecap="round"><path d="M235 36v12m-6-6h12m21 182v13m-6-7h12m65-106v9m-5-4h10m-174 5v10m-5-5h10"/></g>
- </svg>
-                </div>
-                <div class="pc-content">
-                    <div class="pc-tag"><i class="bi bi-stars" aria-hidden="true"></i> 6 道情境题</div>
-                    <h3 class="pc-title">心理测评</h3>
-                    <p class="pc-desc">当催促、求助或意外来临，看看你的第一反应。答完即可查看结果与建议。</p>
-                    <button id="ark-check-open" type="button" class="pc-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> 开始测评</button>
-                </div>
+            <div class="ark-quick" aria-label="快捷入口">
+                <a href="#profile"><i class="bi bi-person-badge" aria-hidden="true"></i><span><strong>个人档案</strong><small>回看训练进度和自查成绩</small></span></a>
+                <a href="#tools"><i class="bi bi-life-preserver" aria-hidden="true"></i><span><strong>遇事求助</strong><small>学校官方联系方式与处置指南</small></span></a>
             </div>
         </div>
     </section>
@@ -2276,7 +2018,7 @@
         <div class="container">
             <div class="section-header animate-in">
                 <h2 class="section-title">反诈训练营</h2>
-                <p class="section-subtitle">在校园情景中练习辨别骗局</p>
+                <p class="section-subtitle">沉浸式学习 + 推理能力训练 + 诈骗话术识别</p>
             </div>
             <div class="row g-4">
                 <div class="col-md-3 col-sm-6">
@@ -2286,7 +2028,7 @@
                             <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&q=75" alt="闯关剧场" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M17 33q15 7 29-1l1-19-30-1z M17 12l29 1-1-8-27 1z"/><path d="m27 19 10 5-10 6z M8 18l-4-1m7 10-5 3m45-12 8-4"/></svg>
+                        <div class="feature-card-body">
                             <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">闯关剧场</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">沉浸式体验，双视角识破诈骗套路</p>
@@ -2301,7 +2043,7 @@
                             <img src="https://images.unsplash.com/photo-1577563908411-5077b6dc7624?w=400&q=75" alt="话术实战营" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M20 28c-7 0-11-5-11-10 0-7 9-11 19-11s17 5 17 12-7 12-17 12h-4l-6 6z"/><path d="m24 14-5 8h7l-2 5 8-8h-7l3-5m22 3 7-3m-6 9 7 2"/></svg>
+                        <div class="feature-card-body">
                             <div class="feature-icon"><i class="bi bi-chat-square-text"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">话术实战营</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">自由对话攻防，实时拆解诈骗话术</p>
@@ -2316,7 +2058,7 @@
                             <img src="https://images.unsplash.com/photo-1509228627152-72ae9ae6848d?w=400&q=75" alt="反诈海龟汤" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M19 17c0-8 6-13 14-12 7 1 12 8 10 15-1 5-6 6-7 13H26c0-7-7-8-7-16Zm7 20h11m-9 4h6"/><path d="M11 15l-6-2m42-6 7-5m-4 25 7 4M29 23l3-5 3 5"/></svg>
+                        <div class="feature-card-body">
                             <div class="feature-icon"><i class="bi bi-lightbulb"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈海龟汤</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">推理还原，识破诈骗逻辑</p>
@@ -2331,7 +2073,7 @@
                             <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&q=75" alt="反诈知识库" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
-                        <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M16 12v23q11-2 17 5 7-7 16-6V11q-10-1-16 6-6-7-17-5ZM33 17v22m5-14 6-3m-23 0 7 3"/><path d="M49 6l4-1m1 6 5 1"/></svg>
+                        <div class="feature-card-body">
                             <div class="feature-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈知识库</h3>
                             <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">诈骗类型详解，真实案例剖析</p>
@@ -2345,6 +2087,89 @@
 
     <div class="section-divider"></div>
 
+    <!-- ===== 个人档案 ===== -->
+    <section id="profile" class="section">
+        <div class="deco-glow deco-glow-1"></div>
+        <div class="deco-line deco-line-1"></div>
+        <div class="container">
+            <div class="section-header animate-in">
+                <h2 class="section-title">个人档案</h2>
+                <p class="section-subtitle">查看本浏览器最近 500 条完成记录</p>
+            </div>
+            <div class="profile-banner animate-in">
+                <svg class="profile-banner-svg" viewBox="0 0 900 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 网格线 -->
+                    <defs>
+                        <pattern id="pg" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(56,189,248,0.07)" stroke-width="1"/>
+                        </pattern>
+                        <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.3"/>
+                        </linearGradient>
+                        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#a78bfa"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#pg)"/>
+                    <!-- 成长折线 -->
+                    <polyline points="520,130 580,100 640,75 700,50 760,35 820,20 880,15" fill="none" stroke="url(#lineGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+                    <circle cx="700" cy="50" r="4" fill="#38bdf8" opacity="0.8"/>
+                    <circle cx="760" cy="35" r="4" fill="#7dd3fc" opacity="0.8"/>
+                    <circle cx="820" cy="20" r="6" fill="#a78bfa" opacity="0.9"/>
+                    <!-- 进度条组 -->
+                    <rect x="540" y="75" width="6" height="55" rx="3" fill="url(#barGrad)" opacity="0.5"/>
+                    <rect x="560" y="60" width="6" height="70" rx="3" fill="url(#barGrad)" opacity="0.5"/>
+                    <rect x="580" y="45" width="6" height="85" rx="3" fill="url(#barGrad)" opacity="0.5"/>
+                    <rect x="600" y="30" width="6" height="100" rx="3" fill="url(#barGrad)" opacity="0.6"/>
+                    <!-- 徽章圆 -->
+                    <circle cx="810" cy="110" r="28" fill="none" stroke="rgba(167,139,250,0.25)" stroke-width="1.5"/>
+                    <circle cx="810" cy="110" r="20" fill="rgba(167,139,250,0.08)" stroke="rgba(167,139,250,0.4)" stroke-width="1.5"/>
+                    <text x="810" y="116" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.6)" font-family="sans-serif">Lv.</text>
+                    <!-- 装饰点 -->
+                    <circle cx="640" cy="130" r="2" fill="#38bdf8" opacity="0.4"/>
+                    <circle cx="680" cy="120" r="2" fill="#38bdf8" opacity="0.3"/>
+                    <circle cx="720" cy="115" r="2" fill="#7dd3fc" opacity="0.3"/>
+                </svg>
+                <div class="profile-banner-overlay">
+                    <span>📈 &nbsp;记录每一步成长，铸就铜墙铁壁</span>
+                </div>
+            </div>
+            <div class="row g-4 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="stat-card animate-in stagger-1">
+                        <div class="stat-number" id="ark-profile-count">0</div>
+                        <div class="stat-label">已完成训练</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card animate-in stagger-2">
+                        <div class="stat-number" id="ark-profile-accuracy">—</div>
+                        <div class="stat-label">知识库自测正确率</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card animate-in stagger-3">
+                        <div class="stat-number" id="ark-profile-coverage">0/4</div>
+                        <div class="stat-label">已体验模块</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card animate-in stagger-4">
+                        <div class="stat-number" id="ark-profile-assessment">—</div>
+                        <div class="stat-label">最近自查成绩</div>
+                    </div>
+                </div>
+            </div>
+            <div class="alert alert-light border mt-4 animate-in">
+                <i class="bi bi-info-circle"></i> <strong>本机记录：</strong> <span id="ark-profile-note"></span> 知识库正确率按答对总题数 / 参与判分总题数计算；不混入其他模块的评级。 <button id="ark-profile-clear" type="button" class="btn btn-sm btn-outline-secondary">清除本机记录</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
     <!-- ===== 反诈树洞 ===== -->
     <section id="treehole" class="section">
         <div class="deco-glow deco-glow-1"></div>
@@ -2352,36 +2177,20 @@
         <div class="container">
             <div class="section-header animate-in">
                 <h2 class="section-title">反诈树洞</h2>
-                <p class="section-subtitle">聊聊遇到的困扰，也了解有哪些求助渠道。</p>
+                <p class="section-subtitle">尚未开放发帖，请勿填写个人经历或敏感信息。</p>
             </div>
             <div class="treehole-banner animate-in">
-                <img src="assets/treehole-sketch.svg" alt="" loading="lazy">
+                <img src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=1200&q=80" alt="树洞" loading="lazy">
                 <div class="treehole-banner-overlay">
                     <i class="bi bi-tree-fill"></i>
                     <div class="treehole-banner-text">
-                        <h4>反诈树洞</h4>
-                        <p>遇到骗局或觉得不安，可以先找人聊聊。</p>
+                        <h4>树洞预览 · 尚未开放</h4>
+                        <p>需要求助时，请通过学校或公安机关的正式渠道联系。</p>
                     </div>
                 </div>
             </div>
-            <div class="publish-card treehole-compose animate-in">
-                <svg class="treehole-card-art" viewBox="0 0 260 148" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M69 41c30-36 82-45 128-35 33 7 51 31 50 60-1 45-55 63-98 63-31 0-58-13-74-29-15-16-18-43-6-59Z" fill="#dcefe6"/>
-                    <g fill="#f9fdfb" stroke="#8bb5a5" stroke-width="1.5">
-                        <path d="M118 36h63a13 13 0 0 1 13 13v15a13 13 0 0 1-13 13h-25l-16 12v-12h-22a13 13 0 0 1-13-13V49a13 13 0 0 1 13-13Z"/>
-                        <path d="M158 76h53a10 10 0 0 1 10 10v11a10 10 0 0 1-10 10h-10v10l-14-10h-29a10 10 0 0 1-10-10V86a10 10 0 0 1 10-10Z"/>
-                    </g>
-                    <g fill="#76a99a"><circle cx="131" cy="57" r="2.5"/><circle cx="148" cy="57" r="2.5"/><circle cx="165" cy="57" r="2.5"/></g>
-                    <path d="M178 92c3-5 7-5 9-1 2-4 7-4 9 0 3 4-2 7-9 12-5-4-11-7-9-11Z" fill="#8ebcad"/>
-                    <g stroke="#9fc7b7" stroke-width="1.4" stroke-linecap="round">
-                        <path d="M82 101q-11-29-4-53m1 31c-12 0-14-8-19-10 14-3 18 4 19 10Zm1-17c-2-10 6-15 10-18 1 12-5 16-10 18Zm145-27v12m-6-6h12"/>
-                    </g>
-                    <circle cx="104" cy="104" r="2.4" fill="#8bb5a5"/><circle cx="202" cy="25" r="2.4" fill="#a1c5b8"/>
-                </svg>
-                <div class="treehole-card-head">
-                    <h5><i class="bi bi-chat-dots" aria-hidden="true"></i> 匿名倾诉 <span class="treehole-state">暂未开放</span></h5>
-                    <p>给难说出口的感受，留一点空间。</p>
-                </div>
+            <div class="publish-card animate-in">
+                <h5 class="mb-3"><i class="bi bi-chat-dots"></i> 匿名倾诉</h5>
                 <div class="row g-3">
                     <div class="col-md-4">
                         <select class="form-select" disabled>
@@ -2401,15 +2210,81 @@
                         </select>
                     </div>
                     <div class="col-md-12">
-                        <textarea class="form-control" rows="3" disabled placeholder="想说的话…"></textarea>
+                        <textarea class="form-control" rows="3" disabled placeholder="尚未开放，不接收输入"></textarea>
                     </div>
                     <div class="col-md-12 text-end">
-                        <button class="btn btn-primary" disabled>发布</button>
+                        <button class="btn btn-primary" disabled>发布（功能开发中）</button>
                     </div>
                 </div>
             </div>
             <div class="alert alert-light border animate-in">
-                <i class="bi bi-heart"></i> <strong>想找人聊聊？</strong> 可以联系所在学校的心理咨询中心。
+                <i class="bi bi-shield-check"></i> <strong>开放状态：</strong> 当前页面不会接收或发布树洞内容。
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ===== 实用工具 ===== -->
+    <section id="tools" class="section">
+        <div class="deco-glow deco-glow-1"></div>
+        <div class="deco-line deco-line-1"></div>
+        <div class="container">
+            <div class="section-header animate-in">
+                <h2 class="section-title">实用工具</h2>
+                <p class="section-subtitle">应急指南，全流程处置指引</p>
+            </div>
+            <div class="tool-section-hero animate-in">
+                <img src="https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=1200&q=80" alt="应急工具" loading="lazy">
+                <div class="tool-section-hero-overlay">
+                    <div class="tool-section-hero-text">
+                        <h3>遭遇诈骗？立刻行动</h3>
+                        <p>每一分钟都关键，按步骤处置最大限度挽回损失</p>
+                    </div>
+                </div>
+            </div>
+            <div class="tools-dual-col animate-in">
+                <div class="tool-card">
+                <h5><i class="bi bi-building"></i> 校内求助资源</h5>
+                <ul class="phone-list mt-3" style="list-style:none;padding-left:0;margin:0;">
+                    <li><a href="https://bwc.csu.edu.cn/ywbl1/bjdh.htm" target="_blank" rel="noopener noreferrer"><strong>中南大学保卫部 · 各校区报警电话</strong></a>（24 小时校园警务服务）</li>
+                    <li><a href="https://xgw.csu.edu.cn/info/1264/16360.htm" target="_blank" rel="noopener noreferrer"><strong>中南大学学生工作网 · 心理咨询服务指南</strong></a>（各校区预约方式）</li>
+                    <li><strong>学院辅导员／学工办</strong>：请以所在学院的值班通知为准。</li>
+                </ul>
+                </div>
+                <div class="tool-card">
+                <h5><i class="bi bi-clipboard-check"></i> 被骗后全流程报案教程</h5>
+                <div class="step-item">
+                    <div class="d-flex"><span class="step-number">1</span><div><strong>立即止损</strong><br><span class="text-muted small">修改账户密码、银行/支付平台挂失、拉黑诈骗分子</span></div></div>
+                </div>
+                <div class="step-item">
+                    <div class="d-flex"><span class="step-number">2</span><div><strong>全面存证</strong><br><span class="text-muted small">截图/录屏聊天记录、转账记录，列出报案必备证据清单</span></div></div>
+                </div>
+                <div class="step-item">
+                    <div class="d-flex"><span class="step-number">3</span><div><strong>准确报案</strong><br><span class="text-muted small">携带证据前往辖区派出所，说明情况，提交报案材料</span></div></div>
+                </div>
+                <div class="step-item">
+                    <div class="d-flex"><span class="step-number">4</span><div><strong>校内报备</strong><br><span class="text-muted small">向辅导员、学院、保卫处报备，获取校内支持</span></div></div>
+                </div>
+                <div class="step-item">
+                    <div class="d-flex"><span class="step-number">5</span><div><strong>心理调适</strong><br><span class="text-muted small">被骗不是你的错，可联系校心理咨询中心获取免费支持</span></div></div>
+                </div>
+                </div><!-- end tool-card -->
+            </div><!-- end tools-dual-col -->
+            <div class="tool-card animate-in">
+                <h5><i class="bi bi-list-check"></i> 防诈自查清单</h5>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>兼职刷单：任何要求先垫付的都是诈骗</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>网购退款：只走官方渠道，不点陌生链接</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>校园贷：注销校园贷是诈骗，不用理会</span></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>冒充身份：转账前一定要电话/当面核实</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>游戏交易：走正规平台，不私下交易</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>验证码：任何人索要验证码都是诈骗</span></div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -2422,40 +2297,47 @@
         <div class="container">
             <div class="section-header animate-in">
                 <h2 class="section-title">关于我们</h2>
-                <p class="section-subtitle">项目初衷与团队介绍</p>
+                <p class="section-subtitle">项目初衷、团队信息与学术承诺</p>
             </div>
-            <div class="about-hero-img ark-about-cover animate-in">
-                <div class="ark-about-cover-text"><span class="ark-about-label">ANTI-FRAUD ARK</span><h3>把校园里的风险，变成可以练习的情景</h3></div>
-            </div>
-            <div class="about-card ark-mission-card animate-in">
-                <div class="ark-about-heading"><i class="bi bi-compass" aria-hidden="true"></i><h5>项目初衷</h5></div>
-                <p class="mt-3">反诈方舟面向大学生，用兼职、二手交易和熟人求助等校园场景，练习判断风险和核实信息。</p>
-                <div class="ark-mission-steps">
-                    <div><span>01</span><strong>辨别风险</strong><small>找出不自然的话术</small></div>
-                    <div><span>02</span><strong>独立核实</strong><small>换官方渠道确认</small></div>
-                    <div><span>03</span><strong>找到支持</strong><small>查看报案与校内求助</small></div>
+            <div class="about-hero-img animate-in">
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&q=80" alt="中南大学团队" loading="lazy">
+                <div class="about-hero-img-overlay">
+                    <span>中南大学 · 反诈方舟项目组</span>
                 </div>
             </div>
-            <div class="about-card ark-team-card animate-in">
-                <div class="ark-about-heading"><i class="bi bi-people" aria-hidden="true"></i><h5>团队介绍</h5></div>
-                <p class="mt-3">由大学生团队自主设计开发，从界面、后端到内容各有分工。</p>
-                <div class="ark-team-grid">
-                    <article class="ark-team-role ark-team-front">
-                        <svg viewBox="0 0 80 54" fill="none" aria-hidden="true"><rect x="7" y="8" width="60" height="39" rx="6"/><path d="M7 18h60M15 13h2m4 0h2m4 0h2M27 26l-7 6 7 6m17-12 7 6-7 6m-7-12-4 13"/><path d="M64 3v8m-4-4h8"/></svg>
-                        <h6>前端开发</h6><p>负责页面、交互和训练体验。</p>
-                    </article>
-                    <article class="ark-team-role ark-team-back">
-                        <svg viewBox="0 0 80 54" fill="none" aria-hidden="true"><rect x="13" y="6" width="44" height="12" rx="3"/><rect x="13" y="21" width="44" height="12" rx="3"/><rect x="13" y="36" width="44" height="12" rx="3"/><path d="M20 12h3m-3 15h3m-3 15h3m23-30h4m-4 15h4m-4 15h4m7-15h12V12m-7 0h14"/></svg>
-                        <h6>后端开发</h6><p>负责服务运行、部署和数据接口。</p>
-                    </article>
-                    <article class="ark-team-role ark-team-research">
-                        <svg viewBox="0 0 80 54" fill="none" aria-hidden="true"><path d="M12 45V10m0 35h54M21 39V29h9v10m6 0V22h9v17m6 0V14h9v25"/><path d="m20 20 11-6 8 2L54 6m-6 0h6v6"/><circle cx="66" cy="16" r="3"/></svg>
-                        <h6>调研分析</h6><p>负责案例梳理和学习效果研究。</p>
-                    </article>
+            <div class="about-card animate-in">
+                <h5><i class="bi bi-bullseye text-primary"></i> 项目初衷</h5>
+                <p class="mt-3">本平台源于对高校校园诈骗高发现状的关切，针对传统反诈教育形式单一、学生参与度低、缺乏心理关怀的痛点，由中南大学学生团队自主设计开发，旨在通过游戏化、沉浸式的学习模式提升中南学子反诈能力，并提供经核实渠道的求助指引；树洞功能仍在规划，后续拟构建「预警 - 学习 - 处置 - 关怀」的完整反诈守护体系。</p>
+            </div>
+            <div class="about-card animate-in">
+                <h5><i class="bi bi-people-fill"></i> 团队介绍</h5>
+                <p class="mt-3">本平台由中南大学本科学生团队自主设计、开发与运营，团队成员覆盖计算机技术、社科调研、内容运营等方向，目前已开展原型开发和内部功能测试，尚无可公开引用的教育效果实证结论。</p>
+                <div class="row mt-4">
+                    <div class="col-md-4 col-6">
+                        <div class="team-member text-center p-3">
+                            <div class="team-icon mx-auto mb-3"><i class="bi bi-code-slash" style="font-size:1.5rem;"></i></div>
+                            <h6 style="font-weight:700;">前端开发</h6>
+                            <p class="text-muted small">负责界面与交互</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="team-member text-center p-3">
+                            <div class="team-icon mx-auto mb-3" style="background:linear-gradient(135deg,var(--accent-color),var(--brand-purple));"><i class="bi bi-database" style="font-size:1.5rem;"></i></div>
+                            <h6 style="font-weight:700;">后端开发</h6>
+                            <p class="text-muted small">负责服务器与数据</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-6">
+                        <div class="team-member text-center p-3">
+                            <div class="team-icon mx-auto mb-3" style="background:linear-gradient(135deg,var(--brand-purple),#ec4899);"><i class="bi bi-bar-chart" style="font-size:1.5rem;"></i></div>
+                            <h6 style="font-weight:700;">调研分析</h6>
+                            <p class="text-muted small">负责内容与数据</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="about-card ark-data-card animate-in">
-                <div class="ark-about-heading"><i class="bi bi-folder2-open" aria-hidden="true"></i><h5>数据与资料</h5></div>
+            <div class="about-card animate-in">
+                <h5><i class="bi bi-shield-check"></i> 合规承诺</h5>
                 <div class="compliance-grid">
                     <div class="compliance-item">
                         <div class="compliance-item-icon ci-blue">
@@ -2463,7 +2345,7 @@
                         </div>
                         <div class="compliance-item-body">
                             <h6>隐私保护</h6>
-                            <p>测评分数和本机练习记录保存在当前浏览器。</p>
+                            <p>首页自查和档案只在浏览器保留必要分数与完成记录，不作研究上传；使用训练模块时请勿输入真实身份或联系方式。</p>
                         </div>
                     </div>
                     <div class="compliance-item">
@@ -2471,13 +2353,13 @@
                             <i class="bi bi-journal-check"></i>
                         </div>
                         <div class="compliance-item-body">
-                            <h6>内容来源</h6>
-                            <p>案例与学习资料的引用来源随内容标注。</p>
+                            <h6>学术诚信</h6>
+                            <p>所有研究内容恪守学术规范，无抄袭伪造，引用内容均标注来源。</p>
                         </div>
                     </div>
                 </div>
                 <div class="compliance-footer">
-                    <p class="text-muted small mb-0">© 2026 反诈方舟项目组 &nbsp;·&nbsp; 沉浸式反诈教育平台 V3.0</p>
+                    <p class="text-muted small mb-0">© 2026 中南大学大学生创新训练计划项目成果 &nbsp;·&nbsp; 沉浸式反诈教育平台 V3.0</p>
                 </div>
             </div>
         </div>
@@ -2503,58 +2385,10 @@
         </div>
     </div>
 
-    <dialog id="ark-tools-dialog" class="ark-tools-dialog" aria-labelledby="ark-tools-title">
-        <div class="ark-profile-head">
-            <div><h2 id="ark-tools-title">实用工具</h2><p>报案流程、校内支持与防诈自查</p></div>
-            <form method="dialog"><button class="ark-profile-close" type="submit" aria-label="关闭实用工具" autofocus>×</button></form>
-        </div>
-            <div class="tool-card tools-response">
-                <h5><i class="bi bi-clipboard-check" aria-hidden="true"></i> 遇到诈骗怎么办</h5>
-                <ol>
-                    <li><span class="ark-response-no" aria-hidden="true">01</span><div><strong>立即止损</strong><p>联系银行或支付平台，按指引挂失或冻结有关账户。</p></div></li>
-                    <li><span class="ark-response-no" aria-hidden="true">02</span><div><strong>保存证据</strong><p>保留聊天、转账和交易记录，以及对方账号、链接等信息。</p></div></li>
-                    <li><span class="ark-response-no" aria-hidden="true">03</span><div><strong>报案</strong><p>携带相关证据到辖区派出所，说明经过。</p></div></li>
-                    <li><span class="ark-response-no" aria-hidden="true">04</span><div><strong>联系校内支持</strong><p>联系所在学校的保卫处、辅导员或学工办。校园报警电话可以从学校官网查询。</p></div></li>
-                    <li><span class="ark-response-no" aria-hidden="true">05</span><div><strong>照顾自己的情绪</strong><p>可以和信任的人聊一聊，也可以通过校内服务平台预约心理咨询。</p></div></li>
-                </ol>
-            </div>
-            <div class="tool-card">
-                <h5><i class="bi bi-list-check"></i> 防诈自查清单</h5>
-                <div class="row mt-3">
-                    <div class="col-md-6">
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>兼职刷单：任何要求先垫付的都是诈骗</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>网购退款：只走官方渠道，不点陌生链接</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>校园贷：注销校园贷是诈骗，不用理会</span></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>冒充身份：转账前一定要电话/当面核实</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>游戏交易：走正规平台，不私下交易</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>验证码：任何人索要验证码都是诈骗</span></div>
-                    </div>
-                </div>
-            </div>
-    </dialog>
-
-    <dialog id="ark-profile-dialog" aria-labelledby="ark-profile-title">
-        <div class="ark-profile-head">
-            <div><h2 id="ark-profile-title">个人档案</h2><p>当前浏览器的练习进度与测评结果</p></div>
-            <form method="dialog"><button class="ark-profile-close" type="submit" aria-label="关闭个人档案" autofocus>×</button></form>
-        </div>
-        <div class="ark-profile-grid">
-            <div><strong id="ark-profile-count">0</strong><span>已完成训练</span></div>
-            <div><strong id="ark-profile-accuracy">—</strong><span>知识库正确率</span></div>
-            <div><strong id="ark-profile-coverage">0/4</strong><span>已体验模块</span></div>
-            <div><strong id="ark-profile-assessment">—</strong><span>最近测评成绩</span></div>
-        </div>
-        <p class="ark-profile-recent" id="ark-profile-note" role="status"></p>
-        <p class="ark-profile-detail">最多保留 500 条本机记录；正确率按知识库判分题目计算。</p>
-        <button id="ark-profile-clear" type="button" class="btn btn-sm btn-outline-secondary">清除本机记录</button>
-    </dialog>
-
     <dialog id="ark-check-dialog" aria-labelledby="ark-check-title">
         <button id="ark-check-close" type="button" class="btn btn-outline-secondary btn-sm">关闭</button>
-        <h2 id="ark-check-title">心理测评</h2>
-        <p>选择每个场景里你会采取的做法。答完可查看本次答题情况和建议，分数保存在当前浏览器。</p>
+        <h2 id="ark-check-title">防诈习惯自查</h2>
+        <p>自编教育题，按正确安全做法计分。不是研究量表或心理诊断。只在本浏览器保存分数，不上传答案。</p>
         <form id="ark-check-form"><div id="ark-check-items"></div><button type="submit" class="btn btn-primary">提交并看建议</button></form>
         <section id="ark-check-result" hidden>
             <h3 id="ark-check-mark" tabindex="-1"></h3><ul id="ark-check-advice"></ul>
@@ -2582,11 +2416,13 @@
                 </svg>
                 <span style="font-size:0.9rem;font-weight:600;color:rgba(255,255,255,0.4);font-family:'Noto Serif SC',serif;letter-spacing:0.05em;">反诈方舟</span>
             </div>
-            <p class="text-center">&copy; 2026 反诈方舟项目组 &nbsp;|&nbsp; 面向大学生 &nbsp;|&nbsp; 沉浸式反诈教育平台 V3.0</p>
+            <p class="text-center">&copy; 2026 反诈方舟项目组 &nbsp;|&nbsp; 中南大学2026年大学生创新训练计划 &nbsp;|&nbsp; 沉浸式反诈教育平台 V3.0</p>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="api-config.js"></script>
+    <script src="research-client.js"></script>
     <script>
     /* ========================================
        深空星尘Canvas系统
@@ -2652,7 +2488,7 @@
         window.addEventListener('touchend',function(){mouseActive=false;});
         resize();animate();
         /* 打字机 */
-        var texts=["沉浸式反诈学习 · 推理训练 · 防诈习惯自查","面向大学生的校园反诈练习","在银河深处，点亮防骗的灯塔"];
+        var texts=["沉浸式反诈学习 · 推理训练 · 防诈习惯自查","筑牢校园防线，守护中南学子平安","在银河深处，点亮防骗的灯塔"];
         var tIdx=0,cIdx=0,isDel=false,twEl=document.getElementById('typewriter');
         function typeEff(){if(!twEl)return;var ct=texts[tIdx];if(isDel){twEl.innerHTML=ct.substring(0,cIdx-1)+'<span class="cursor-blink">|</span>';cIdx--;}else{twEl.innerHTML=ct.substring(0,cIdx+1)+'<span class="cursor-blink">|</span>';cIdx++;}var dl=isDel?40:60;if(!isDel&&cIdx===ct.length){dl=2800;isDel=true;}else if(isDel&&cIdx===0){isDel=false;tIdx=(tIdx+1)%texts.length;dl=500;}setTimeout(typeEff,dl);}
         setTimeout(typeEff,1000);
@@ -2926,9 +2762,45 @@
     })();
 
     </script>
-
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
     <script src="shared/ark-progress.js"></script>
     <script src="shared/ark-midterm.js"></script>
-    <script src="shared/ark-profile-dialog.js"></script>
 </body>
 </html>
