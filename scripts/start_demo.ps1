@@ -50,7 +50,7 @@ if ($owner) {
         if ($health) {
             if (-not $pidInfo) {
                 $pidInfo = [pscustomobject]@{
-                    pid = [int]$owner.Pid; port = $config.BackendPort; appEnv = $config.AppEnv
+                    pid = [int]$owner.Pid; listenerPid = [int]$owner.Pid; port = $config.BackendPort; appEnv = $config.AppEnv
                     dataDir = $config.DataDir; researchDb = $config.ResearchDb
                     logFile = $config.BackendLog; startedAt = ""; gitCommit = $config.GitCommit
                     note = "外部启动的同类后端，已登记 PID"

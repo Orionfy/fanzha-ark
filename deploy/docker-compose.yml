@@ -1,0 +1,39 @@
+# 《反诈方舟》后端容器编排（RC1 适配，本机未安装 Docker，未实际构建验证）
+# 使用：
+#   cd deploy
+#   cp env.production.example env.production   # 按需修改（不要提交真实密钥）
+#   docker compose --env-file env.production up -d --build
+#   curl http://127.0.0.1:8000/api/health
+# 说明：
+#   - 研究 SQLite 必须落在命名卷 fanzha-data（/data），否则容器重建后数据丢失；
+#   - 仅绑定 127.0.0.1，公网入口交给 nginx/平台 HTTPS 反代；
+#   - 本文件已通过 YAML 解析校验，但本机无 Docker，未执行真实构建/运行。
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: fanzha-ark-api:rc1
+    container_name: fanzha-ark-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_ENV: production
+      CORS_ORIGINS: "https://orionfy.github.io"
+      TRUST_PROXY_HEADERS: "1"
+      ARK_RESEARCH_DB: /data/research.sqlite3
+      ARK_RESEARCH_MODE: development
+      # ARK_RESEARCH_EXPORT_TOKEN: ""   # 留空禁用 CSV 导出；正式采集需 C 组确认后设置
+    volumes:
+      - fanzha-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  fanzha-data:
+    driver: local

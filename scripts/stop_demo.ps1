@@ -59,5 +59,6 @@ if ($processAfter -or $ownerAfter) {
 }
 
 Remove-DemoPidInfo -Config $config
-Write-DemoLine "OK" "演示后端已停止。数据与日志保留：$($config.DataDir)；日志：$($config.LogDir)"
+$dataDirShown = if ($pidInfo.dataDir) { [string]$pidInfo.dataDir } else { $config.DataDir }
+Write-DemoLine "OK" "演示后端已停止。数据与日志保留：$dataDirShown；日志：$($config.LogDir)"
 exit 0
