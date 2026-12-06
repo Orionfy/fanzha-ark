@@ -2165,6 +2165,11 @@
             <div class="alert alert-light border mt-4 animate-in">
                 <i class="bi bi-info-circle"></i> <strong>本机记录：</strong> <span id="ark-profile-note"></span> 知识库正确率按答对总题数 / 参与判分总题数计算；不混入其他模块的评级。 <button id="ark-profile-clear" type="button" class="btn btn-sm btn-outline-secondary">清除本机记录</button>
             </div>
+            <div id="ark-research-profile" class="alert alert-light border mt-3" hidden>
+                <strong>服务器档案 · 仅开发联调</strong>
+                <button id="ark-research-profile-load" type="button" class="btn btn-sm btn-outline-secondary ms-2">读取测试档案</button>
+                <p id="ark-research-profile-result" class="mb-0 mt-2" role="status"></p>
+            </div>
         </div>
     </section>
 
@@ -2800,5 +2805,6 @@
 </script>
     <script src="shared/ark-progress.js"></script>
     <script src="shared/ark-midterm.js"></script>
+    <script src="shared/ark-research-profile.js"></script>
 </body>
 </html>
