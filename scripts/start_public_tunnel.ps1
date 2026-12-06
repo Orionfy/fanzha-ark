@@ -13,7 +13,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$tools = Join-Path $root "tools"
+$tools = Join-Path $root "runtime\tools"
 $runtime = Join-Path $root "runtime"
 New-Item -ItemType Directory -Force -Path $runtime | Out-Null
 

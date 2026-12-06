@@ -43,3 +43,6 @@ research-data/
 research-formal.csv
 research-development.csv
 .pytest_cache/
+
+# 本地部署工具二进制（cloudflared 等，启动脚本自动下载到 runtime/tools）
+tools/
