@@ -1,12 +1,12 @@
-# 《反诈方舟》A/B/C 三组统一 API 配置与接口协议（第二轮联合验收）
+# 《反诈方舟》A/B/C 三组统一 API 配置与接口协议（第二轮联合验收；第三轮复验更新）
 
-- 文档版本：v1.0，2026-12-06
+- 文档版本：v1.1，2026-12-06（v1.0 第二轮联合验收；v1.1 第三轮：公网地址更新与 36/36、78/78、14/14、28/28 复验结果）
 - 适用对象：A 组前端、C 组数据模块、D 组验收、答辩材料；B 组维护 API 地址配置与训练接口
-- 代码基线：集成分支 `integration/midterm-abc`，HEAD `9cedbac`（统一接线提交 `ff12be7`，其后追加 A 组兼容层本地回退修复 `9cedbac`；最新以 `git log` 为准）
-- 公网 API：<https://searches-alleged-stay-zshops.trycloudflare.com>（Cloudflare 快速隧道，临时地址）
-- 相关文档：[B_GROUP_REPORT.md](B_GROUP_REPORT.md) 第二部分（跨组接口协议原文）、[API_REFERENCE.md](API_REFERENCE.md)（B 组接口字段级参考）、[C_GROUP_DATA.md](../C_GROUP_DATA.md)（C 组协议原文与合规边界）、[DEPLOYMENT.md](DEPLOYMENT.md)（运维）、[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)（部署与恢复）
+- 代码基线：集成分支 `integration/midterm-abc`，第三轮 HEAD `7988d8b`（含第二轮统一接线 `ff12be7`、A 组兼容层修复 `9cedbac`、第三轮 `40c2422`/`7988d8b`；最新以 `git log` 为准）
+- 公网 API：<https://decide-representative-sussex-finding.trycloudflare.com>（Cloudflare 快速隧道，临时地址，2026-12-06 约 21:50 重建）；**旧地址 <https://searches-alleged-stay-zshops.trycloudflare.com> 已于 2026-12-06 约 21:50 失效**，历史记录见 [evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md)
+- 相关文档：[B_GROUP_REPORT.md](B_GROUP_REPORT.md) 第二部分（跨组接口协议原文）、[API_REFERENCE.md](API_REFERENCE.md)（B 组接口字段级参考）、[C_GROUP_DATA.md](../C_GROUP_DATA.md)（C 组协议原文与合规边界）、[DEPLOYMENT.md](DEPLOYMENT.md)（运维）、[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)（部署与恢复）、[JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md)（第三轮跨组联合验收）、[MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md)（中期技术交接）
 
-> 一句话结论：三组前端/后端地址来源已统一为**仓库根目录 `api-config.js` 一处**，同时暴露 `ARK_API_CONFIG.baseUrl`、`ArkApiBase`、`ARK_API_BASE_URL` 三个别名；四个训练模块与 C 组研究数据客户端均从该来源取地址。联合验收：`pytest 80/80`、知识库数据链路 `28/28`、浏览器联合 UI `31/31`、公网恢复后前端重连 `31/31`。
+> 一句话结论：三组前端/后端地址来源已统一为**仓库根目录 `api-config.js` 一处**，同时暴露 `ARK_API_CONFIG.baseUrl`、`ArkApiBase`、`ARK_API_BASE_URL` 三个别名；四个训练模块与 C 组研究数据客户端均从该来源取地址。第三轮在重建后的新公网地址上复验：`pytest 80/80`、前端单测 `4/4`、知识库数据链路 `28/28`、联合 UI 本地 `36/36`、公网 HTTPS `14/14`、公网 E2E `78/78`、公网联合 UI `36/36`（第二轮对应为 80/80、知识库 28/28、联合 UI 31/31、公网重连 31/31）。
 
 ---
 
@@ -273,14 +273,32 @@ const base = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl)
                   'aliasC': 'http://127.0.0.1:8001', 'source': 'query', 'research': True, 'progress': True}
 四模块页面 /api/ 请求总数：12；全部发往集成后端：True；发往旧地址 127.0.0.1:8000 的请求：0
 
-# public_reconnect_check.py（公网隧道地址）
+# public_reconnect_check.py（第二轮公网隧道地址；旧地址已失效，为历史记录）
 闯关剧场：config={'base': 'https://searches-alleged-stay-zshops.trycloudflare.com', ... 'source': 'query' ...}
 四模块页面 /api/ 请求总数：12；全部发往公网后端：True；发往旧地址 127.0.0.1:8000 的请求：0
 ```
 
+### 8.3 第三轮复验结果（2026-12-06 21:50–21:58，重建后的新公网地址）
+
+> 背景：第二轮公网地址（旧隧道）于 2026-12-06 约 21:50 被 Cloudflare 回收；重建新隧道 <https://decide-representative-sussex-finding.trycloudflare.com> 后，在**新地址**上完成第三轮复跑。以下数字来自 `docs/evidence/round3/`，与第二轮历史证据分开归档，互不覆盖。
+
+| 验证项 | 第三轮实际结果 | 环境 | 证据（文件 / 命令） |
+| --- | --- | --- | --- |
+| 后端回归测试 | **80/80 通过**（`80 passed, 2 warnings in 2.19s`） | 本地 venv（集成分支工作区） | [`round3/pytest_output.txt`](evidence/round3/pytest_output.txt)；命令 `pytest tests -v` |
+| 前端单元测试（Node `--test`） | **4/4 通过**（`ark-progress` 3 项 + `research-client` 1 项） | 本地 Node | [`round3/frontend_unit_tests.txt`](evidence/round3/frontend_unit_tests.txt) |
+| 知识库 × C 组数据链路 | **28/28 通过**（3.4 s；重启 1040.7 ms） | 集成分支本地 8011 真实进程 + SQLite | [`round3/knowledge_data_integration.md`](evidence/round3/knowledge_data_integration.md) / `.json` |
+| 联合 UI（本机集成后端 8001） | **36/36 通过**；四模块统一配置三别名一致；页面 `/api/` 请求共 **12 个**全部发往 8001、发往 `127.0.0.1:8000` 回环 **0**；JS 错误 0 | 本地 5500 + 8001 | [`round3/joint_ui_check_local.md`](evidence/round3/joint_ui_check_local.md) / `.json` |
+| 公网 HTTPS / 生产模式 / CORS | **14/14 通过**（TLS 1.3；`env=production`；`/docs` 等 404；CORS 白名单） | 公网**新地址** | [`round3/public_https_verification.md`](evidence/round3/public_https_verification.md) / `.json`（21:52:55） |
+| 公网四模块端到端 | **78/78 通过**（剧场 24、实战营 19、海龟汤 14、知识库 13、通用/部署 8；271.1 s） | 公网**新地址** | [`round3/e2e_public.md`](evidence/round3/e2e_public.md) / `.json`（21:57:45） |
+| 公网联合 UI（前端重连） | **36/36 通过**；四模块列表 9/5/6/10；`/api/` 请求共 **11 个**全部发往新地址、回环 0；JS 错误 0 | 公网**新地址** + 5500 | [`round3/public_frontend_check.md`](evidence/round3/public_frontend_check.md) / `.json`（21:57:46） |
+| 隧道失效与重建 | 旧地址 `ConnectTimeout`（DNS/530/握手超时）；新地址健康 200（恢复约 1.0 s）；接口 9/5/6/10 + notice `midterm-v1` | 公网旧→新地址 | [`round3/tunnel_failure_recovery.md`](evidence/round3/tunnel_failure_recovery.md) / `.json` |
+| 版本状态 | 分支/diff/PR 快照（快照时间 21:58:55，早于最终 2 提交；以 `git log` 为准） | 本机 git + GitHub API | [`round3/version_status.md`](evidence/round3/version_status.md) / `.json`；结论见 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md) §1 |
+
+> 环境口径：**公网**指经新隧道地址访问的 production 后端（回源 `127.0.0.1:8000`）；**本地/集成分支**指本机真实进程（8011/8001/5500）。不得把本地结果表述为公网验收。第三轮测试明细见 [TEST_REPORT.md](TEST_REPORT.md) §14。
+
 ---
 
-## 9. 代码版本与分支状态（第二轮验收时）
+## 9. 代码版本与分支状态（第二轮验收时；第三轮最新状态见 §8.3 与 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md) §1）
 
 | 引用 | 提交 | 说明 |
 | --- | --- | --- |
@@ -291,6 +309,8 @@ const base = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl)
 | 集成分支 `integration/midterm-abc` | `9cedbac` | 依次合并 `origin/main`（`c396ca0`）、A 组（`ff2c023`）、C 组（`f3ad016`），以 `ff12be7` 完成统一 API 接线，再以 `9cedbac` 修复 A 组兼容层本地回退并补充前端单测证据；**尚未合并 `main`**（遵守"未经确认不合并 main"）；最新 HEAD 以 `git log` 为准 |
 
 > 合并顺序（集成分支实际执行）：`origin/main c31d21d` → `origin/dot/ark-midterm-a bbf0e53` → `origin/feature/c-group-data 46f95b3` → 适配提交 `ff12be7` → 兼容层修复 `9cedbac`。合并冲突已按"保留 B 组统一配置 + 保留 A/C 组业务与协议字段"原则解决。
+>
+> **第三轮更新（2026-12-06 晚）**：集成分支 HEAD 已推进为 `7988d8b`（新增 `40c2422` 隧道重建/验收脚本与 `7988d8b` 第三轮证据），B 组分支为 `a826f76`；`main` 仍为 `c31d21d`；A 组 `bbf0e53`（PR #5 Draft、`mergeable=False (dirty)`）、C 组 `46f95b3`（无 PR）不变。逐项快照见 [`round3/version_status.md`](evidence/round3/version_status.md)，当前版本结论见 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md) §1。
 
 ---
 
@@ -298,8 +318,8 @@ const base = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl)
 
 1. **A 组**：后续合并/新增页面时保留 `api-config.js` 最先加载的顺序（`<script src="api-config.js">` 必须在模块 `api.js`、`shared/ark-api-config.js`、`research-client.js` 之前）；不要再在业务代码写后端地址。
 2. **C 组**：`/api/research/*` 协议由 C 组维护，B 组未修改其字段；新增字段需同步更新 [API_INTEGRATION.md](API_INTEGRATION.md) 与 [KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)；正式采集前需 D3/D4 合规确认。
-3. **部署侧**：新增前端域名（自定义域名等）必须更新 `CORS_ORIGINS`；隧道地址变化只改 `api-config.js` 的 `DEPLOYED_API_BASE` 一处，并重新发布前端。
-4. **验收侧**：联合验收脚本（`scripts/joint_ui_check.py`、`scripts/knowledge_data_integration_check.py`）可重复执行；证据文件以 `docs/evidence/` 最新归档为准，重跑会覆盖时间戳。
-5. **Git 流程**：集成分支未合并 `main` 前，线上 Pages 仍是 `main` 旧版本（无统一配置）；PR #6 与集成分支合并完成后需重新执行 `scripts/verify_pages_live.py` 验收线上站点，以 PR 页面/最新 `git log` 为准。
+3. **部署侧**：新增前端域名（自定义域名等）必须更新 `CORS_ORIGINS`；隧道地址变化只改 `api-config.js` 的 `DEPLOYED_API_BASE` 一处，并重新发布前端。**第三轮已更换一次公网地址**（旧地址 2026-12-06 约 21:50 失效，新地址 <https://decide-representative-sussex-finding.trycloudflare.com>），历史地址见证据文件，不要在新材料中写死旧地址。
+4. **验收侧**：联合验收脚本（`scripts/joint_ui_check.py`、`scripts/knowledge_data_integration_check.py`）可重复执行；第一/二轮证据在 `docs/evidence/`，第三轮证据在 `docs/evidence/round3/`，证据文件以对应目录最新归档为准，重跑会覆盖时间戳（第三轮一键复跑见 `scripts/run_round3_acceptance.ps1`）。
+5. **Git 流程**：集成分支未合并 `main` 前，线上 Pages 仍是 `main` 旧版本（无统一配置）；PR #6 与集成分支合并完成后需重新执行 `scripts/verify_pages_live.py` 验收线上站点，并在合并后把 `main` 的 `api-config.js` 指向当时有效的隧道地址；以 PR 页面/最新 `git log` 为准。
 
-> 状态时效性声明：PR #6 的提交数、是否 mergeable、最终 HEAD 等会随推送变化，本文所述为 2026-12-06 第二轮验收快照；写作与答辩前应复核 **PR #6 页面 / 最新 `git log`**，不以本文快照代替实时状态。
+> 状态时效性声明：PR #6 的提交数、是否 mergeable、最终 HEAD 等会随推送变化；本文 §1–§7 与 §9 为 2026-12-06 第二轮验收基线，§8.3 为第三轮（21:50–21:58）复验结果，版本状态快照为 21:58:55（早于最终 2 提交）。写作与答辩前应复核 **PR #6 页面 / 最新 `git log`** 与 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md) §1，不以本文快照代替实时状态。

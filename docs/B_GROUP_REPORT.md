@@ -8,6 +8,8 @@
 **适用对象：** A、B、C、D组全体成员
 **项目阶段：** 中期检查与系统联合验收
 
+> **地址变更提示（2026-12-06 21:50）：** 本文中的公网地址 `searches-alleged-stay-zshops.trycloudflare.com` 为当时快照，该隧道已被 Cloudflare 回收；当前有效地址与恢复流程见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md) 与 [MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md)。
+
 ---
 
 # 第一部分　个人技术报告

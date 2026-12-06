@@ -160,10 +160,9 @@ python3 -m http.server 5500
 
 ### 4. 公网部署（B组）
 
-后端已通过 Cloudflare 快速隧道提供公网 HTTPS API，前端可直接对接；当前公网地址、HTTPS 验证记录、
-启动/重启/故障恢复步骤与永久部署方案（Render / Docker）见 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**。
+后端已通过 Cloudflare 快速隧道提供公网 HTTPS API，前端可直接对接。**当前公网地址（临时）**：<https://decide-representative-sussex-finding.trycloudflare.com>（2026-12-06 约 21:50 重建；旧地址 <https://searches-alleged-stay-zshops.trycloudflare.com> 已于第三轮失效）。当前地址、HTTPS 验证记录、启动/重启/故障恢复步骤与永久部署方案（Render / Docker）见 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**；第三轮真实隧道失效重建记录见 **[docs/evidence/round3/tunnel_failure_recovery.md](docs/evidence/round3/tunnel_failure_recovery.md)**。
 
-> 快速隧道地址随隧道进程重启而变化，变更时只需修改 `api-config.js` 的 `DEPLOYED_API_BASE` 一处。
+> 快速隧道地址随隧道进程重启/被回收而变化，变更时只需修改 `api-config.js` 的 `DEPLOYED_API_BASE` 一处，并重新推送前端；演示前检查清单与重建步骤见 [docs/MIDTERM_HANDOVER.md](docs/MIDTERM_HANDOVER.md) §1.5–§1.6。
 
 ## 场景列表
 
@@ -303,15 +302,17 @@ B 组（后端开发与部署）在保持原有玩法与数据不变的前提下
 | 文档 | 内容 |
 | --- | --- |
 | [docs/B_GROUP_REPORT.md](docs/B_GROUP_REPORT.md) | B 组技术报告暨部署与跨组联调接口协议（对应 C 组技术报告格式，供中期检查/答辩/跨组交接） |
-| [docs/B_GROUP_ACCEPTANCE.md](docs/B_GROUP_ACCEPTANCE.md) | B 组阶段成果报告（原始状态 / 修改清单 / 部署成果 / 验收结果 / 遗留问题 / 交接材料；含第二轮跨组联合验收第 9 节） |
-| [docs/B_GROUP_DEPLOYMENT.md](docs/B_GROUP_DEPLOYMENT.md) | 第二轮部署与故障恢复速查/验收交付件：当前服务架构、公网地址、部署代码版本、启动/隧道/重启/恢复验证、真实恢复演练、局限性与永久部署 |
-| [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md) | A/B/C 三组统一 API 配置与接口协议：统一前差异、唯一地址来源+三别名、脚本加载顺序、职责边界、错误结构/CORS/限流、接口总表与验证结果 |
+| [docs/B_GROUP_ACCEPTANCE.md](docs/B_GROUP_ACCEPTANCE.md) | B 组阶段成果报告（原始状态 / 修改清单 / 部署成果 / 验收结果 / 遗留问题 / 交接材料；含第二轮跨组联合验收第 9 节、第三轮联合验收与版本冻结第 10 节） |
+| [docs/B_GROUP_DEPLOYMENT.md](docs/B_GROUP_DEPLOYMENT.md) | 部署与故障恢复速查/验收交付件：当前服务架构、公网地址（含第三轮新地址与旧地址失效说明）、部署代码版本、启动/隧道/重启/恢复验证、真实恢复演练与真实隧道失效重建、局限性与永久部署 |
+| [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md) | A/B/C 三组统一 API 配置与接口协议：统一前差异、唯一地址来源+三别名、脚本加载顺序、职责边界、错误结构/CORS/限流、接口总表与第二/三轮验证结果 |
 | [docs/KNOWLEDGE_DATA_INTEGRATION.md](docs/KNOWLEDGE_DATA_INTEGRATION.md) | 知识库 × C 组研究数据链路：原有功能、`quiz_id` 服务端抽题会话、数据流程、三表字段、同意/拒绝/撤回、重启恢复 28/28、浏览器 UI 证据 |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 公网 API 地址、HTTPS 记录、启动/重启/故障恢复、永久部署方案、环境变量（含 C 组 `ARK_RESEARCH_*` 部署值） |
+| [docs/JOINT_ACCEPTANCE.md](docs/JOINT_ACCEPTANCE.md) | **第三轮 A/B/C 跨组联合验收记录**：候选验收版本与版本状态、B/A/C 三组技术验收、测试环境与数据性质声明、待跨组确认事项、证据索引 |
+| [docs/MIDTERM_HANDOVER.md](docs/MIDTERM_HANDOVER.md) | **中期检查技术交接说明**：公网演示（新地址/启动/恢复/失效重建/演示前检查清单）、一键复跑与分步命令、证据索引、版本冻结建议、A/C/D 交接清单与待决策事项 |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 公网 API 地址（第三轮新地址）、HTTPS 记录、启动/重启/故障恢复、第三轮隧道失效记录、永久部署方案、环境变量（含 C 组 `ARK_RESEARCH_*` 部署值） |
 | [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | 后端全部接口说明（请求/响应示例、错误码、CORS、限流） |
-| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | B2 四模块联调、B3 稳定性、B4 安全检查的真实测试记录与证据；第二轮联合验收测试见第 13 节 |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | B2 四模块联调、B3 稳定性、B4 安全检查的真实测试记录与证据；第二轮联合验收测试见第 13 节、第三轮复跑测试与真实隧道失效恢复见第 14 节 |
 
-> 第二轮联合验收（2026-12-06）：公网故障恢复演练通过（停服约 1 s 后 502，重启后公网 0.89 s 恢复 200）、A/B/C API 统一到 `api-config.js`、知识库 × C 组数据链路 28/28、浏览器联合 UI 31/31、`pytest 80/80`。注意：集成分支 `integration/midterm-abc` 尚未合并 `main`，线上 GitHub Pages 需在合并后才是统一新版本（状态以 PR 页面/最新 `git log` 为准）。
+> **第三轮联合验收（2026-12-06 晚，重建后的新公网地址）**：集成分支 `integration/midterm-abc` @ `7988d8b` 完成复跑——`pytest 80/80`、前端单测 `4/4`、知识库 × C 组数据链路 `28/28`、联合 UI 本地 `36/36`、公网 HTTPS `14/14`、公网四模块 E2E `78/78`、公网联合 UI `36/36`；期间真实发生旧隧道被 Cloudflare 回收并已重建（旧地址失效、新地址恢复约 1.0 s）。跨组验收与待确认事项见 [docs/JOINT_ACCEPTANCE.md](docs/JOINT_ACCEPTANCE.md)，中期技术交接与版本冻结建议见 [docs/MIDTERM_HANDOVER.md](docs/MIDTERM_HANDOVER.md)。注意：集成分支 `integration/midterm-abc` 尚未合并 `main`，线上 GitHub Pages 需在合并后才是统一新版本（状态以 PR 页面/最新 `git log` 为准）。第二轮记录见 [docs/B_GROUP_ACCEPTANCE.md](docs/B_GROUP_ACCEPTANCE.md) 第 9 节。
 
 常用运维入口：
 
@@ -319,4 +320,5 @@ B 组（后端开发与部署）在保持原有玩法与数据不变的前提下
 - `scripts/start_public_tunnel.ps1`：启动公网 HTTPS 隧道并输出地址；
 - `scripts/e2e_full_flow.py`：四大模块真实 HTTP 全流程联调（可指向本机或公网地址）；
 - `scripts/stability_check.py`：稳定性测试（自建独立进程，覆盖重启/TTL/限流/容量/隔离）；
+- `scripts/run_round3_acceptance.ps1`：第三轮联合验收一键复跑（pytest/前端单测/知识库链路/联合 UI 本地/公网 HTTPS/公网 E2E/公网联合 UI，证据写入 `docs/evidence/round3/`）；
 - `GET /api/health`：健康检查；`APP_ENV=production` 时自动关闭 `/docs`、`/redoc`、`/api/games`。

@@ -1,11 +1,11 @@
 # 《反诈方舟》后端部署与运维说明（B 组）
 
-- 文档版本：v1.1，2026-12-06（v1.0 第一轮 B1–B4；v1.1 补充第二轮集成分支候选版本部署状态与 C 组研究数据部署参数）
+- 文档版本：v1.2，2026-12-06（v1.0 第一轮 B1–B4；v1.1 第二轮集成分支候选版本与 C 组研究数据部署参数；v1.2 第三轮隧道失效重建、公网地址更新与第三轮验收指引）
 - 适用对象：演示负责人、运维同学、A/C 组联调人员、中期检查答辩材料
 - 代码位置：`theater-module/anti-fraud-game/`（FastAPI 后端）；前端为仓库根目录静态页面
-- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)（阶段成果）、[API_REFERENCE.md](API_REFERENCE.md)（接口）、[TEST_REPORT.md](TEST_REPORT.md)（测试记录）；第二轮新增：[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)（部署与故障恢复速查/验收交付件）、[API_INTEGRATION.md](API_INTEGRATION.md)（三组统一 API 配置）、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)（知识库 × C 组数据链路）
+- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)（阶段成果）、[API_REFERENCE.md](API_REFERENCE.md)（接口）、[TEST_REPORT.md](TEST_REPORT.md)（测试记录）；第二轮新增：[B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)（部署与故障恢复速查/验收交付件）、[API_INTEGRATION.md](API_INTEGRATION.md)（三组统一 API 配置）、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)（知识库 × C 组数据链路）；第三轮新增：[JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md)（跨组联合验收记录）、[MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md)（中期技术交接）
 
-> 一句话结论：当前后端以 **production 模式**运行在演示机上，经 **Cloudflare 快速隧道**提供公网 HTTPS；地址为 <https://searches-alleged-stay-zshops.trycloudflare.com>（**临时地址，隧道重启后会变化**）。**第二轮起公网服务运行的是集成分支 `integration/midterm-abc` 的候选集成版本（B 组后端 + C 组研究数据模块）**，故障恢复速查与演练记录见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)。永久部署配置已备好（Render / Docker / Procfile），但尚未实际部署，需要平台账号后人工执行。
+> 一句话结论：当前后端以 **production 模式**运行在演示机上，经 **Cloudflare 快速隧道**提供公网 HTTPS；当前地址为 <https://decide-representative-sussex-finding.trycloudflare.com>（**临时地址，隧道重启/被回收后会变化**；旧地址 <https://searches-alleged-stay-zshops.trycloudflare.com> 已于 2026-12-06 约 21:50 失效）。**第二轮起公网服务运行的是集成分支 `integration/midterm-abc` 的候选集成版本（B 组后端 + C 组研究数据模块），第三轮 HEAD `7988d8b`**；故障恢复速查与演练记录见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)，第三轮真实隧道失效重建见 [evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md)。永久部署配置已备好（Render / Docker / Procfile），但尚未实际部署，需要平台账号后人工执行。
 
 ---
 
@@ -31,7 +31,7 @@ Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycl
 | 组件 | 运行方式 | 端口 | 说明 |
 | --- | --- | --- | --- |
 | 后端 API | `python -m uvicorn api:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=*`，`APP_ENV=production` | 8000 | 主要服务；`/api/health` 用于探活；同时挂载 C 组 `/api/research/*` |
-| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队公网静态站点为 GitHub Pages。**第二轮统一前端（含 `api-config.js`、`research-client.js`）在集成分支 `integration/midterm-abc`，尚未合入 `main`，线上 Pages 在合并前仍是旧版本**（状态更正见 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) §9.3、§7.4） |
+| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与各轮浏览器验收使用；团队公网静态站点为 GitHub Pages。**统一前端（含 `api-config.js`、`research-client.js`）当前在集成分支 `integration/midterm-abc` @ `7988d8b`（第三轮），尚未合入 `main`，线上 Pages 在合并前仍是旧版本**（状态更正见 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) §10、[MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md) §4） |
 | 公网 HTTPS 隧道 | `cloudflared tunnel --url http://127.0.0.1:8000` | 出站连接，无本地端口 | 生成 `https://<random>.trycloudflare.com` |
 | C 组研究数据 | 同进程 `/api/research/*` + SQLite | — | 第二轮起随集成分支一起部署；当前部署值见 §1.4 |
 
@@ -39,29 +39,32 @@ Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycl
 
 | 项目 | 值 |
 | --- | --- |
-| 公网 API | <https://searches-alleged-stay-zshops.trycloudflare.com> |
-| 运行代码版本 | **集成分支 `integration/midterm-abc` @ `9cedbac`（B 组后端 + C 组研究数据模块，候选集成版本，未合并 `main`；统一接线提交 `ff12be7`，最新以 `git log` 为准）** |
-| 健康检查 | `GET /api/health` → 200，`env=production`，返回 `version=1.0.0`、`uptime_seconds`、三类会话计数 |
+| 公网 API | **当前（第三轮）**：<https://decide-representative-sussex-finding.trycloudflare.com>（2026-12-06 约 21:50 重建）；**旧地址已失效**：<https://searches-alleged-stay-zshops.trycloudflare.com>（第二轮隧道约 7 小时后被 Cloudflare 回收，DNS 不存在/HTTP 530/握手超时） |
+| 运行代码版本 | **集成分支 `integration/midterm-abc` @ `7988d8b`（第三轮：B 组后端 + C 组研究数据模块 + A 组前端接线，候选集成版本，未合并 `main`；最新以 `git log` 为准）** |
+| 健康检查 | `GET /api/health` → 200，`env=production`，返回 `version=1.0.0`、`uptime_seconds`、三类会话计数（第三轮 21:52:55 实测 uptime 27905 s） |
 | TLS | TLSv1.3 / `TLS_AES_256_GCM_SHA384`；证书 CN=`trycloudflare.com`，签发者 WE1（Google Trust Services），有效期至 **2027-03-03 23:00:34 GMT** |
 | 生产模式收敛 | `/docs`、`/redoc`、`/openapi.json`、`/api/games` 均返回 404 |
 | CORS | 放行 `https://orionfy.github.io` 与本机开发端口；未知来源不返回 `Access-Control-Allow-Origin` |
-| C 组研究数据 | `/api/research/*` 已挂载；`/api/research/notice` 返回 `version=midterm-v1`；当前 `dataset=development`（详见 §1.4） |
-| 前端连接方式 | 根目录 `api-config.js` 的 `DEPLOYED_API_BASE` 指向该地址；或页面 URL 加 `?api=<地址>` 临时验证 |
-| 线上前端站点 | <https://orionfy.github.io/fanzha-ark/>（GitHub Pages，由 `main` 构建）。当前 `origin/main`=`c31d21d`（A 组 Ark V11）**尚未包含**统一 API 配置（`api-config.js`/`research-client.js`），公网打开四模块仍请求访问者本机 `127.0.0.1:8000`——需按 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) §9.4 的合并方案合入 `main` 后重新验收 |
+| C 组研究数据 | `/api/research/*` 已挂载；`/api/research/notice` 返回 `version=midterm-v1`；当前 `dataset=development`（详见 §1.4）；未配置导出令牌，导出 503 属预期 |
+| 前端连接方式 | 根目录 `api-config.js` 的 `DEPLOYED_API_BASE` 已指向当前新地址；或页面 URL 加 `?api=<地址>` 临时验证 |
+| 隧道失效记录 | **第三轮真实事件**：旧地址失效（后端本机仍正常）→ 重建新隧道 → 更新 `api-config.js` 并推送；新地址约 1.0 s 恢复 200。详见 [evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md) / `.json` |
+| 线上前端站点 | <https://orionfy.github.io/fanzha-ark/>（GitHub Pages，由 `main` 构建）。当前 `origin/main`=`c31d21d`（A 组 Ark V11）**尚未包含**统一 API 配置（`api-config.js`/`research-client.js`），公网打开四模块仍请求访问者本机 `127.0.0.1:8000`——需按 [B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md) §10 / [MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md) §4 的合并方案合入 `main` 后重新验收 |
 
 > 临时地址以演示时 `runtime/public_url.txt` 或 `scripts/start_public_tunnel.ps1` 的终端输出为准；地址每次隧道重启都会变化。
 
-### 1.4 第二轮部署补充：集成分支候选版本与 C 组研究数据
+### 1.4 第二轮/第三轮部署补充：集成分支候选版本与 C 组研究数据
 
-> 第二轮（跨组联合验收）把 `main`、A 组前端分支、C 组数据分支合并为集成分支 `integration/midterm-abc` 后，公网 8000 实例**已按该集成分支代码运行**（B+C）。完整的架构速查、启动/重启/隧道恢复命令见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)；真实故障恢复演练记录见 [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md)。
+> 第二轮（跨组联合验收）把 `main`、A 组前端分支、C 组数据分支合并为集成分支 `integration/midterm-abc` 后，公网 8000 实例**已按该集成分支代码运行**（B+C）。完整的架构速查、启动/重启/隧道恢复命令见 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)；真实故障恢复演练记录见 [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md)；第三轮真实隧道失效重建见 [evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md)，第三轮复跑见 [TEST_REPORT.md](TEST_REPORT.md) §14。
 
-补充部署事实（2026-12-06 第二轮实测）：
+补充部署事实（2026-12-06 第三轮实测/取证）：
 
 | 项目 | 当前值 | 说明 |
 | --- | --- | --- |
-| 集成分支 | `integration/midterm-abc` @ `9cedbac`（合并 `main c31d21d`、A 组 `bbf0e53`、C 组 `46f95b3`；统一接线 `ff12be7` + 兼容层修复 `9cedbac`） | 未合并 `main`（遵守"未经确认不合并 main"）；最新状态以 `git log`/PR 页面为准 |
-| 故障恢复实测 | 停服约 1 s 后公网 502；重启后本机 **0.09 s**、公网 **0.89 s** 恢复 200；隧道无需重建 | [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md) |
-| 恢复后前端重连 | 真实浏览器 **31/31** 通过（四模块统一配置生效） | [evidence/public_reconnect_check.md](evidence/public_reconnect_check.md) |
+| 集成分支 | `integration/midterm-abc` @ `7988d8b`（第三轮，已推送远端；合并 `main c31d21d`、A 组 `bbf0e53`、C 组 `46f95b3`，含第二轮统一接线 `ff12be7`/兼容层修复 `9cedbac` 与第三轮 `40c2422`/`7988d8b`） | 未合并 `main`（遵守"未经确认不合并 main"）；最新状态以 `git log`/PR 页面为准 |
+| 公网隧道地址 | 当前 <https://decide-representative-sussex-finding.trycloudflare.com>；旧地址 <https://searches-alleged-stay-zshops.trycloudflare.com> **已于 2026-12-06 约 21:50 失效** | 快速隧道被 Cloudflare 回收（DNS 不存在/HTTP 530/握手超时）；重建后约 1.0 s 恢复 200；`api-config.js` 已更新并推送 |
+| 故障恢复实测 | 第二轮：停服约 1 s 后公网 502；重启后本机 **0.09 s**、公网 **0.89 s** 恢复 200（隧道无需重建）。第三轮：真实隧道失效后重建，**约 1.0 s** 恢复 200 | [evidence/deployment_recovery_drill.md](evidence/deployment_recovery_drill.md)、[evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md) |
+| 第三轮公网验收 | HTTPS **14/14**（21:52:55）、四模块 E2E **78/78**（21:57:45，271.1 s）、公网联合 UI **36/36**（21:57:46） | `docs/evidence/round3/` |
+| 恢复后前端重连 | 第二轮 31/31；第三轮公网联合 UI **36/36** | [evidence/public_reconnect_check.md](evidence/public_reconnect_check.md)、[evidence/round3/public_frontend_check.md](evidence/round3/public_frontend_check.md) |
 | `ARK_RESEARCH_DB` | `runtime/public_research.sqlite3`（本地运行产物，不入库） | C 组 SQLite 持久化路径；正式部署需持久卷 |
 | `ARK_RESEARCH_MODE` | 未设置（默认 `development`） | `formal` 需合规确认后才可启用；development/formal 必须独立数据库 |
 | `ARK_RESEARCH_EXPORT_TOKEN` | **未配置** | `/api/research/export.csv` 返回 **503「导出未配置」属预期安全行为**，不是故障；正式导出前由 C 组/部署人注入令牌 |
@@ -72,7 +75,7 @@ Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycl
 
 验收脚本：`scripts/verify_public.py --base-url https://<公网地址>`，输出 Markdown + JSON（`runtime/` 下，归档副本在 `docs/evidence/`）。
 
-2026-12-06T12:11:41 实测 14/14 通过，完整记录见 [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)：
+2026-12-06T12:11:41 实测 14/14 通过，完整记录见 [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)；**第三轮 2026-12-06T21:52:55 在新公网地址（旧隧道失效重建后）复跑 14/14 通过**，记录见 [`docs/evidence/round3/public_https_verification.md`](evidence/round3/public_https_verification.md)：
 
 | 检查项 | 实际结果 |
 | --- | --- |
@@ -308,17 +311,19 @@ APP_ENV=production TRUST_PROXY_HEADERS=1 bash scripts/start_backend.sh 8000
 
 隧道进程停止/重启后**公网地址会变化**，必须同步前端：
 
-1. 重新执行 `pwsh -File scripts/start_public_tunnel.ps1`（或重启原 cloudflared 进程）；
+1. 重新执行 `pwsh -File scripts/start_public_tunnel.ps1`（或重启原 cloudflared 进程；第三轮已把地址等待窗口提升至 120 s）；
 2. 读取新地址：`runtime/public_url.txt`；
 3. 把 `api-config.js` 的 `DEPLOYED_API_BASE` 改为新地址（或演示临时用 `?api=<新地址>`）；
 4. 浏览器强刷页面，重新执行 `scripts/verify_public.py` 验收。
+
+> 第三轮真实事件（2026-12-06 约 21:50）：旧隧道地址被 Cloudflare 回收（DNS 不存在/HTTP 530/握手超时，本机后端仍正常），已按上述流程重建新隧道 <https://decide-representative-sussex-finding.trycloudflare.com> 并更新 `api-config.js`；完整记录见 [`docs/evidence/round3/tunnel_failure_recovery.md`](evidence/round3/tunnel_failure_recovery.md)，演示前检查清单见 [MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md) §1.6。
 
 ### 7.3 常见故障与恢复
 
 | 现象 | 可能原因 | 恢复步骤 |
 | --- | --- | --- |
 | 公网 `/api/health` 502/1033 | cloudflared 已停止，或本机后端未运行 | 先确认本机 `http://127.0.0.1:8000/api/health` 200，再重启隧道脚本 |
-| 公网地址打不开/DNS 不解析 | 隧道进程已退出（快速隧道域名随进程失效） | 重启隧道并同步 `api-config.js` |
+| 公网地址打不开/DNS 不解析 | 隧道进程已退出或被 Cloudflare 回收（快速隧道域名随进程失效；第三轮真实发生过） | 重启隧道并同步 `api-config.js`，按 [evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md) 复验 |
 | 前端所有模块提示"无法连接游戏服务器" | 后端未启动、地址不对、或页面是 `file://` 直开 | 检查后端 health；检查 `api-config.js`/`?api=` 指向；改用 `http://127.0.0.1:5500` 打开 |
 | 浏览器控制台 CORS 报错 | 前端来源不在白名单（新增域名/GitHub Pages 自定义域名） | 更新 `CORS_ORIGINS`（逗号分隔）后重启后端；本机任意端口已由 `CORS_ORIGIN_REGEX` 放行 |
 | 请求返回 429 | 触发限流（普通 600/min，建局 30/min） | 按 `Retry-After` 等待；演示前避免脚本高频建局，或调高 `RATE_LIMIT_*` |
@@ -357,7 +362,7 @@ APP_ENV=production TRUST_PROXY_HEADERS=1 bash scripts/start_backend.sh 8000
 
 ## 9. 已知限制
 
-1. **公网地址临时**：Cloudflare 快速隧道域名随机且随进程重启变化，需同步 `api-config.js`；不建议把该地址写死在文档/答辩材料中作为永久地址。
+1. **公网地址临时**：Cloudflare 快速隧道域名随机且随进程重启变化，需同步 `api-config.js`；**第三轮已真实发生一次隧道被回收事件**（旧地址约 7 小时后失效，见 [evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md)）；不建议把该地址写死在文档/答辩材料中作为永久地址，演示前按 [MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md) §1.6 检查。
 2. **依赖演示机常开联网**：隧道与后端均运行在本机；机器休眠/断网/关机对公网不可用。中期演示前需提前开机预热。
 3. **内存会话不持久**：对局状态在单进程内存，重启即清空（API 返回 404，前端引导重开）；持久化研究数据由 C 组方案负责，两者边界独立。
 4. **单 worker 限流**：限流/容量计数在进程内，多 worker 或多实例部署时配额不共享；正式扩容需引入共享存储或网关限流。
@@ -392,11 +397,18 @@ cd theater-module\anti-fraud-game
 
 # 第二轮联合验收（集成分支）
 .\.venv\Scripts\python.exe ..\..\scripts\knowledge_data_integration_check.py   # 知识库×C组数据链路 28 项
-.\.venv\Scripts\python.exe ..\..\scripts\joint_ui_check.py --help               # 浏览器联合 UI 31 项（5500+8001）
+.\.venv\Scripts\python.exe ..\..\scripts\joint_ui_check.py --help               # 浏览器联合 UI（5500+8001，第三轮 36 项）
 .\.venv\Scripts\python.exe ..\..\scripts\verify_public.py --base-url https://<公网地址>   # 公网 HTTPS 14 项
 .\.venv\Scripts\python.exe ..\..\scripts\e2e_full_flow.py --base-url https://<公网地址>   # 公网 E2E 78 项
+
+# 第三轮一键复跑（在仓库根目录；证据写入 docs/evidence/round3/）
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/run_round3_acceptance.ps1
+# 版本状态核查（git + GitHub API，写入 docs/evidence/round3/version_status.*）
+.\.venv\Scripts\python.exe ..\..\scripts\check_version_status.py
 ```
 
 ---
 
-> 证据索引：公网 HTTPS 14/14 → [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)；联调 78/78 → [`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md)；稳定性 28/28 → [`docs/evidence/stability.md`](evidence/stability.md)；回归 pytest（第一轮 76 passed；第二轮 80 passed，含 C 组 4 项）→ [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt)；**第二轮**：故障恢复演练 → [`docs/evidence/deployment_recovery_drill.md`](evidence/deployment_recovery_drill.md)、知识库×C组数据链路 28/28 → [`docs/evidence/knowledge_data_integration.md`](evidence/knowledge_data_integration.md)、联合 UI 31/31 → [`docs/evidence/joint_ui_check.md`](evidence/joint_ui_check.md)、公网重连 31/31 → [`docs/evidence/public_reconnect_check.md`](evidence/public_reconnect_check.md)；第二轮回归明细见 [TEST_REPORT.md](TEST_REPORT.md) §13。
+> 证据索引：第一/二轮——公网 HTTPS 14/14 → [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)；联调 78/78 → [`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md)；稳定性 28/28 → [`docs/evidence/stability.md`](evidence/stability.md)；回归 pytest（第一轮 76 passed；第二轮/80 项）→ [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt)；故障恢复演练 → [`docs/evidence/deployment_recovery_drill.md`](evidence/deployment_recovery_drill.md)、知识库×C组数据链路 28/28 → [`docs/evidence/knowledge_data_integration.md`](evidence/knowledge_data_integration.md)、联合 UI 31/31 → [`docs/evidence/joint_ui_check.md`](evidence/joint_ui_check.md)、公网重连 31/31 → [`docs/evidence/public_reconnect_check.md`](evidence/public_reconnect_check.md)；第二轮回归明细见 [TEST_REPORT.md](TEST_REPORT.md) §13。
+>
+> **第三轮**（2026-12-06 21:50–21:58，新公网地址）：隧道失效重建 → [`docs/evidence/round3/tunnel_failure_recovery.md`](evidence/round3/tunnel_failure_recovery.md)；`pytest 80/80` → [`round3/pytest_output.txt`](evidence/round3/pytest_output.txt)；前端单测 4/4 → [`round3/frontend_unit_tests.txt`](evidence/round3/frontend_unit_tests.txt)；知识库链路 28/28 → [`round3/knowledge_data_integration.md`](evidence/round3/knowledge_data_integration.md)；联合 UI 本地 36/36 → [`round3/joint_ui_check_local.md`](evidence/round3/joint_ui_check_local.md)；公网 HTTPS 14/14 → [`round3/public_https_verification.md`](evidence/round3/public_https_verification.md)；公网 E2E 78/78 → [`round3/e2e_public.md`](evidence/round3/e2e_public.md)；公网联合 UI 36/36 → [`round3/public_frontend_check.md`](evidence/round3/public_frontend_check.md)；版本状态 → [`round3/version_status.md`](evidence/round3/version_status.md)。第三轮明细见 [TEST_REPORT.md](TEST_REPORT.md) §14，跨组验收与交接见 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md)、[MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md)。

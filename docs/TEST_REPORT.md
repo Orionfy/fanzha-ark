@@ -1,12 +1,12 @@
 # 《反诈方舟》B2/B3/B4 测试报告（B 组）
 
-- 文档版本：v1.1，2026-12-06（v1.0 第一轮 B2/B3/B4；v1.1 追加第二轮联合验收测试，见第 13 节）
+- 文档版本：v1.2，2026-12-06（v1.0 第一轮 B2/B3/B4；v1.1 追加第二轮联合验收测试，见第 13 节；v1.2 追加第三轮复跑测试与真实隧道失效恢复记录，见第 14 节）
 - 测试对象：`theater-module/anti-fraud-game/`（FastAPI 后端，四模块接口）与四个前端模块页面
-- 测试范围：**B2 四大模块联调**、**B3 稳定性测试**、**B4 部署安全**（含 B1 公网 HTTPS 验收与浏览器 UI 验收）；**第二轮：服务稳定性、API 统一与跨组联合验收**（第 13 节）
-- 证据目录：`docs/evidence/`（脚本输出归档）、`docs/screenshots/`（真实浏览器截图）、`docs/audit/ui_e2e_report.md`（浏览器验收详细报告）
-- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)、[DEPLOYMENT.md](DEPLOYMENT.md)、[API_REFERENCE.md](API_REFERENCE.md)、第二轮新增 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)、[API_INTEGRATION.md](API_INTEGRATION.md)、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)
+- 测试范围：**B2 四大模块联调**、**B3 稳定性测试**、**B4 部署安全**（含 B1 公网 HTTPS 验收与浏览器 UI 验收）；**第二轮：服务稳定性、API 统一与跨组联合验收**（第 13 节）；**第三轮：联合验收复跑与真实隧道失效恢复**（第 14 节）
+- 证据目录：`docs/evidence/`（第一/二轮脚本输出归档）、`docs/evidence/round3/`（第三轮）、`docs/screenshots/`（真实浏览器截图）、`docs/audit/ui_e2e_report.md`（第一轮浏览器验收详细报告）
+- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)、[DEPLOYMENT.md](DEPLOYMENT.md)、[API_REFERENCE.md](API_REFERENCE.md)、第二轮新增 [B_GROUP_DEPLOYMENT.md](B_GROUP_DEPLOYMENT.md)、[API_INTEGRATION.md](API_INTEGRATION.md)、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)、第三轮新增 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md)、[MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md)
 
-> 本报告只记录**实际执行过**的测试与真实结果；截图与原始请求/响应片段均可按第 2 节命令复跑。所有测试均未修改业务数据，创建的临时会话已通过 `DELETE` 清理（TTL 兜底）。
+> 本报告只记录**实际执行过**的测试与真实结果；截图与原始请求/响应片段均可按第 2 节/第 14 节命令复跑。所有测试均未修改业务数据，创建的临时会话已通过 `DELETE` 清理（TTL 兜底）。**第三轮起须严格区分本地测试、集成分支测试、公网测试与合成数据测试，不得把本地结果写成公网验收（见 §14.11）。**
 
 ---
 
@@ -20,7 +20,7 @@
 | 运行依赖 | fastapi 0.162.5、uvicorn 0.54.0、pydantic 2.14.4、starlette 1.7.0、httpx 0.29.0 |
 | 测试依赖 | pytest 9.2.0、anyio 4.16.0、playwright（本机 Chrome） |
 | 后端实例（本机） | `http://127.0.0.1:8000`，`APP_ENV=production`（`/api/health` 返回 `env=production`） |
-| 后端实例（公网） | <https://searches-alleged-stay-zshops.trycloudflare.com>（Cloudflare 快速隧道，TLS 1.3） |
+| 后端实例（公网） | <https://decide-representative-sussex-finding.trycloudflare.com>（Cloudflare 快速隧道，TLS 1.3；2026-12-06 约 21:50 重建）；**旧地址 <https://searches-alleged-stay-zshops.trycloudflare.com> 已于第三轮失效**，第一/二轮证据保留旧地址为历史记录 |
 | 前端静态服务 | `http://127.0.0.1:5500`（`python -m http.server 5500`） |
 | 浏览器 | 本机 Chrome（Playwright `channel="chrome"`，headless，viewport 1280×900） |
 | 数据库/外部服务 | 无（后端纯内存会话，无持久化依赖） |
@@ -38,12 +38,15 @@
 | `scripts/verify_public.py` | B1/B4 | 公网 HTTPS/TLS/生产模式/CORS 验收（14 项） | `.\.venv\Scripts\python.exe ..\..\scripts\verify_public.py --base-url https://<公网地址>` |
 | `scripts/ui_e2e_playwright.py` | B2/B4 | 真实浏览器 UI 端到端验收（四模块 + 截图） | 见第 6 节命令 |
 | `pytest` 套件 | 回归 | 后台单元/API 回归（第一轮 76 项；第二轮起含 C 组用例共 80 项） | `.\.venv\Scripts\python.exe -m pytest -q` |
+| `scripts/run_round3_acceptance.ps1` | 第三轮 | 一键复跑 7 步验收（pytest/前端单测/知识库/联合 UI 本地/公网 HTTPS/公网 E2E/公网联合 UI），证据写入 `docs/evidence/round3/` | `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/run_round3_acceptance.ps1` |
 
 联调脚本特点：不做 mock、不直接调用内部函数；通过真实 HTTP 驱动，并可只读导入 `knowledge.data.QUIZ_BANK`、`soup.puzzles.PUZZLES` 作为白盒标准答案核对判分与线索命中；每局结束清理并复查 404。
 
 ---
 
 ## 3. 结果总览
+
+> 下表为第一轮 B2/B3/B4 结果；第二轮测试汇总见第 13 节，**第三轮复跑结果见第 14 节**（公网证据基于重建后的新隧道地址）。
 
 | 测试项 | 任务归属 | 检查项 | 通过 | 失败 | 证据 |
 | --- | --- | --- | --- | --- | --- |
@@ -491,6 +494,8 @@ collected 76 items
 
 ## 13. 第二轮联合验收测试（2026-12-06）
 
+> **历史章节说明**：本章为第二轮（下午）测试记录，公网地址为第二轮的旧隧道地址，**该地址已于第三轮约 21:50 失效并重建**（第三轮记录见第 14 节）。本章数字保留当时真实结果，未改写。
+
 > 第二轮在集成分支 `integration/midterm-abc`（HEAD `9cedbac`：统一接线 `ff12be7` 后追加 A 组兼容层修复与前端单测证据；已合并 main/A/C 组分支并完成 API 统一）上执行，覆盖"公网服务故障恢复 + A/B/C API 统一 + 知识库 × C 组数据链路 + 浏览器联合验收"。所有数字来自 `docs/evidence/` 原始证据文件或本轮实测输出。
 
 ### 13.1 测试环境与方法
@@ -619,3 +624,147 @@ cd ..\..
 | 5 | formal 模式未启用 | C 组研究数据为 `development`；正式采集需合规确认与独立数据库 |
 | 6 | 导出未配置 | 公网部署未配置 `ARK_RESEARCH_EXPORT_TOKEN`，`/api/research/export.csv` 返回 503 属预期安全行为 |
 | 7 | 证据文件编码显示 | `docs/evidence/` 下部分由 PowerShell 重定向生成的 `.md` 在 GBK 控制台直接 `Get-Content` 可能显示乱码，但文件本身为 UTF-8（浏览器/Markdown 阅读器正常）；引用时以文件内容为准 |
+
+---
+
+## 14. 第三轮复跑测试（2026-12-06 晚，重建后的新公网地址）
+
+> 第三轮在集成分支 `integration/midterm-abc` @ `7988d8b` 上执行。期间第二轮旧公网隧道被 Cloudflare 回收（2026-12-06 约 21:50），已重建新隧道并在新地址复跑全部公网验收。本章证据统一归档于 `docs/evidence/round3/`；跨组验收记录见 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md)，技术交接见 [MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md)。**本章所有数字来自原始证据文件，未把本地结果写成公网验收。**
+
+### 14.1 测试环境与版本
+
+| 项目 | 第三轮实际值 |
+| --- | --- |
+| 被测代码 | 集成分支 `integration/midterm-abc`，第三轮 HEAD `7988d8b`（工作区检出；证据生成时含随后提交为 `40c2422`/`7988d8b` 的改动） |
+| 测试时间 | 2026-12-06 21:50–21:58（UTC+8；`pytest`/前端单测输出文件本身未写时间戳，属同批复跑，约在 21:52 前完成） |
+| 公网后端 | https://decide-representative-sussex-finding.trycloudflare.com（2026-12-06 约 21:50 重建；`APP_ENV=production`、单 worker，回源 `127.0.0.1:8000`） |
+| 本地后端 | `http://127.0.0.1:8000`（公网回源实例）；`http://127.0.0.1:8001`（联合验收集成后端，B+C 同进程）；`127.0.0.1:8011`（知识库链路专用，测试自建） |
+| 前端静态服务 | `http://127.0.0.1:5500`（集成分支工作区） |
+| C 组数据库 | 测试 SQLite：`runtime/joint_knowledge_data.sqlite3`、`runtime/joint_ui.sqlite3`；公网部署库：`runtime/public_research.sqlite3`（均为测试数据，非真实用户数据） |
+| 浏览器 | 本机 Chrome（Playwright headless，1280×900） |
+| 本机网络限制 | 无法访问外部 CDN（jsdelivr/Google Fonts/Unsplash）；浏览器脚本在浏览器层注入最小 Bootstrap 兜底，**未改仓库前端代码**，不影响业务断言 |
+| 隧道事件 | 旧地址失效（DNS 不存在/HTTP 530/握手超时，本机后端仍 200）→ 重建 → 新地址复验；详见 §14.10 与 [evidence/round3/tunnel_failure_recovery.md](evidence/round3/tunnel_failure_recovery.md) |
+
+### 14.2 结果总览
+
+| 测试项 | 检查项 | 通过 | 失败 | 环境 | 结果/耗时 | 证据 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 后端回归 `pytest` | 80 | **80** | 0 | 本地 venv | `80 passed, 2 warnings in 2.19s` | [`round3/pytest_output.txt`](evidence/round3/pytest_output.txt) |
+| 前端单元测试（Node `--test`） | 4 | **4** | 0 | 本地 Node | `ark-progress` 3/3 + `research-client` 1/1 | [`round3/frontend_unit_tests.txt`](evidence/round3/frontend_unit_tests.txt) |
+| 知识库 × C 组数据链路 | 28 | **28** | 0 | 集成分支本地 8011 + SQLite + 重启 | 3.4 s；重启 1040.7 ms | [`round3/knowledge_data_integration.md`](evidence/round3/knowledge_data_integration.md) / `.json` |
+| 联合 UI（本机 8001） | 36 | **36** | 0 | 本地 5500 + 8001 | 12 个 `/api/` 请求全部指向 8001，回环 0 | [`round3/joint_ui_check_local.md`](evidence/round3/joint_ui_check_local.md) / `.json` |
+| 公网 HTTPS / TLS / 生产模式 / CORS | 14 | **14** | 0 | 公网新地址 | TLS 1.3；`env=production`；`/docs` 等 404 | [`round3/public_https_verification.md`](evidence/round3/public_https_verification.md) / `.json` |
+| 公网四模块 E2E | 78 | **78** | 0 | 公网新地址 | 271.1 s；剧场 24/实战营 19/海龟汤 14/知识库 13/通用 8 | [`round3/e2e_public.md`](evidence/round3/e2e_public.md) / `.json` |
+| 公网联合 UI（前端重连） | 36 | **36** | 0 | 公网新地址 + 5500 | 11 个请求全部指向新地址，回环 0 | [`round3/public_frontend_check.md`](evidence/round3/public_frontend_check.md) / `.json` |
+| 隧道失效与重建 | 1 轮真实事件 | **通过** | 0 | 公网旧→新地址 | 旧地址 ConnectTimeout；新地址 200（约 1.0 s） | [`round3/tunnel_failure_recovery.md`](evidence/round3/tunnel_failure_recovery.md) / `.json` |
+
+### 14.3 后端回归测试 80/80
+
+- 环境：`platform win32`，Python 3.10.11，pytest 9.2.0、pluggy 1.7.0、anyio 4.16.0（`.venv`）；
+- 命令：`cd theater-module/anti-fraud-game` 后 `.\.venv\Scripts\python.exe -m pytest tests -v`；
+- 结果：`collected 80 items` → **`80 passed, 2 warnings in 2.19s`**；2 条 warning 均为第三方库弃用提示（opentelemetry / starlette testclient），与业务无关；
+- 用例构成与第二轮一致：`test_battle.py` 41、`test_knowledge.py` 14、`test_security_hardening.py` 11、`test_soup.py` 7、`test_theater_api.py` 3、`test_research.py` 4（C 组）；证据 [`round3/pytest_output.txt`](evidence/round3/pytest_output.txt)。
+
+### 14.4 前端单元测试 4/4
+
+- 命令（仓库根目录）：`node --test tests\ark-progress.test.cjs` 与 `node --test tests\research-client.test.cjs`；
+- 结果：两套件 **3 + 1 = 4 pass、0 fail**（套件耗时 83.7626 ms / 91.9354 ms）；覆盖“已完成会话去重与准确率、存储异常安全、部署前端不默认回环地址、匿名 UUID 跨刷新保持与同意门控”；
+- 证据 [`round3/frontend_unit_tests.txt`](evidence/round3/frontend_unit_tests.txt)。
+
+### 14.5 知识库 × C 组数据链路 28/28
+
+- 时间：2026-12-06T21:52:33+08:00；环境：集成分支本地真实 Uvicorn `127.0.0.1:8011`（`APP_ENV=production`）+ 真实 SQLite + 真实进程重启；
+- 命令：`.\.venv\Scripts\python.exe scripts\knowledge_data_integration_check.py`；
+- 结果：**28/28 通过、失败 0、总耗时 3.4 s**；分组：启动 1、原有功能 2、知情同意 7、知识库 2、数据写入 5、异常处理 2、授权导出 2、重启恢复 4、跨模块埋点 1、兼容性 2；
+- 关键实测：同意后知识库产生 `started/completed` 两条事件（`correct=5,total=5`、`accuracy=1.0`）；重启后档案与 CSV 完全一致（CSV 318=318、events=2 无重复、`duplicate_groups=0`）；未同意/拒绝无记录；撤回删除记录；旧事件接口 403；重复交卷 409；旧客户端兼容 200；**进程重启耗时 1040.7 ms**；
+- 证据 [`round3/knowledge_data_integration.md`](evidence/round3/knowledge_data_integration.md) / `.json`；SQLite 中为测试生成数据，非真实用户数据。
+
+### 14.6 浏览器联合 UI 本地 36/36（A × B × C）
+
+- 时间：2026-12-06T21:52:34+08:00；环境：本地 `5500` 静态前端 + `8001` 集成后端（B+C 同进程 + SQLite）；命令：`scripts/joint_ui_check.py --api-base http://127.0.0.1:8001`；
+- 结果：**36/36 通过**；四模块列表 9/5/6/10；四模块统一配置 `ARK_API_CONFIG.baseUrl` / `ArkApiBase` / `ARK_API_BASE_URL` 三别名一致，首页统一配置生效（`baseUrl`/`ArkApiBase` 及进度、档案入口）；
+- 请求：四模块页面 `/api/` 请求共 **12 个，全部发往集成后端 `127.0.0.1:8001`，发往旧地址 `127.0.0.1:8000` 的请求 0**；`pageerror=[]`、console error 0；
+- 知识库链路：列表 10、详情小节 6、自测交卷并展示结果页、研究数据面板同意成功、`PUT /api/research/consent` 200、档案正确率/训练次数可读；刷新后匿名 UUID 稳定、同意状态保持；
+- 截图：`docs/screenshots/round3/joint_knowledge_consent.png`、`joint_knowledge_result.png`、`round3_index_profile.png`；证据 [`round3/joint_ui_check_local.md`](evidence/round3/joint_ui_check_local.md) / `.json`。
+
+### 14.7 公网 HTTPS 14/14（新地址）
+
+- 时间：2026-12-06T21:52:55+08:00；目标：新隧道地址（旧地址已失效）；命令：`scripts/verify_public.py --base-url https://decide-representative-sussex-finding.trycloudflare.com`；
+- 结果：**14/14 通过**；TLSv1.3 / `TLS_AES_256_GCM_SHA384` / CN=`trycloudflare.com` / WE1 / 至 2027-03-03；健康检查 200、`env=production`（uptime 27905 s）；四模块列表 9/5/6/10；`/docs`、`/redoc`、`/openapi.json`、`/api/games` 均 404；CORS 放行 `https://orionfy.github.io`、拒绝未知来源；HTTP 301 跳 HTTPS；
+- 证据 [`round3/public_https_verification.md`](evidence/round3/public_https_verification.md) / `.json`。
+
+### 14.8 公网四模块端到端 78/78（新地址）
+
+- 时间：2026-12-06T21:57:45+08:00；命令：`scripts/e2e_full_flow.py --base-url https://decide-representative-sussex-finding.trycloudflare.com`；
+- 结果：**78/78 通过**，总耗时 **271.1 s**；分模块：剧场 24、实战营 19、海龟汤 14、知识库 13、通用/部署 8；剧场 **9/9 场景完整通关**、结束后会话清理复查 404、知识库抽题/交卷/判分与异常输入校验（400/422/413）均符合预期；
+- 证据 [`round3/e2e_public.md`](evidence/round3/e2e_public.md) / `.json`。
+
+### 14.9 公网联合 UI 36/36（新地址，前端重连）
+
+- 时间：2026-12-06T21:57:46+08:00；环境：本地 `5500` 静态前端 + **公网新地址** API；命令：`scripts/joint_ui_check.py --api-base https://decide-representative-sussex-finding.trycloudflare.com`；
+- 结果：**36/36 通过**；四模块列表 9/5/6/10；`/api/` 请求共 **11 个，全部发往新地址，回环 0**；`pageerror=[]`、console error 0；知识库自测 + 研究数据同意/写入/档案读取通过；
+- 结论：隧道重建、`api-config.js` 更新后，真实公网浏览器可正常完成四模块加载与 C 组研究数据链路；
+- 证据 [`round3/public_frontend_check.md`](evidence/round3/public_frontend_check.md) / `.json`。
+
+### 14.10 真实隧道失效与恢复记录
+
+| 阶段 | 时间（2026-12-06，UTC+8） | 实测结果 |
+| --- | --- | --- |
+| 发现旧地址失效 | 约 21:50（归档 21:50:28） | 旧地址 `ConnectTimeout`（`_ssl.c:990: The handshake operation timed out`）；DNS 不存在/HTTP 530；本机 `127.0.0.1:8000/api/health` 正常 → 判定隧道被 Cloudflare 回收，不是后端故障 |
+| 重建隧道 | 约 21:50 | 停止失效 `cloudflared`；执行 `scripts/start_public_tunnel.ps1`（首次等待超时，前台获取新地址；脚本等待窗口 60 s→120 s，提交 `40c2422`） |
+| 更新前端 | 重建后 | `api-config.js` 的 `DEPLOYED_API_BASE` 更新为新地址，随 `40c2422`/`7988d8b` 推送 |
+| 新地址恢复 | 归档 `after_s=1.0` | 健康检查 200（`env=production`，uptime 27782 s，后端未重启）；`/api/scenarios` 9、`/api/battle/scenarios` 5、`/api/soup/puzzles` 6、`/api/knowledge/topics` 10、`/api/research/notice`=`midterm-v1` |
+| 第三轮复验 | 21:52–21:57 | HTTPS 14/14、E2E 78/78、联合 UI 36/36（均在新地址） |
+
+> 第二轮的停服/重启演练仍为有效参考：停服 1.04 s 后公网 502，重启后本机 0.09 s、公网 0.89 s 恢复 200（隧道无需重建，见 §13.7）；第三轮是**隧道本身失效**的真实事件，恢复流程与前者不同（需重建隧道并更换地址）。证据 [`round3/tunnel_failure_recovery.md`](evidence/round3/tunnel_failure_recovery.md) / `.json`（原始探测数据 `runtime/tunnel_recovery_round3.json`）。
+
+### 14.11 测试环境与数据性质声明（第三轮）
+
+| 环境/数据类别 | 说明 |
+| --- | --- |
+| 本地测试 | `pytest 80/80`、前端单测 `4/4`：本机 venv/Node，不依赖部署实例 |
+| 集成分支测试 | 代码为 `integration/midterm-abc` @ `7988d8b`；知识库链路（8011 真实进程 + SQLite + 重启）、联合 UI 本地（5500 + 8001） |
+| 公网测试 | 新隧道地址；后端为 production 模式回源 `127.0.0.1:8000` 的本机进程，不是独立云服务器 |
+| 合成数据测试 | SQLite 参与者/事件/CSV 均为脚本以匿名 UUID 生成的测试数据；知识库题库为仓库本地数据（10 主题/30 题） |
+| 真实用户测试 | **未开展；无真实参与者数据** |
+| 正式采集 | **未启用** `formal`（`dataset=development`）；未配置 `ARK_RESEARCH_EXPORT_TOKEN`，公开环境导出 503 属预期安全行为 |
+| 浏览器限制 | 本机无法访问外部 CDN，脚本在浏览器层注入最小 Bootstrap 兜底，未改仓库前端代码 |
+
+> 引用口径：以上为**技术验收**证据，可用于中期检查“可运行、可演示、可核验”；不得表述为真实用户测试或正式研究数据采集。
+
+### 14.12 第三轮复跑命令
+
+```powershell
+cd C:\Users\12839\Desktop\dachuang\fanzha-ark
+
+# 一键复跑（7 步；证据写入 docs/evidence/round3/；前置：8000/8001/5500 已运行、隧道有效）
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/run_round3_acceptance.ps1
+
+# 分步（与 §14.3–§14.9 对应）
+cd theater-module\anti-fraud-game
+.\.venv\Scripts\python.exe -m pytest tests -v
+cd ..\..
+node --test tests\ark-progress.test.cjs
+node --test tests\research-client.test.cjs
+$PY  = "theater-module\anti-fraud-game\.venv\Scripts\python.exe"
+$API = (Get-Content runtime/public_url.txt -Raw).Trim()
+& $PY scripts\knowledge_data_integration_check.py
+& $PY scripts\joint_ui_check.py --api-base http://127.0.0.1:8001 --screenshots docs/screenshots/round3 --report docs/evidence/round3/joint_ui_check_local.md --report-json docs/evidence/round3/joint_ui_check_local.json
+& $PY scripts\verify_public.py --base-url $API --output docs/evidence/round3/public_https_verification.md --output-json docs/evidence/round3/public_https_verification.json
+& $PY scripts\e2e_full_flow.py --base-url $API --output docs/evidence/round3/e2e_public.md --output-json docs/evidence/round3/e2e_public.json
+& $PY scripts\joint_ui_check.py --api-base $API --screenshots docs/screenshots/round3 --report docs/evidence/round3/public_frontend_check.md --report-json docs/evidence/round3/public_frontend_check.json
+& $PY scripts\check_version_status.py   # 需 GitHub 凭据读取 PR 状态
+```
+
+> 复跑会把同名证据写入 `docs/evidence/round3/` 并覆盖时间戳；若需保留本轮（21:50–21:58）证据原文，请先另存副本。
+
+### 14.13 第三轮已知限制与说明
+
+| # | 事项 | 说明 |
+| --- | --- | --- |
+| 1 | 输出文件无时间戳 | `pytest_output.txt`、`frontend_unit_tests.txt` 本身未记录生成时间；按 `scripts/run_round3_acceptance.ps1` 执行顺序属于同一复跑批次（约 21:52 前），其余证据以 JSON/`执行时间` 字段为准 |
+| 2 | 版本快照早于最终提交 | `version_status.*` 核查于 21:58:55（HEAD `05e61ac`），第三轮证据/脚本于 21:59:18–19 提交；当前版本以 `git log` 与 [JOINT_ACCEPTANCE.md](JOINT_ACCEPTANCE.md) §1 为准 |
+| 3 | 临时隧道 | 地址随隧道进程/回收变化；本轮旧地址已真实失效并重建，历史证据中的旧地址保持原样 |
+| 4 | 单 worker/内存会话 | 限流、容量、会话均在进程内；重启清空进行中对局（预期） |
+| 5 | 线上 Pages 未更新 | `main` 未合入统一前端，合并后须重跑线上 Pages 验收（见 [MIDTERM_HANDOVER.md](MIDTERM_HANDOVER.md) §4.4） |
+| 6 | 测试规模 | 中期验收规模（单实例、合成数据），不代表正式研究样本量或生产负载能力 |
