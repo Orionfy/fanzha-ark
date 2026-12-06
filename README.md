@@ -302,6 +302,7 @@ B 组（后端开发与部署）在保持原有玩法与数据不变的前提下
 
 | 文档 | 内容 |
 | --- | --- |
+| [docs/B_GROUP_REPORT.md](docs/B_GROUP_REPORT.md) | B 组技术报告暨部署与跨组联调接口协议（对应 C 组技术报告格式，供中期检查/答辩/跨组交接） |
 | [docs/B_GROUP_ACCEPTANCE.md](docs/B_GROUP_ACCEPTANCE.md) | B 组阶段成果报告（原始状态 / 修改清单 / 部署成果 / 验收结果 / 遗留问题 / 交接材料） |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 公网 API 地址、HTTPS 记录、启动/重启/故障恢复、永久部署方案、环境变量 |
 | [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | 后端全部接口说明（请求/响应示例、错误码、CORS、限流） |

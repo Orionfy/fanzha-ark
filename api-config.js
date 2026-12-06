@@ -57,11 +57,19 @@
         source: source,
         /** 在浏览器控制台调用可临时切换后端：ARK_API_CONFIG.setBaseUrl('https://x') 后刷新 */
         setBaseUrl: function (url) {
+            var next = normalize(url);
             try {
-                window.localStorage.setItem('ARK_API_BASE', normalize(url));
+                window.localStorage.setItem('ARK_API_BASE', next);
             } catch (err) { /* ignore */ }
+            window.ArkApiBase = next;
+            window.ARK_API_BASE_URL = next;
         }
     };
+
+    // 跨组兼容别名：与 C 组《跨组统一接口协议》约定的全局变量名保持一致，
+    // A 组/C 组统一接线时读取任意一个都能拿到同一个公网后端地址。
+    window.ArkApiBase = baseUrl;
+    window.ARK_API_BASE_URL = baseUrl;
 
     console.info('[反诈方舟] API base =', baseUrl, '(来源: ' + source + ')');
 })();
