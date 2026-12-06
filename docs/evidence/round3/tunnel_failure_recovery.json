@@ -1,0 +1,47 @@
+{
+  "checked_at": "2026-12-06T21:50:28+08:00",
+  "old_url": "https://searches-alleged-stay-zshops.trycloudflare.com",
+  "new_url": "https://decide-representative-sussex-finding.trycloudflare.com",
+  "old": {
+    "error": "ConnectTimeout",
+    "msg": "_ssl.c:990: The handshake operation timed out"
+  },
+  "new": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "service": "fanzha-ark-api",
+      "version": "1.0.0",
+      "env": "production",
+      "uptime_seconds": 27782,
+      "sessions": {
+        "theater": 0,
+        "battle": 0,
+        "soup": 0
+      }
+    },
+    "after_s": 1.0
+  },
+  "endpoints": {
+    "/api/scenarios": {
+      "status": 200,
+      "value": 9
+    },
+    "/api/battle/scenarios": {
+      "status": 200,
+      "value": 5
+    },
+    "/api/soup/puzzles": {
+      "status": 200,
+      "value": 6
+    },
+    "/api/knowledge/topics": {
+      "status": 200,
+      "value": 10
+    },
+    "/api/research/notice": {
+      "status": 200,
+      "value": "midterm-v1"
+    }
+  }
+}

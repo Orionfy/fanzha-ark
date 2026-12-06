@@ -1,0 +1,300 @@
+{
+  "generated_at": "2026-12-06T21:52:34+08:00",
+  "front_url": "http://127.0.0.1:5500",
+  "api_base": "http://127.0.0.1:8001",
+  "total": 36,
+  "passed": 36,
+  "checks": [
+    {
+      "name": "集成后端健康检查",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "闯关剧场：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'http://127.0.0.1:8001', 'aliasA': 'http://127.0.0.1:8001', 'aliasC': 'http://127.0.0.1:8001', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "闯关剧场：数据来自集成后端（9 条）",
+      "ok": true,
+      "detail": "选择器 .scenario-card 命中 9"
+    },
+    {
+      "name": "闯关剧场：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "闯关剧场：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "闯关剧场：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "话术实战营：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'http://127.0.0.1:8001', 'aliasA': 'http://127.0.0.1:8001', 'aliasC': 'http://127.0.0.1:8001', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "话术实战营：数据来自集成后端（5 条）",
+      "ok": true,
+      "detail": "选择器 .script-card 命中 5"
+    },
+    {
+      "name": "话术实战营：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "话术实战营：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "话术实战营：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "反诈海龟汤：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'http://127.0.0.1:8001', 'aliasA': 'http://127.0.0.1:8001', 'aliasC': 'http://127.0.0.1:8001', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "反诈海龟汤：数据来自集成后端（6 条）",
+      "ok": true,
+      "detail": "选择器 .puzzle-card 命中 6"
+    },
+    {
+      "name": "反诈海龟汤：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "反诈海龟汤：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "反诈海龟汤：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "反诈知识库：统一 API 配置生效（三别名一致）",
+      "ok": true,
+      "detail": "config={'base': 'http://127.0.0.1:8001', 'aliasA': 'http://127.0.0.1:8001', 'aliasC': 'http://127.0.0.1:8001', 'source': 'query', 'research': True, 'progress': True}"
+    },
+    {
+      "name": "反诈知识库：数据来自集成后端（10 条）",
+      "ok": true,
+      "detail": "选择器 .topic-card 命中 10"
+    },
+    {
+      "name": "反诈知识库：/api/ 请求全部指向集成后端且无 8000 回环",
+      "ok": true,
+      "detail": "请求=3 错误域名=[] 回环=[]"
+    },
+    {
+      "name": "反诈知识库：研究数据客户端已加载",
+      "ok": true,
+      "detail": "ArkResearch=True"
+    },
+    {
+      "name": "反诈知识库：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[] console=[]"
+    },
+    {
+      "name": "首页：统一 API 配置生效",
+      "ok": true,
+      "detail": "config={'base': 'http://127.0.0.1:8001', 'aliasA': 'http://127.0.0.1:8001', 'progress': True, 'dialog': True}"
+    },
+    {
+      "name": "首页：个人档案（A 组本机学习记录）展示正常",
+      "ok": true,
+      "detail": "values={'count': '0', 'coverage': '0/4', 'accuracy': '—'}"
+    },
+    {
+      "name": "首页：无未捕获 JS 错误",
+      "ok": true,
+      "detail": "pageerror=[]"
+    },
+    {
+      "name": "知识库：列表加载（10 个主题）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "知识库：主题详情浏览正常",
+      "ok": true,
+      "detail": "详情小节数=6"
+    },
+    {
+      "name": "研究数据：面板加载完成且同意按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "研究数据：同意操作成功（面板显示已同意）",
+      "ok": true,
+      "detail": "研究数据与隐私（自愿）  用于反诈教育平台可用性和学习过程研究。仅记录随机标识、同意状态、模块、事件、时间及适用的答题得分，不记录姓名、学号、联系方式或自由对话。拒绝不影响学习。可随时撤回并删除服务器中的相关记录。已导出并汇总的结果不能保证追回。 当前为开发测试环境。  同意参与拒绝 / 撤回并删除  已同意，可随时撤"
+    },
+    {
+      "name": "研究数据：PUT /api/research/consent 200",
+      "ok": true,
+      "detail": "responses=[{'url': 'http://127.0.0.1:8001/api/research/consent', 'status': 200}, {'url': 'http://127.0.0.1:8001/api/research/consent', 'status': 200}]"
+    },
+    {
+      "name": "知识库：自测交卷并展示结果页",
+      "ok": true,
+      "detail": "防诈新兵 0% 正确率 5 题目总数 0 答对 5 答错 逐题回顾 回答错误 中奖缴税 关于正规中奖的税费，正确的说法是？ A 需先缴税再领奖 你的答案 B 从奖金中代扣代缴，无需先掏钱 正确答案 C 由中奖人自行送现金缴税 D 税费事后双倍返还 正规奖项税费从奖金中代扣代缴，“先交费领奖”必是诈骗。 回答错误 网络交"
+    },
+    {
+      "name": "知识库：结果页包含评级与逐题复盘",
+      "ok": true,
+      "detail": "防诈新兵 0% 正确率 5 题目总数 0 答对 5 答错 逐题回顾 回答错误 中奖缴税 关于正规中奖的税费，正确的说法是？ A 需先缴税再领奖 你的答案 B 从奖金中代扣代缴，无需先掏钱 正确答案 C 由中奖人自行送现金缴税 D 税费事后双"
+    },
+    {
+      "name": "研究数据：浏览器已生成匿名 UUID v4",
+      "ok": true,
+      "detail": "uuid=cf03e2db-77ce-4426-8dac-fd2a22c846ad"
+    },
+    {
+      "name": "研究数据：知识库 started/completed 已写入研究库",
+      "ok": true,
+      "detail": "knowledge={'started': 1, 'completed': 1, 'aborted': 0, 'correct': 0, 'total': 5, 'accuracy': 0.0}"
+    },
+    {
+      "name": "研究数据：档案正确率与训练次数可读",
+      "ok": true,
+      "detail": "training_count=1 total=5 accuracy=0.0"
+    },
+    {
+      "name": "研究数据：刷新后匿名 UUID 保持稳定",
+      "ok": true,
+      "detail": "before=cf03e2db-77ce-4426-8dac-fd2a22c846ad after=cf03e2db-77ce-4426-8dac-fd2a22c846ad"
+    },
+    {
+      "name": "研究数据：刷新后知情同意状态保持",
+      "ok": true,
+      "detail": "consent={'accepted': True, 'version': 'midterm-v1'}"
+    }
+  ],
+  "modules": [
+    {
+      "module": "闯关剧场",
+      "count": 9,
+      "config": {
+        "base": "http://127.0.0.1:8001",
+        "aliasA": "http://127.0.0.1:8001",
+        "aliasC": "http://127.0.0.1:8001",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    },
+    {
+      "module": "话术实战营",
+      "count": 5,
+      "config": {
+        "base": "http://127.0.0.1:8001",
+        "aliasA": "http://127.0.0.1:8001",
+        "aliasC": "http://127.0.0.1:8001",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    },
+    {
+      "module": "反诈海龟汤",
+      "count": 6,
+      "config": {
+        "base": "http://127.0.0.1:8001",
+        "aliasA": "http://127.0.0.1:8001",
+        "aliasC": "http://127.0.0.1:8001",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    },
+    {
+      "module": "反诈知识库",
+      "count": 10,
+      "config": {
+        "base": "http://127.0.0.1:8001",
+        "aliasA": "http://127.0.0.1:8001",
+        "aliasC": "http://127.0.0.1:8001",
+        "source": "query",
+        "research": true,
+        "progress": true
+      },
+      "api_requests": 3
+    }
+  ],
+  "runtime": {
+    "anonymous_id_present": true,
+    "profile": {
+      "dataset": "development",
+      "modules": {
+        "theater": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "battle": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "soup": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "knowledge": {
+          "started": 1,
+          "completed": 1,
+          "aborted": 0,
+          "correct": 0,
+          "total": 5,
+          "accuracy": 0.0
+        },
+        "assessment": {
+          "started": 0,
+          "completed": 0,
+          "aborted": 0,
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "training_count": 1,
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 5,
+      "latest_assessment": null
+    },
+    "result_text": "防诈新兵\n0%\n正确率\n5\n题目总数\n0\n答对\n5\n答错\n逐题回顾\n回答错误\n中奖缴税\n关于正规中奖的税费，正确的说法是？\nA\n需先缴税再领奖\n你的答案\nB\n从奖金中代扣代缴，无需先掏钱\n正确答案\nC\n由中奖人自行送现金缴税\nD\n税费事后双倍返还\n正规奖项税费从奖金中代扣代缴，“先交费领奖”必是诈骗。\n回答错误\n网络交友杀猪盘\n杀猪盘中“先投5000元顺利提现5600元”的真实目的是？\nA\n平台收益分红\n你的答案\nB\n用小额甜头建立信任引你加大投入\n正确答案\nC\n测试账户安全性\nD\n返利活动奖励\n首笔“收益”多为骗子垫付的鱼饵，只为引你重金投入。\n回答错误\n冒充客服退款\n“客服”让你开通网贷把钱转入“验证账户”以激活理赔通道，这是？\nA\n正常理赔流程\n你的答案\nB\n平台风控要求\nC\n典型的诈骗手法\n正确答案\nD\n银行的统一规定\n网贷额度不是退款凭证，凡让你借钱转账的都是诈骗。\n回答错误\n中奖缴税\n未参加抽奖却收到“中奖8.8万”邮件并附红章证书，你应该？\nA\n缴纳手续费领取奖品\n你的答案\nB\n不理会或举报，这是诈骗\n正确答案\nC\n先付小额费用试试\nD\n致电邮件中的客服核实\n没参加过的抽"
+  },
+  "api_request_count": 12,
+  "page_errors": [],
+  "console_errors": []
+}

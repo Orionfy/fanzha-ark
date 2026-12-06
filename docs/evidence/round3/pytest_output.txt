@@ -1,0 +1,99 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\12839\Desktop\dachuang\fanzha-ark\theater-module\anti-fraud-game\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\12839\Desktop\dachuang\fanzha-ark\theater-module\anti-fraud-game
+plugins: anyio-4.16.0
+collecting ... collected 80 items
+
+tests/test_battle.py::test_intent_priority_when_reply_contains_compliance_and_alarm PASSED [  1%]
+tests/test_battle.py::test_expose_when_reply_names_scam PASSED           [  2%]
+tests/test_battle.py::test_signal_scanner_when_message_contains_round_keywords PASSED [  3%]
+tests/test_battle.py::test_refuse_scoring_when_strategy_is_tempt PASSED  [  5%]
+tests/test_battle.py::test_suspect_no_longer_heals_hp PASSED             [  6%]
+tests/test_battle.py::test_comply_damages_hp_when_player_follows_instruction PASSED [  7%]
+tests/test_battle.py::test_start_returns_complete_first_round_state PASSED [  8%]
+tests/test_battle.py::test_reply_advances_round_and_preserves_feedback PASSED [ 10%]
+tests/test_battle.py::test_expose_ends_battle_with_reaction PASSED       [ 11%]
+tests/test_battle.py::test_alarm_ends_battle_immediately PASSED          [ 12%]
+tests/test_battle.py::test_hp_zero_ends_with_scammer_coup_de_grace PASSED [ 13%]
+tests/test_battle.py::test_abort_returns_result_and_cleans_session PASSED [ 15%]
+tests/test_battle.py::test_delete_removes_session PASSED                 [ 16%]
+tests/test_battle.py::test_negation_comply_flips_to_refuse PASSED        [ 17%]
+tests/test_battle.py::test_negation_identity_flips PASSED                [ 18%]
+tests/test_battle.py::test_accusation_not_negated PASSED                 [ 20%]
+tests/test_battle.py::test_leak_detected_heavy_penalty PASSED            [ 21%]
+tests/test_battle.py::test_greed_jump_to_finale PASSED                   [ 22%]
+tests/test_battle.py::test_tell_round_on_low_mood PASSED                 [ 23%]
+tests/test_battle.py::test_numeric_alert_patterns_require_boundaries PASSED [ 25%]
+tests/test_battle.py::test_weak_expose_words_removed_from_instant_win PASSED [ 26%]
+tests/test_battle.py::test_real_verification_code_submission_is_comply_with_leak PASSED [ 27%]
+tests/test_battle.py::test_stall_no_longer_heals_hp PASSED               [ 28%]
+tests/test_battle.py::test_identity_negation_flip_respects_question_form PASSED [ 30%]
+tests/test_battle.py::test_final_round_comply_loses_instead_of_win PASSED [ 31%]
+tests/test_battle.py::test_alert_overrides_collapse_narrative PASSED     [ 32%]
+tests/test_battle.py::test_all_stall_game_cannot_reach_s_rating PASSED   [ 33%]
+tests/test_battle.py::test_losing_summary_has_no_counter_kill_narrative PASSED [ 35%]
+tests/test_battle.py::test_collapse_early_win PASSED                     [ 36%]
+tests/test_battle.py::test_dynamic_achievement_zero_comply PASSED        [ 37%]
+tests/test_battle.py::test_dynamic_summary_mentions_round PASSED         [ 38%]
+tests/test_battle.py::test_reaction_prefixed_when_reply_refuse PASSED    [ 40%]
+tests/test_battle.py::test_reaction_strong_variant_when_mood_high PASSED [ 41%]
+tests/test_battle.py::test_reaction_differs_by_intent PASSED             [ 42%]
+tests/test_battle.py::test_reaction_fallback_without_feedback PASSED     [ 43%]
+tests/test_battle.py::test_reaction_fallback_unmatched_intent PASSED     [ 45%]
+tests/test_battle.py::test_reaction_preserves_signal_scan PASSED         [ 46%]
+tests/test_battle.py::test_reactions_data_completeness PASSED            [ 47%]
+tests/test_battle.py::test_round_meta_follows_round_progression PASSED   [ 48%]
+tests/test_battle.py::test_round_meta_completeness_and_phases PASSED     [ 50%]
+tests/test_battle.py::test_round_meta_told_round_falls_back_to_script PASSED [ 51%]
+tests/test_knowledge.py::test_topics_data_has_ten_complete_entries PASSED [ 52%]
+tests/test_knowledge.py::test_quiz_bank_covers_every_topic_with_valid_questions PASSED [ 53%]
+tests/test_knowledge.py::test_topics_endpoint_returns_ten_cards PASSED   [ 55%]
+tests/test_knowledge.py::test_topic_detail_contains_all_sections PASSED  [ 56%]
+tests/test_knowledge.py::test_unknown_topic_returns_404 PASSED           [ 57%]
+tests/test_knowledge.py::test_quiz_draw_never_leaks_answers PASSED       [ 58%]
+tests/test_knowledge.py::test_quiz_draw_filters_by_topic_and_caps_at_available PASSED [ 60%]
+tests/test_knowledge.py::test_quiz_draw_rejects_invalid_count PASSED     [ 61%]
+tests/test_knowledge.py::test_quiz_draw_unknown_topic_returns_404 PASSED [ 62%]
+tests/test_knowledge.py::test_submit_grades_known_answer_mix PASSED      [ 63%]
+tests/test_knowledge.py::test_submit_treats_missing_choice_as_unanswered PASSED [ 65%]
+tests/test_knowledge.py::test_submit_unknown_qid_maps_to_400 PASSED      [ 66%]
+tests/test_knowledge.py::test_submit_rejects_empty_and_malformed_body PASSED [ 67%]
+tests/test_knowledge.py::test_rating_boundaries PASSED                   [ 68%]
+tests/test_research.py::test_consent_persistence_export_and_withdrawal PASSED [ 70%]
+tests/test_research.py::test_all_four_modules_server_tracking PASSED     [ 71%]
+tests/test_research.py::test_invalid_quiz_and_wrong_identity PASSED      [ 72%]
+tests/test_research.py::test_assessment_survives_fresh_process PASSED    [ 73%]
+tests/test_security_hardening.py::test_health_returns_ok_and_version PASSED [ 75%]
+tests/test_security_hardening.py::test_security_headers_and_request_id_present PASSED [ 76%]
+tests/test_security_hardening.py::test_cors_allows_project_site_origin PASSED [ 77%]
+tests/test_security_hardening.py::test_cors_rejects_unknown_origin PASSED [ 78%]
+tests/test_security_hardening.py::test_cors_preflight_allows_localhost_dev_port PASSED [ 80%]
+tests/test_security_hardening.py::test_oversized_body_rejected_with_413 PASSED [ 81%]
+tests/test_security_hardening.py::test_validation_error_does_not_echo_input_or_internal_fields PASSED [ 82%]
+tests/test_security_hardening.py::test_lone_surrogate_text_is_rejected_instead_of_500 PASSED [ 83%]
+tests/test_security_hardening.py::test_knowledge_answers_list_has_upper_bound PASSED [ 85%]
+tests/test_security_hardening.py::test_invalid_json_body_returns_422_not_500 PASSED [ 86%]
+tests/test_security_hardening.py::test_debug_games_endpoint_enabled_in_development PASSED [ 87%]
+tests/test_soup.py::test_puzzle_list_has_six_puzzles_without_spoilers PASSED [ 88%]
+tests/test_soup.py::test_start_returns_surface_and_zero_progress PASSED  [ 90%]
+tests/test_soup.py::test_ask_matching_clue_reveals_progress PASSED       [ 91%]
+tests/test_soup.py::test_irrelevant_and_repeated_questions PASSED        [ 92%]
+tests/test_soup.py::test_hints_increment_then_exhaust PASSED             [ 93%]
+tests/test_soup.py::test_reveal_returns_rating_and_cleans_up PASSED      [ 95%]
+tests/test_soup.py::test_unknown_puzzle_returns_400 PASSED               [ 96%]
+tests/test_theater_api.py::test_alert_rejected_on_node_without_allow_alert PASSED [ 97%]
+tests/test_theater_api.py::test_alert_allowed_node_still_jumps_to_alert_node PASSED [ 98%]
+tests/test_theater_api.py::test_normal_choice_unaffected_by_alert_guard PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\lib\site-packages\fastapi\telemetry\_api.py:10
+  C:\Users\12839\Desktop\dachuang\fanzha-ark\theater-module\anti-fraud-game\.venv\lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+.venv\lib\site-packages\fastapi\testclient.py:1
+  C:\Users\12839\Desktop\dachuang\fanzha-ark\theater-module\anti-fraud-game\.venv\lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 80 passed, 2 warnings in 2.19s ========================
