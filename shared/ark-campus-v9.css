@@ -1,0 +1,113 @@
+/* V9 is scoped to existing sections; no global grid or card-size overrides. */
+#home .hero-banner{background:#d5e1df;border-color:#bfcdd4}
+#home .hero-banner-bg{
+    inset:-8px;
+    background:#d5e1df url('../assets/campus-hero.webp') center 48% / cover no-repeat;
+    filter:blur(2.5px) saturate(.86);
+    transform:scale(1.012);
+}
+#home .hero-banner-inner{min-height:280px;gap:0}
+#home .hero-banner-body{max-width:34rem}
+#home .hero-title{font-size:clamp(1.63rem,4vw,2.6rem)}
+#home .hero-title em{background-image:linear-gradient(90deg,#0a6383,#2c4a87)}
+#home .hero-desc{margin:0;color:#263f4d;font-weight:500}
+#home .hero-banner-overlay{
+    background:linear-gradient(101deg,rgba(251,252,249,.99) 0%,rgba(247,250,249,.92) 24%,rgba(237,246,246,.62) 51%,rgba(232,240,244,.03) 77%),
+    linear-gradient(0deg,rgba(29,48,49,.29),transparent 28%);
+}
+.hero-photo-credit{position:absolute;z-index:3;right:14px;bottom:10px;color:#fff !important;
+    background:#172c38c7;border-radius:30px;padding:2px 7px;font-size:.62rem;line-height:1.45;text-decoration:none;}
+.hero-photo-credit:hover,.hero-photo-credit:focus-visible{text-decoration:underline}
+
+/* Soft corner detail: background only; the existing cards and target links stay intact. */
+:is(#home,#training) .feature-card{--ark-card-ink:27,110,175}
+:is(#home,#training) :is(.fc-theme-2,.fc-theme-6){--ark-card-ink:112,86,190}
+:is(#home,#training) :is(.fc-theme-3,.fc-theme-8){--ark-card-ink:16,133,103}
+:is(#home,#training) .fc-theme-7{--ark-card-ink:164,108,38}
+:is(#home,#training) .feature-card-body{position:relative;isolation:isolate;overflow:hidden}
+:is(#home,#training) .feature-card-body::after{
+    content:'';position:absolute;z-index:-1;inset:auto 0 0 auto;
+    width:min(59%,145px);height:73px;pointer-events:none;
+    background:
+        radial-gradient(circle,rgba(var(--ark-card-ink),.26) 1px,transparent 1.45px) 0 0/9px 9px,
+        repeating-radial-gradient(ellipse at 107% 117%,transparent 0 8px,rgba(var(--ark-card-ink),.16) 9px 10px,transparent 11px 17px),
+        linear-gradient(135deg,transparent,rgba(var(--ark-card-ink),.08));
+    mask-image:linear-gradient(145deg,transparent 19%,#000 100%);
+}
+:is(#home,#training) .feature-card-body .btn{pointer-events:none}
+#assessment{scroll-margin-top:92px}
+#home .pc-bg-deco::before{animation:arkDotFlow 18s linear infinite}
+#home .pc-mind-art{animation:arkMindFloat 9s ease-in-out infinite}
+#home .pc-mind-art g:last-child{animation:arkMindSpark 5s ease-in-out infinite alternate}
+@keyframes arkDotFlow{to{background-position:38px 19px}}
+@keyframes arkMindFloat{0%,100%{transform:translateY(-50%)}50%{transform:translate(5px,-55%)}}
+@keyframes arkMindSpark{from{opacity:.49}to{opacity:.96}}
+
+#mainNavbar .ark-user-button{
+    display:grid;place-items:center;width:40px;height:40px;flex:none;
+    margin-left:11px;padding:0;border-radius:50%;border:1px solid #a9cdf0;
+    background:#e4f1ff;color:#234a72;box-shadow:0 2px 9px #2f548318;
+}
+#mainNavbar .ark-user-button svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round}
+#mainNavbar .ark-user-button:hover{background:#d4eaff}
+#mainNavbar .ark-user-button:focus-visible,.ark-profile-close:focus-visible{outline:2px solid #3178a9;outline-offset:3px}
+#ark-profile-dialog{
+    width:min(32rem,calc(100% - 2rem));max-height:calc(100% - 2rem);overflow:auto;
+    padding:1.35rem;border:1px solid #b6cfe5;border-radius:18px;background:#f9fcff;color:#16314b;
+    box-shadow:0 24px 70px #10273b51;
+}
+#ark-profile-dialog::backdrop{background:#12223883;backdrop-filter:blur(3px)}
+.ark-profile-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;margin-bottom:1rem}
+.ark-profile-head h2{font-size:1.45rem;margin:0 0 .27rem;color:#16314b}
+.ark-profile-head p,.ark-profile-detail{margin:0;color:#486279;font-size:.85rem}
+.ark-profile-close{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid #d3e4f2;background:#e9f2fb;color:#2a4b6a;font-size:1.35rem;line-height:1}
+.ark-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.ark-profile-grid>div{padding:.75rem;border:1px solid #d9e8f3;border-radius:12px;background:#edf6ff}
+.ark-profile-grid strong{display:block;font-size:1.35rem;color:#174d75}
+.ark-profile-grid span{color:#3c5b73;font-size:.82rem}
+.ark-profile-recent{margin:1rem 0 .3rem}
+.ark-profile-detail{margin:0 0 .8rem}
+
+.ark-tools-dialog .tools-response ol{list-style:none;margin:.9rem 0 0;padding:0}
+.ark-tools-dialog .tools-response li{display:grid;grid-template-columns:34px 1fr;align-items:start;gap:12px;padding:.74rem 0;border-top:1px solid #e1ebf2}
+.ark-tools-dialog .tools-response .ark-response-no{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e6f4fb;color:#246489;font:700 .74rem/1 sans-serif}
+.ark-tools-dialog .tools-response li:last-child{padding-bottom:0}
+.ark-tools-dialog .tools-response p{margin:.18rem 0 0;color:#4b6073;font-size:.89rem}
+
+#about{
+    position:relative;isolation:isolate;
+    background:
+        radial-gradient(ellipse at 85% 13%,#cde9f8 0%,transparent 55%),
+        linear-gradient(159deg,#f5fbff 4%,#e9f3fb 64%,#e6eef8);
+}
+#about::before{
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:
+        radial-gradient(circle,#7399bd61 1px,transparent 1.6px) 0 0/27px 27px,
+        linear-gradient(90deg,#7c9fc521 1px,transparent 1px) 0 0/27px 27px,
+        linear-gradient(#7c9fc521 1px,transparent 1px) 0 0/27px 27px;
+    mask-image:linear-gradient(120deg,transparent 13%,#000 57%);
+}
+#about .about-card{border-color:#c8dcea;background:#fcfdfff3}
+body>footer{
+    border-top:1px solid #80c7ed56;
+    background:
+        radial-gradient(circle at 77% 0%,#245180 1%,transparent 53%),
+        repeating-linear-gradient(90deg,transparent 0 31px,#a7c6f012 31px 32px),
+        linear-gradient(122deg,#14263e,#101c32);
+}
+@media(max-width:991px){
+    #mainNavbar .navbar-toggler{order:2;margin-left:auto}
+    #mainNavbar #navbarNav{order:4}
+    #mainNavbar .ark-user-button{order:3;width:36px;height:36px;margin-left:8px}
+}
+@media(max-width:767px){
+    #home .hero-banner-inner{min-height:208px;justify-content:center;align-items:flex-start;padding-bottom:34px}
+    #home .hero-desc{max-width:26ch}
+    #home .hero-banner-bg{background-position:62% 47%;filter:blur(2px) saturate(.86)}
+    #home .hero-banner-overlay{background:linear-gradient(99deg,#f8fbf9f5 0%,#f8faf3ac 57%,#f4f5ed21 100%)}
+    :is(#home,#training) .feature-card-body::after{width:46%;height:54px}
+}
+@media(prefers-reduced-motion:reduce){
+    #home .pc-bg-deco::before,#home .pc-mind-art,#home .pc-mind-art g:last-child{animation:none}
+}

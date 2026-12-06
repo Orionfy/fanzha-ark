@@ -508,6 +508,9 @@
         try {
             const result = await KnowledgeAPI.submitQuiz(quizAnswers);
             if (myToken !== quizFlowToken) return; // 判分期间流程已被退出/重开，放弃渲染
+            if (result && Number.isInteger(result.correct_count) && Number.isInteger(result.total) && result.total > 0 && result.correct_count >= 0 && result.correct_count <= result.total && window.ArkProgress) {
+                ArkProgress.record('knowledge', ArkProgress.sessionId(), {correct:result.correct_count,total:result.total});
+            }
             renderQuizResult(result);
             switchView('quizResult');
         } catch (err) {

@@ -1,0 +1,116 @@
+/* Use the approved single-image hero. The blank side is in the asset itself. */
+#home .hero-banner{background:#f6eddf;border-color:#eadfce;box-shadow:0 8px 26px #665c4830}
+#home .hero-banner-bg{inset:0;background:#f6eddf url('../assets/campus-hero.webp') center 54% / cover no-repeat;filter:none;transform:none}
+#home .hero-banner-overlay{background:linear-gradient(90deg,#fff8ee5e 0%,transparent 62%)}
+#home .hero-banner-inner{min-height:clamp(238px,26vw,315px)}
+#home .hero-banner-body{max-width:30rem}
+#home .hero-desc{max-width:28rem}
+#home .hero-eyebrow{margin-bottom:12px}
+#home .hero-title{letter-spacing:.005em}
+#home .hero-banner{margin-bottom:1.1rem}
+#home .feature-strip{margin-top:1rem}
+/* Card-body artwork fills the floor instead of just a corner. */
+:is(#home,#training) .feature-card-body{padding-bottom:clamp(.9rem,1.6vw,1.5rem);min-height:0}
+:is(#home,#training) .feature-card-body::after{
+    inset:auto -10% -12% -10%;width:120%;height:78%;
+    background:
+        radial-gradient(circle,rgba(var(--ark-card-ink),.37) 1px,transparent 1.5px) 3px 6px/12px 12px,
+        repeating-radial-gradient(ellipse at 50% 149%,transparent 0 10px,rgba(var(--ark-card-ink),.19) 11px 12px,transparent 13px 22px),
+        radial-gradient(ellipse at 46% 107%,rgba(var(--ark-card-ink),.24),transparent 70%);
+    mask-image:linear-gradient(0deg,#000 7%,#000a 48%,transparent 96%);
+    transition:transform .5s ease,opacity .5s ease;
+}
+:is(#home,#training) .feature-card-body::before{
+    content:'';position:absolute;z-index:-1;pointer-events:none;inset:0;
+    background:linear-gradient(120deg,transparent 31%,rgba(var(--ark-card-ink),.14) 49%,transparent 66%);
+    transform:translateX(-105%);transition:transform .65s ease;
+}
+:is(#home,#training) .feature-card:is(:hover,:focus-visible) .feature-card-body::after{transform:translateY(-7px) scale(1.07)}
+:is(#home,#training) .feature-card:is(:hover,:focus-visible) .feature-card-body::before{transform:translateX(105%)}
+:is(#home,#training) .feature-card:focus-visible{outline:2px solid #245883;outline-offset:3px}
+#assessment.personality-card{
+    background:radial-gradient(ellipse at 78% 46%,#875aec55,transparent 61%),linear-gradient(112deg,#211841 7%,#3a2369 51%,#285982);
+    border:1px solid #8472c3;box-shadow:0 8px 27px #39276b43;
+}
+#assessment .pc-bg-deco::before{background-image:radial-gradient(circle,#cab5fb75 1.1px,transparent 1.7px);background-size:11px 11px;mask-image:linear-gradient(90deg,transparent 18%,#000 72%);animation:arkDotFlow 11s linear infinite}
+#assessment .pc-comic-art{position:absolute;right:2.5%;top:50%;width:min(49%,535px);height:auto;transform:translateY(-50%);animation:comicBob 6s ease-in-out infinite}
+#assessment .pc-comic-rays{transform-origin:230px 130px;animation:comicBurst 7s ease-in-out infinite}
+#assessment .pc-comic-sparks{transform-origin:center;animation:comicSpark 4.8s ease-in-out infinite}
+#assessment .pc-tag{background:#f6d991;color:#3c2850;transform:rotate(-2deg);border-color:#ffebba;font-weight:800}
+#assessment .pc-btn{background:#ffe096;color:#291e49;box-shadow:0 4px 0 #a578c1,0 8px 20px #190e37;transition:transform .2s,box-shadow .2s}
+#assessment .pc-btn:hover{transform:translateY(-3px);box-shadow:0 7px 0 #a578c1,0 11px 22px #190e37}
+#assessment .pc-content{position:relative;z-index:2}
+@keyframes comicBob{0%,100%{transform:translateY(-50%) rotate(1deg)}50%{transform:translate(2px,-54%) rotate(-1.2deg)}}
+@keyframes comicBurst{0%,100%{transform:scale(.94);opacity:.44}48%{transform:scale(1.12);opacity:.9}}
+@keyframes comicSpark{0%,100%{transform:translate(0,1px) scale(.95);opacity:.8}50%{transform:translate(2px,-5px) scale(1.04);opacity:1}}
+.ark-user-area{position:relative;flex:none;margin-left:11px}
+#mainNavbar .ark-user-area .ark-user-button{margin:0}
+.ark-user-menu{
+    position:absolute;right:0;top:calc(100% + 9px);width:10rem;padding:6px;
+    border:1px solid #bad2e6;border-radius:14px;background:#f9fcff;color:#163750;
+    box-shadow:0 9px 26px #203a5855;z-index:10;
+}
+.ark-user-menu[hidden]{display:none}
+.ark-user-menu button{display:flex;align-items:center;gap:.65rem;width:100%;padding:.6rem .55rem;border:none;border-radius:8px;background:transparent;text-align:left;color:#173d5d;font-size:.89rem;font-weight:650}
+.ark-user-menu button:is(:hover,:focus-visible){background:#e6f1fb;outline:2px solid transparent}
+.ark-tools-dialog{
+    width:min(36rem,calc(100% - 1rem));max-height:calc(100% - 1.5rem);overflow:auto;
+    padding:1rem;border:1px solid #b6cfe5;border-radius:17px;background:#f8fcff;color:#16314b;
+    box-shadow:0 24px 70px #10273b51;
+}
+.ark-tools-dialog::backdrop{background:#12223883;backdrop-filter:blur(3px)}
+.ark-tools-dialog .tool-card{padding:.85rem;margin:.65rem 0 0;box-shadow:none}
+.ark-tools-dialog .tools-response ol{margin:.45rem 0 0}
+.ark-tools-dialog .tools-response li{padding:.52rem 0}
+.ark-tools-dialog .tool-card:last-child .row{margin-top:.3rem!important}
+.ark-tools-dialog .checklist-item{padding:.3rem 0}
+#about{
+    padding-block:clamp(28px,5vw,56px);
+    background:
+        radial-gradient(ellipse at 80% 10%,#b3e0f4 0%,transparent 68%),
+        radial-gradient(ellipse at 0% 85%,#d7d6f7 0%,transparent 49%),
+        linear-gradient(154deg,#eff8ff 0%,#e0edf8 71%,#ccdce9);
+}
+#about::before{
+    background:
+        radial-gradient(circle,#5186b67d 1.5px,transparent 2px) 4px 4px/38px 38px,
+        linear-gradient(90deg,#5791bf2a 1px,transparent 1px) 4px 4px/38px 38px,
+        linear-gradient(#5791bf2a 1px,transparent 1px) 4px 4px/38px 38px;
+    mask-image:linear-gradient(127deg,transparent 3%,#000 46%,#0008 100%);
+}
+#about .section-header{margin-bottom:1rem}
+#about .about-hero-img{height:clamp(95px,16vw,150px);margin-bottom:1rem}
+#about .about-card{padding:clamp(.8rem,2vw,1.4rem);margin-bottom:.85rem;border-color:#bbd3e7}
+#about .about-card>.mt-3{margin-top:.6rem!important;margin-bottom:.1rem}
+#about .about-card>.row{margin-top:.5rem!important}
+#about .team-member{padding:.55rem!important}
+#about .team-icon{margin-bottom:.48rem!important}
+#about .compliance-footer{margin-top:.65rem;padding-top:.65rem}
+body>footer{
+    padding-block:1rem;
+    background:radial-gradient(ellipse at 76% 0%,#27638a 0%,transparent 57%),
+        linear-gradient(90deg,#8cceff18 1px,transparent 1px) 0 0/32px 32px,
+        linear-gradient(#8cceff18 1px,transparent 1px) 0 0/32px 32px,
+        linear-gradient(124deg,#172c4b,#0e2037);
+}
+body>footer p{margin-bottom:0}
+@media(max-width:991px){
+    #mainNavbar .ark-user-area{order:3;margin-left:8px}
+}
+@media(max-width:767px){
+    #home .hero-banner-inner{min-height:187px;padding-bottom:25px}
+    #home .hero-banner-bg{background-position:66% 51%}
+    #home .hero-banner-overlay{background:linear-gradient(90deg,#fff6ebfa 0%,#fff6ebc9 44%,#fff6eb22 93%)}
+    #assessment .pc-comic-art{right:-9%;width:66%;opacity:.85}
+    #assessment .pc-content{background:linear-gradient(90deg,#281c4ec0 0%,#281c4e79 55%,transparent 76%)}
+    #assessment .pc-desc{max-width:21ch}
+    #about .about-hero-img{margin-bottom:.65rem}
+}
+@media(prefers-reduced-motion:reduce){
+    #assessment .pc-bg-deco::before,#assessment .pc-comic-art,#assessment .pc-comic-rays,#assessment .pc-comic-sparks{animation:none}
+    :is(#home,#training) .feature-card-body::before,:is(#home,#training) .feature-card-body::after{transition:none}
+    :is(#home,#training) .feature-card:is(:hover,:focus-visible) .feature-card-body::after{transform:none}
+}
+#home.section{padding-bottom:clamp(23px,3.4vw,45px)}
+#training.section,#treehole.section{padding-block:clamp(25px,3.8vw,51px)}
+#training .section-header,#treehole .section-header{margin-bottom:clamp(17px,2.6vw,35px)}
