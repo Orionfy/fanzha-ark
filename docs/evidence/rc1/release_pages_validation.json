@@ -1,0 +1,130 @@
+{
+  "generatedAt": "2026-12-07T01:59:46+08:00",
+  "staticUrl": "http://127.0.0.1:5500",
+  "apiBase": "https://class-accidents-proof-careful.trycloudflare.com",
+  "pageRequests": {
+    "theater": [
+      "https://class-accidents-proof-careful.trycloudflare.com/api/scenarios"
+    ],
+    "battle": [
+      "https://class-accidents-proof-careful.trycloudflare.com/api/battle/scenarios"
+    ],
+    "soup": [
+      "https://class-accidents-proof-careful.trycloudflare.com/api/soup/puzzles"
+    ],
+    "knowledge": [
+      "https://class-accidents-proof-careful.trycloudflare.com/api/knowledge/topics"
+    ]
+  },
+  "summary": {
+    "pass": 21,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "theater: 页面加载且发起 API 请求",
+      "ok": true,
+      "detail": "共 1 个 /api/ 请求"
+    },
+    {
+      "name": "theater: API 请求全部指向统一公网地址",
+      "ok": true,
+      "detail": "目标=['https://class-accidents-proof-careful.trycloudflare.com']"
+    },
+    {
+      "name": "theater: 无未捕获 JS 错误",
+      "ok": true,
+      "detail": "errors=[]"
+    },
+    {
+      "name": "battle: 页面加载且发起 API 请求",
+      "ok": true,
+      "detail": "共 1 个 /api/ 请求"
+    },
+    {
+      "name": "battle: API 请求全部指向统一公网地址",
+      "ok": true,
+      "detail": "目标=['https://class-accidents-proof-careful.trycloudflare.com']"
+    },
+    {
+      "name": "battle: 无未捕获 JS 错误",
+      "ok": true,
+      "detail": "errors=[]"
+    },
+    {
+      "name": "soup: 页面加载且发起 API 请求",
+      "ok": true,
+      "detail": "共 1 个 /api/ 请求"
+    },
+    {
+      "name": "soup: API 请求全部指向统一公网地址",
+      "ok": true,
+      "detail": "目标=['https://class-accidents-proof-careful.trycloudflare.com']"
+    },
+    {
+      "name": "soup: 无未捕获 JS 错误",
+      "ok": true,
+      "detail": "errors=[]"
+    },
+    {
+      "name": "knowledge: 页面加载且发起 API 请求",
+      "ok": true,
+      "detail": "共 1 个 /api/ 请求"
+    },
+    {
+      "name": "knowledge: API 请求全部指向统一公网地址",
+      "ok": true,
+      "detail": "目标=['https://class-accidents-proof-careful.trycloudflare.com']"
+    },
+    {
+      "name": "knowledge: 无未捕获 JS 错误",
+      "ok": true,
+      "detail": "errors=[]"
+    },
+    {
+      "name": "knowledge: api-config.js 已加载且地址正确",
+      "ok": true,
+      "detail": "config={'configLoaded': True, 'base': 'https://class-accidents-proof-careful.trycloudflare.com'}"
+    },
+    {
+      "name": "knowledge: 打开自测设置页",
+      "ok": true,
+      "detail": "#view-quiz-setup visible"
+    },
+    {
+      "name": "knowledge: 开始答题",
+      "ok": true,
+      "detail": "#view-quiz-play visible"
+    },
+    {
+      "name": "knowledge: 完整答题并返回判分/解析",
+      "ok": true,
+      "detail": "防诈新兵 0% 正确率 5 题目总数 0 答对 5 答错 逐题回顾 回答错误 刷单返利 关于刷单兼职，下列说法正确的是？ A 小额刷单可以赚零花钱 你的答案 B 刷单本身违法，所有刷单兼职都是诈骗 正确答案 C 有营业执照的平台可以信 D 熟人推荐的刷单可靠 刷单本身就是违法行为，所有刷单兼职都是诈骗，没有例外。 回答"
+    },
+    {
+      "name": "knowledge: 完整答题无未捕获错误",
+      "ok": true,
+      "detail": "errors=[]"
+    },
+    {
+      "name": "index: 个人档案展示元素存在",
+      "ok": true,
+      "detail": "#ark-profile-count=True"
+    },
+    {
+      "name": "index: 无未捕获 JS 错误",
+      "ok": true,
+      "detail": "errors=[]"
+    },
+    {
+      "name": "knowledge: API 500 时页面有错误提示",
+      "ok": true,
+      "detail": "body含错误提示=True"
+    },
+    {
+      "name": "knowledge: API 500 时无未捕获 JS 崩溃",
+      "ok": true,
+      "detail": "errors=[]"
+    }
+  ]
+}

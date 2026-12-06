@@ -1,0 +1,36 @@
+# 《反诈方舟》后端 systemd 服务单元（Linux 服务器部署）
+# 安装：
+#   sudo useradd --system --create-home --shell /usr/sbin/nologin fanzha
+#   sudo mkdir -p /opt/fanzha-ark /etc/fanzha-ark /var/lib/fanzha-ark/data /var/log/fanzha-ark
+#   # 把仓库放到 /opt/fanzha-ark（或修改下方路径）
+#   python3 -m venv /opt/fanzha-ark/.venv
+#   /opt/fanzha-ark/.venv/bin/pip install -r /opt/fanzha-ark/theater-module/anti-fraud-game/requirements.txt
+#   sudo cp deploy/env.production.example /etc/fanzha-ark/env   # 按需修改，注意权限 600
+#   sudo chown -R fanzha:fanzha /var/lib/fanzha-ark /var/log/fanzha-ark
+#   sudo cp deploy/systemd/fanzha-ark.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now fanzha-ark
+#   systemctl status fanzha-ark
+# 说明：uvicorn 只监听 127.0.0.1:8000，由 nginx 终止 TLS 并反代（见 deploy/nginx/fanzha-ark.conf）。
+[Unit]
+Description=Fanzha Ark FastAPI backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fanzha
+Group=fanzha
+WorkingDirectory=/opt/fanzha-ark/theater-module/anti-fraud-game
+EnvironmentFile=-/etc/fanzha-ark/env
+ExecStart=/opt/fanzha-ark/.venv/bin/uvicorn api:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/fanzha-ark /var/log/fanzha-ark
+
+[Install]
+WantedBy=multi-user.target
