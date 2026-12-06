@@ -287,7 +287,7 @@ const base = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl)
 | `main` | `c31d21d`（2026-12-06 13:38:59） | Release approved Ark V11 frontend（A 组 V11 前端发布；**不含** `api-config.js` / `research-client.js`） |
 | A 组分支 `origin/dot/ark-midterm-a` | `bbf0e53` | A 组最新前端分支（未合并 `main`） |
 | C 组分支 `origin/feature/c-group-data` | `46f95b3` | `feat: complete consent-gated research data and validation`（未合并 `main`） |
-| B 组分支 `b-group/backend-deploy` | 远端 `9393df8`；本地已合并 `origin/main` 为 `733033e`（待推送更新 PR） | PR #6 源分支；本地合并 `main` 后提交数/可合并状态**以 PR #6 页面最新状态为准** |
+| B 组分支 `b-group/backend-deploy` | 远端 `0484c86`（已合并 `main` `c31d21d`；PR #6 共 13 提交、90 文件、mergeable clean） | PR #6 源分支；最终状态以 PR 页面与最新 `git log` 为准 |
 | 集成分支 `integration/midterm-abc` | `9cedbac` | 依次合并 `origin/main`（`c396ca0`）、A 组（`ff2c023`）、C 组（`f3ad016`），以 `ff12be7` 完成统一 API 接线，再以 `9cedbac` 修复 A 组兼容层本地回退并补充前端单测证据；**尚未合并 `main`**（遵守"未经确认不合并 main"）；最新 HEAD 以 `git log` 为准 |
 
 > 合并顺序（集成分支实际执行）：`origin/main c31d21d` → `origin/dot/ark-midterm-a bbf0e53` → `origin/feature/c-group-data 46f95b3` → 适配提交 `ff12be7` → 兼容层修复 `9cedbac`。合并冲突已按"保留 B 组统一配置 + 保留 A/C 组业务与协议字段"原则解决。
