@@ -5,7 +5,7 @@
 
 const SoupAPI = (function () {
     // 后端基础地址（FastAPI 默认端口 8000）
-    const BASE_URL = 'http://127.0.0.1:8000';
+    const BASE_URL = window.ArkApiBase;
 
     // 请求超时（毫秒）
     const TIMEOUT_MS = 10000;
@@ -14,6 +14,7 @@ const SoupAPI = (function () {
      * 统一 fetch 封装：处理超时、错误、JSON 解析
      */
     async function request(path, options = {}) {
+        if (!BASE_URL) throw new APIError('公网训练服务尚未配置', -1);
         const url = BASE_URL + path;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);

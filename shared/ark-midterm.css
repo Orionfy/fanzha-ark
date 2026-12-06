@@ -1,0 +1,8 @@
+#ark-check-dialog{width:min(42rem,calc(100% - 24px));max-height:88vh;margin:auto;padding:clamp(14px,4vw,28px);border:1px solid #bfd1e2;border-radius:16px;color:#183149;background:#fff;box-shadow:0 12px 44px #08192565;overflow:auto}
+#ark-check-dialog::backdrop{background:#102132a0}
+#ark-check-close{float:right}
+#ark-check-title{font-size:1.45rem;padding-right:3.6rem}
+#ark-check-items fieldset{border:1px solid #dae2eb;border-radius:8px;padding:10px 13px;margin:0 0 10px}
+#ark-check-items legend{float:none;width:auto;margin:0;padding:0 4px;font-size:1rem;font-weight:600}
+#ark-check-items label{display:block;cursor:pointer;padding:4px}
+#ark-check-mark:focus{outline:2px solid #3874b0;outline-offset:4px}

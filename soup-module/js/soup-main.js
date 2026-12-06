@@ -273,6 +273,7 @@
         dom.revealBtn.disabled = true;
         try {
             const finalState = await SoupAPI.revealAnswer(currentSession.session_id);
+            if (finalState.result) window.ArkProgress?.record('soup', currentSession.session_id);
             renderResult(finalState);
             switchView('result');
         } catch (err) {
