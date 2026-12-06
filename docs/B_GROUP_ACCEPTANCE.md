@@ -1,0 +1,436 @@
+# 《反诈方舟》B 组阶段成果报告（中期检查）
+
+- 项目： 「反诈方舟」——沉浸式反诈教育平台研究与实践
+- 编写单位：B 组（后端开发与部署）
+- 文档版本：v1.0，2026-12-06
+- 代码仓库：<https://github.com/Orionfy/fanzha-ark>
+- 工作分支：`b-group/backend-deploy`（基线 `main` @ `ec85032`，本文编写时 HEAD `1996d04`）
+- 公网 API（临时隧道）：<https://searches-alleged-stay-zshops.trycloudflare.com>
+- 证据目录：`docs/evidence/`（测试输出与原始 JSON）、`docs/screenshots/`（真实浏览器截图）、`docs/audit/`（内部审计报告，含问题清单）
+
+> 本报告所有数字均来自上述真实证据文件，可逐条核验；未完成、未验证或需人工操作的事项均在正文中标明，不以计划代替结果。
+
+## 0. 结论摘要
+
+| 任务 | 验收标准（任务书 B1–B4） | 实际结果 | 结论 |
+| --- | --- | --- | --- |
+| B1 后端公网部署 | API 可通过 HTTPS 访问，前端不再依赖 127.0.0.1 | 公网 HTTPS 14/14 通过；四模块前端 API 地址统一到 `api-config.js`，真实浏览器 35 个 API 请求全部走公网域名 | 已完成（临时隧道形态） |
+| B2 四大模块联调 | 四模块各完整运行至少一次 | 本机 78/78、公网 78/78；剧场 9/9 场景真实通关；浏览器 UI 四模块 4/4 通过 | 已完成 |
+| B3 稳定性测试 | 提供启动、重启、故障恢复说明及测试记录 | 稳定性 28/28 通过（冷启动 1355ms、并发 120/120、重启 1303ms、TTL/限流/容量全过）；启动与恢复说明见 [DEPLOYMENT.md](DEPLOYMENT.md) | 已完成 |
+| B4 部署安全 | 密钥不入库，具备必要的请求限制、输入校验及错误处理 | 密钥/凭证扫描 0 命中；CORS 白名单、限流 429、请求体 413、容量 503、输入校验 422、统一 500 均实测有效；安全加固回归测试 11/11 | 已完成（会话无鉴权等已知边界见第 7 节） |
+| 回归测试 | 不破坏原有玩法 | `pytest` 76 passed（剧场/实战营/海龟汤/知识库/安全加固） | 已完成 |
+
+整体判断：B 组承接的四模块后端已在 **production 模式**下提供公网 HTTPS 服务，前端完成地址统一并可连接真实部署后端；联调、稳定性、安全三类测试均有可复现脚本与落盘证据，满足中期检查"可运行、可演示、可核验"的要求。永久部署（固定域名云平台）与最终的 Git 推送属于需人工/主协调者完成的事项，见第 6、7 节。
+
+---
+
+## 1. 项目原始状态（B 组接手时）
+
+### 1.1 接手时架构
+
+接手基线为 `main` 分支 `ec85032`（Merge branch 'whh' into main）。项目是"静态前端 + 单实例 FastAPI 后端"的轻量结构：
+
+| 层 | 组成 | 说明 |
+| --- | --- | --- |
+| 前端入口 | 根目录 `index.html`、`theater.html`、`battle.html`、`soup.html`、`knowledge.html` | 纯静态页面，由 `python -m http.server 5500` 或 GitHub Pages 托管 |
+| 前端模块 | `theater-module/`、`battle-module/`、`soup-module/`、`knowledge-module/` | 各模块自带的 `js/api.js` 封装 HTTP 请求 |
+| 后端 | `theater-module/anti-fraud-game/`（FastAPI + uvicorn） | 一个进程内挂载剧场、实战营、海龟汤、知识库四组路由 |
+| 数据 | 场景/结局/剧本/谜题/知识库均为 Python 数据文件；对局状态存内存 dict | 无数据库、无外部服务依赖；无持久化账号体系 |
+| 运行方式 | 本机 `uvicorn api:app --host 0.0.0.0 --port 8000` + 静态服务 5500 | 公网不可达 |
+
+### 1.2 接手时后端运行情况
+
+- 后端可在本机 `http://127.0.0.1:8000` 启动并服务四模块；`docs/audit/frontend_protocol.md` 对四模块主要接口逐一真实调用，协议字段总体一致（P0=0、P1=0）。
+- 后端**面向开发环境**：`/docs`、`/redoc`、`/openapi.json` 全部公开；`/api/games` 可枚举全部内存会话；CORS 为 `allow_origins=["*"]`；无请求体上限、无限流、无容量上限；无 `/api/health`；无依赖清单（`requirements*.txt` 缺失）。
+- 后端**无法在 Python 3.10 环境导入**：`battle/intent.py`、`battle/engine.py` 直接 `from typing import assert_never`，该符号自 Python 3.11 才进入标准库，Python 3.10 下启动即 `ImportError`（已由提交 `9c47547` 修复，详见 2.1）。
+- 公网方面，仓库里没有可用的公网 API 地址；四个模块 `api.js` 均硬编码 `http://127.0.0.1:8000`。
+
+### 1.3 问题清单（来自三份真实审计报告）
+
+三份审计均在接手基线（`main` @ `ec85032`）上以真实 HTTP 请求完成，原始报告位于 `docs/audit/`，结论汇总如下：
+
+| 审计报告 | 级别分布 | 主要问题（与本组相关） | B 组处理结果 |
+| --- | --- | --- | --- |
+| [`docs/audit/frontend_protocol.md`](../docs/audit/frontend_protocol.md) | P0=0，P1=0，P2=2，P3=10 | **P2-2** 四个 `api.js` 硬编码 `127.0.0.1:8000`，公网部署后接口全不可用；**P2-1** 知识库列表接口不返回 `summary`，"按摘要搜索"永远无结果；P3-1 三个模块 GET 带 `Content-Type` 触发多余 CORS 预检；P3-2 422 数组错误前端显示 `[object Object]`、P3-3 非 Chrome 网络错误提示、P3-4 分类筛选依赖不存在字段等 | P2-2、P2-1、P3-1 **已修复**（提交 `589a1d3`、`6096ccc`）；其余 P3 为前端体验问题，见第 7 节交 A 组 |
+| [`docs/audit/security_findings.md`](../docs/audit/security_findings.md) | P0=0，P1=2，P2=6，P3=10 | 未发现凭证泄露（87 文件 + 54 提交扫描 0 命中）；**P1-01** 公网实例以 development 模式运行（`/docs`、`/openapi.json`、`/api/games` 公网可读）；**P1-02** 会话接口无鉴权/无所有权校验（IDOR）；P2：CORS `*`、无请求体上限、422 回显超长输入、答题列表无上限导致响应放大、孤立代理项触发 500、无依赖清单 | P1-01、CORS、请求体、422 回显、答题上限、代理项输入校验、依赖清单 **已修复/缓解**（提交 `6096ccc`、`1996d04`，公网复验 `/docs` 等 404）；P1-02 会话无鉴权为现有匿名玩法设计，已评估为可接受风险并明确边界（见 5.3、7.2） |
+| [`docs/audit/theater_graph.md`](../docs/audit/theater_graph.md) | P1=0，P2=8，P3=3 | 9 个场景共 450 个节点、92 条结局数据；**不可达节点 0**、9/9 场景真实 HTTP 可通关；**48/92 条结局文案未被任何节点引用**（玩家永远解锁不了，历史数据遗留）；**场景 9 `alert_node` 死配置**（无 `allow_alert` 节点）；3 项 ending 节点未写 `content` 的低风险一致性问题 | 节点图与通关路径 **9/9 验证通过**；48/92 结局未接线、场景 9 死配置属**业务数据**，B 组不擅自改动剧情/数据，列入遗留问题交内容负责人（见 7.3） |
+
+### 1.4 职责边界声明
+
+- B 组只负责**后端运行、部署、联调、稳定性与部署安全**，未接管 A 组前端主体（页面与交互）、C 组匿名用户与数据持久化、D 组研究内容。
+- 对已有玩法与业务数据（场景、结局、剧本、谜题、知识库题库）**只读不改**：B 组没有新增/删除任何剧情分支、结局文案或题库内容，48/92 结局未接线属于历史数据现状。
+- 前端代码只做了"后端地址统一"这一处部署必需的改动（`api-config.js` + 4 个 `api.js` + 4 个 HTML 引入一行脚本），未改前端业务逻辑、样式与交互。
+
+---
+
+## 2. 实际完成的开发工作（B1–B4）
+
+### 2.0 提交总览
+
+| 提交 | 时间（+08:00） | 说明 | 变更规模 |
+| --- | --- | --- | --- |
+| `9c47547` | 2026-12-06 12:17:05 | fix(backend): 兼容 Python 3.10 的 typing.assert_never 导入 | 2 files, +12/−2 |
+| `6096ccc` | 2026-12-06 12:17:19 | feat(backend): 环境变量配置与基础安全加固 | 11 files, +792/−47 |
+| `589a1d3` | 2026-12-06 12:17:26 | feat(frontend): 统一后端 API 地址配置，移除四模块 127.0.0.1 硬编码 | 9 files, +85/−7 |
+| `1996d04` | 2026-12-06 12:17:26 | feat(deploy): 依赖清单、启动/重启脚本与公网部署配置 | 13 files, +371/−0 |
+
+### 2.1 B1 后端公网部署（HTTPS + 环境变量 + 跨域）
+
+**解决了什么**：后端只能本机开发运行、公网不可用、所有配置写死、缺少依赖清单与启动脚本；前端硬编码 `127.0.0.1:8000`，部署到公网后浏览器拦截或指向访问者本机。
+
+**改了哪些文件、怎么实现**：
+
+| 文件 | 作用 | 为什么这样做 |
+| --- | --- | --- |
+| `theater-module/anti-fraud-game/config.py`（新增，101 行） | 全部可变项环境变量化：`APP_ENV`、`HOST/PORT`、`CORS_ORIGINS`、`SESSION_TTL_SECONDS`、`MAX_SESSIONS`、限流三参数、`MAX_REQUEST_BYTES`、`TRUST_PROXY_HEADERS`、`ENABLE_DOCS`、`ENABLE_DEBUG_ENDPOINTS` | 本地开发零配置可跑，公网部署只改环境变量；敏感/部署配置不硬编码进代码 |
+| `theater-module/anti-fraud-game/api.py`（改写） | 改为 `lifespan` 生命周期（启动拉起 TTL 清理任务、关闭时取消）；CORS 白名单；新增 `GET /api/health`；`production` 下不注册 `/docs`、`/redoc`、`/openapi.json`、`/api/games`；422 校验错误裁剪 `input/ctx`；注入 `X-Request-ID` | 生产环境默认收敛攻击面；health 供隧道/负载均衡探活；清理任务不再用废弃的 `@app.on_event` |
+| `api-config.js`（根目录，新增，67 行） | 全站唯一 API 地址配置。解析优先级：URL `?api=` > `localStorage.ARK_API_BASE` > 本机回退 `http://127.0.0.1:8000` > 公网 `DEPLOYED_API_BASE` | 后端地址只存在一处；临时演示可用 `?api=` 切换而不改代码；本机开发不依赖公网 |
+| `theater/battle/soup/knowledge-module/js/api.js` | 4 个封装改为读 `window.ARK_API_CONFIG.baseUrl`；battle/soup/knowledge 的 GET 不再无条件带 `Content-Type`（消除多余 CORS 预检） | 修复审计 P2-2、P3-1；减少公网隧道下每次 GET 的预检往返 |
+| 四个模块 HTML | 在模块 `api.js` 之前引入 `<script src="api-config.js"></script>`（theater.html:238、battle.html:162、soup.html:179、knowledge.html:208） | 保证 `window.ARK_API_CONFIG` 先于业务脚本可用 |
+| `scripts/start_backend.ps1` / `scripts/start_backend.sh` / `scripts/setup_backend.ps1` | Windows/Linux 一键创建 venv、安装依赖、按 `APP_ENV` 启动；支持 `-AppEnv production -TrustProxyHeaders`、`-Reload` | 降低交接与复现成本，避免"换台机器不会启动" |
+| `scripts/start_public_tunnel.ps1`（新增，62 行） | 检查本机后端在线后启动 `cloudflared` 快速隧道，从日志解析 `https://*.trycloudflare.com` 写入 `runtime/public_url.txt` 并提示同步到 `api-config.js` | 零账号、零成本即可获得真实公网 HTTPS，满足中期演示 |
+| `theater-module/anti-fraud-game/requirements.txt`、`requirements-dev.txt`、`deploy/requirements.lock.txt` | 运行/测试/锁定依赖清单 | 修复审计"无依赖清单、环境不可复现"问题 |
+| `theater-module/anti-fraud-game/.env.example` | 38 行环境变量示例，头部注明"生产不要提交真实密钥" | 部署者按清单配置，不误提交密钥 |
+| `Procfile`、`deploy/Dockerfile`、`deploy/render.yaml`、`deploy/README.md` | 三类永久部署方案配置（见 [DEPLOYMENT.md](DEPLOYMENT.md)） | 为后续正式上线预留（未实际部署，见 7.2） |
+| `.gitignore` | 增加 `runtime/`、`docs/audit/`、`.env`、`.env.*`、`!.env.example`、`.pid/` | 运行产物与本地审计不入库；密钥文件被忽略 |
+| `scripts/verify_public.py`（新增，7.2KB） | 公网部署验收脚本：TLS 证书链校验（开启证书验证）、health、四模块列表接口、生产模式收敛（`/docs` 等应 404）、CORS 放行/拒绝、HTTP→HTTPS 跳转 | 把 B1 验收变成可重复执行的命令，而不是一次性人工点击 |
+
+**验证结果**：公网 HTTPS 验收 14/14 通过，TLS 1.3、证书 `trycloudflare.com`（签发者 WE1 / Google Trust Services，有效期至 2027-03-03），`env=production`，四模块列表接口公网可达，`/docs`、`/redoc`、`/openapi.json`、`/api/games` 均 404，CORS 放行 GitHub Pages、拒绝未知来源，HTTP 自动 301 跳 HTTPS。证据：[`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)。
+
+### 2.2 B2 四大模块联调
+
+**解决了什么**：在真实后端上把四个模块从"开始 → 完整流程 → 结束/清理"逐一跑通，并核对业务结果（结局、评级、判分）而非只看 HTTP 200；同时修复影响演示的阻塞故障。
+
+**实现方式**：新增 `scripts/e2e_full_flow.py`（38KB，约 78 项断言）。特点：
+- 全部通过真实 HTTP 请求驱动，不 mock 后端；可指向本机 `http://127.0.0.1:8000` 或公网 HTTPS；
+- 白盒校验业务结果：结局标题/类别/成就、实战营评级与结果类型、海龟汤线索命中与评级分数、知识库判分正确率（只读导入 `knowledge.data.QUIZ_BANK`、`soup.puzzles.PUZZLES` 作标准答案）；
+- 每局结束调用 `DELETE` 清理，并复查清理后 404；
+- 输出 Markdown + JSON 双证据（含真实请求/响应片段与耗时）。
+
+**阻塞故障修复**：接手时后端在 Python 3.10 环境无法导入（`typing.assert_never`），提交 `9c47547` 改为 `try: from typing import assert_never / except ImportError: from typing_extensions import assert_never`，Python 3.10.11 下四模块全部可启动。除此之外，B2 实测未发现需要改业务逻辑的阻塞缺陷（协议字段与后端响应模型一致，审计 P0/P1=0）。
+
+**验证结果**：本机 78/78 通过（耗时 24.7s，2026-12-06T12:13:40）；公网 78/78 通过（耗时 197.6s，2026-12-06T12:16:58）。分模块：剧场 24/24、实战营 19/19、海龟汤 14/14、知识库 13/13、通用/部署 8/8。证据：[`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md)。
+
+### 2.3 B3 稳定性测试
+
+**解决了什么**：验证启动、重启、故障恢复、并发、会话清理、限流与容量保护在真实进程下有效，并形成可复现测试记录与启动/恢复说明。
+
+**实现方式**：新增 `scripts/stability_check.py`（25KB，28 项检查）。脚本**自建独立 uvicorn 子进程**（8100–8103 端口，`APP_ENV=production`），不依赖也不干扰 8000 上的演示实例；覆盖 9 类场景：冷启动、并发/重复请求、非法请求不 5xx、多局并行隔离、单局并发竞争、端口释放与连接失败提示、重启恢复与旧会话 404、TTL 回收、限流/容量/日志隐私。
+
+**同时落地的稳定性相关代码**：
+- `middleware.py`（新增，253 行）：请求体上限 64KB（413）、每客户端 IP 令牌桶限流（普通 600/min、突发 120；建局 30/min、突发 15；429 带 `Retry-After`；OPTIONS 与 `/api/health` 豁免）、容量闸门（总会话 ≥2000 返回 503）、安全响应头、`X-Request-ID`、未捕获异常统一 JSON 500；
+- `capacity.py`（新增，40 行）：把 theater/battle/soup 三个内存会话字典登记为总量上限；
+- `api.py`：`lifespan` 管理 TTL 清理任务（1800s 闲置回收、300s 周期），重启后内存会话清空、旧会话返回 404（前端提示重开）。
+
+**验证结果**：28/28 通过（2026-12-06T12:13:07，34.1s）。关键数字：冷启动 1355ms、并发重复请求 120/120 全 200、重启 1303ms、重启后旧会话 404、限流序列 `[200,200,200,429,429,429,429,429]` 且 `Retry-After=10`、容量上限返回 503、日志不含玩家姓名/自由文本。证据：[`docs/evidence/stability.md`](evidence/stability.md)。
+
+### 2.4 B4 部署安全
+
+**解决了什么**：按任务书 B4 四项要求（密钥不入库、输入校验、请求限制、错误处理），把开发态后端加固为可公网暴露的生产态，并用真实探测验证。
+
+**实现方式与对应文件**：
+
+| 安全项 | 实现 | 文件 |
+| --- | --- | --- |
+| 密钥不入库 | `.gitignore` 忽略 `.env`/`.env.*`/密钥类产物；`.env.example` 仅占位值；全仓 + 全历史扫描 | `.gitignore`、`.env.example` |
+| 输入校验 | 422 错误裁剪 `input/ctx` 不回显；`ensure_safe_text` 拒绝孤立代理项（原触发 500）；知识库答题列表上限 20、`qid` 限长 64；`count` 1–20；回复 500 字/提问 200 字/昵称 10 字上限 | `text_validation.py`、`api.py`、`battle/router.py`、`soup/router.py`、`knowledge/router.py`、`knowledge/engine.py` |
+| 请求限制 | 64KB 请求体上限（413）、IP 令牌桶限流（429 + `Retry-After`）、建局独立限流、会话总量 2000（503） | `middleware.py`、`capacity.py`、`config.py` |
+| 错误处理 | 统一 JSON 错误（400/404/413/422/429/500/503），500 不泄露堆栈（记录 `request_id` + traceback 到服务端日志），安全响应头 | `api.py`、`middleware.py` |
+| 生产收敛 | `production` 下关闭 `/docs`、`/redoc`、`/openapi.json`、`/api/games`；CORS 由 `*` 改为 GitHub Pages + 本机端口白名单（`CORS_ORIGIN_REGEX` 兜底本机任意端口） | `api.py`、`config.py` |
+| 日志隐私 | 访问日志只记录方法/路径/状态码，不记录请求体、玩家姓名与自由文本；异常日志不记录 body | `middleware.py` |
+| 依赖安全 | 新增依赖清单与 `deploy/requirements.lock.txt`（`pip freeze` 导出版本） | 依赖文件 |
+| 回归测试 | 新增 `tests/test_security_hardening.py` 11 项 + `tests/test_soup.py` 7 项 | `tests/` |
+
+**验证结果**：
+- 公网复验：14/14 通过（生产模式、CORS、HTTPS；见 2.1 证据）；
+- 安全加固回归测试 11/11 通过（见 3.2 与 [TEST_REPORT.md](TEST_REPORT.md) 第 8 节）；
+- 密钥扫描：工作区 87 个文本文件 + 全部 54 个提交 diff，0 命中（`docs/audit/security_findings.md` §1）；
+- 实战探测：坏 JSON/缺字段/非法场景/非法 Unicode/超长/超大 body/未知路由/错误方法/不存在会话分别得到 422/400/413/404/405 且无 5xx 崩溃（稳定性测试"非法请求"组 17 项含此项）。
+
+---
+
+## 3. 部署成果
+
+### 3.1 当前公网 API
+
+| 项目 | 实际值 |
+| --- | --- |
+| 公网 API 地址（临时隧道） | <https://searches-alleged-stay-zshops.trycloudflare.com> |
+| 健康检查 | `GET /api/health` → 200；证据时点返回 `{"status":"ok","service":"fanzha-ark-api","version":"1.0.0","env":"production","uptime_seconds":396,"sessions":{...}}` |
+| 部署形态 | 本机 Uvicorn（`0.0.0.0:8000`，`APP_ENV=production`）+ Cloudflare Quick Tunnel 提供公网 HTTPS |
+| 静态前端 | 本机 `python -m http.server 5500`（本次浏览器验收使用）；团队既有公网静态站点为 GitHub Pages（`https://orionfy.github.io/fanzha-ark/`），新分支前端以主协调者推送/部署后的状态为准 |
+| TLS | TLSv1.3 / `TLS_AES_256_GCM_SHA384`，证书 CN=`trycloudflare.com`，签发者 WE1（Google Trust Services），有效期至 2027-03-03 23:00:34 GMT |
+| 生产模式收敛 | `/docs`、`/redoc`、`/openapi.json`、`/api/games` 公网均返回 404 |
+| CORS | 放行 `https://orionfy.github.io`、本机开发端口；未知来源不返回 `Access-Control-Allow-Origin` |
+| 编写本文时复核（只读） | 2026-12-06 12:19 再次请求公网 `/api/health` → 200，`env=production`；上述 4 个生产关闭接口仍为 404 |
+
+### 3.2 HTTPS 验收结果（14/14）
+
+证据：[`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)（2026-12-06T12:11:41，检查项 14，通过 14，失败 0）：
+
+| 检查项 | 结果 |
+| --- | --- |
+| TLS 证书握手成功（开启证书校验） | ✅ TLSv1.3 / TLS_AES_256_GCM_SHA384 / CN=trycloudflare.com / WE1 / 有效期至 2027-03-03 |
+| HTTPS 健康检查 200 | ✅ `{"status":"ok","service":"fanzha-ark-api","version":"1.0.0","env":"production",...}` |
+| 生产模式运行 | ✅ `env=production` |
+| 公网四模块列表接口可达 | ✅ 场景 9 条、剧本 5 条、谜题 6 条、知识库 10 条 |
+| 生产模式关闭 `/docs`、`/redoc`、`/openapi.json`、`/api/games` | ✅ 4 项均 404 |
+| CORS 放行 GitHub Pages / 拒绝未知来源 | ✅ `ACAO=https://orionfy.github.io` / `ACAO=None` |
+| HTTP 自动跳转 HTTPS | ✅ 301 → `https://.../api/health` |
+
+### 3.3 前端连接验证结果
+
+- 前端 API 地址已统一到根目录 `api-config.js`，四个 `api.js` 不再出现 `127.0.0.1` 硬编码（git 提交 `589a1d3`）。
+- **真实浏览器验证**（Playwright + 本机 Chrome，2026-12-06 12:18–12:23）：四模块页面经 `?api=<公网地址>` 指向公网后端，浏览器监听到的 **35 个 `/api/` 请求全部发往 `searches-alleged-stay-zshops.trycloudflare.com`，0 个发往 127.0.0.1/localhost**；四模块完整流程 4/4 通过，无 HTTP≥400 的 API 请求、无未捕获 JS 异常；附加项首页为纯静态聚合页、无 API 依赖，渲染正常（2/2 步断言通过）。详见 [`docs/audit/ui_e2e_report.md`](../docs/audit/ui_e2e_report.md) 与第 4 节截图。
+- 本机开发场景下（`localhost`/`127.0.0.1` 打开页面）自动回退本机 `http://127.0.0.1:8000`，无需改代码。
+
+### 3.4 启动 / 重启命令（摘要，完整版见 DEPLOYMENT.md）
+
+```powershell
+# Windows：首次准备环境
+pwsh -File scripts/setup_backend.ps1
+# 生产模式启动后端（0.0.0.0:8000）
+pwsh -File scripts/start_backend.ps1 -AppEnv production -TrustProxyHeaders
+# 另开终端启动公网 HTTPS 隧道（输出临时 https://xxx.trycloudflare.com）
+pwsh -File scripts/start_public_tunnel.ps1
+# 启动前端静态服务
+python -m http.server 5500
+```
+
+```bash
+# Linux/macOS
+python3 -m venv theater-module/anti-fraud-game/.venv
+theater-module/anti-fraud-game/.venv/bin/pip install -r theater-module/anti-fraud-game/requirements.txt
+APP_ENV=production bash scripts/start_backend.sh 8000
+```
+
+重启与故障恢复（端口占用、隧道地址变化、后端不可用提示、CORS 新域名）的操作步骤与命令见 [DEPLOYMENT.md](DEPLOYMENT.md) 第 7 节。
+
+---
+
+## 4. 四大模块验收结果
+
+| 模块 | 核心流程 | 接口测试（E2E 78 项内） | 完整运行 | 结果 |
+| --- | --- | --- | --- | --- |
+| 闯关剧场 | 场景列表 → 填写玩家信息 → 开始 → auto 推进/choice 选择（含报警分支）→ 结局 → 清理 | 24/24（本机）、24/24（公网） | 9/9 场景真实通关；节点图 450 节点、不可达 0；真实浏览器 10/10 步断言通过 | **通过** |
+| 话术实战营 | 剧本列表 → 开始 → 7 轮自由回复（意图识别/信号扫描/HP）→ 结算/中止 → 清理 | 19/19、19/19 | 5/5 剧本 7 轮对战；报警制胜/敏感信息泄露/主动中止分支均验证；浏览器 14/14 步通过 | **通过** |
+| 反诈海龟汤 | 谜题列表 → 开始（汤面/线索进度）→ 自由提问（是/否/无关/重复）→ 提示 → 揭晓评级 → 清理 | 14/14、14/14 | 6 个谜题；提问命中 c1–c4、提示 3 次用尽、揭晓 C 级 33 分；浏览器 9/9 步通过 | **通过** |
+| 反诈知识库 | 主题列表（含 summary 搜索）→ 详情 → 抽题 5/10 → 作答 → 判分/复盘 | 13/13、13/13 | 10 个主题、30 题题库；100/0/60 分三组判分正确；浏览器 15/15 步通过（搜索/分类/详情/自测） | **通过** |
+
+### 4.1 闯关剧场
+
+- 接口证据：场景 1「理赔诈骗」14 步到结局节点 17（结局标题"理赔诈骗结局：小额被骗"，成就"贪小便宜吃大亏"）；场景 2「裸聊诈骗」28 步到节点 65（结局"身败名裂"）；9 个场景结束后 `GET /api/game/{id}/node` 均 404（会话已清理）；非法推进/非法选项 400、不存在游戏 404、报警分支跳转 `node=police_alert` 200。
+- 节点图审计：9 场景 450 节点，从入口 `"0"` 可达全部节点、无不可达节点；88 个 ending 节点全部可达（对应 44 条被节点引用的结局数据）；报警专用节点 6 个均可达。证据：[`docs/audit/theater_graph.md`](../docs/audit/theater_graph.md)。
+- 浏览器截图：
+
+![闯关剧场结局页](screenshots/theater.png)
+
+### 4.2 话术实战营
+
+- 接口证据：5 个剧本均 7 轮对战，回复 `win_expose`、评级 A（识诈达人）；报警回复触发 `win_alarm`（S / 反诈卫士 / 25 分）；发送银行卡号+验证码触发敏感信息泄露（`hp_delta=-40`、`scanner` 同时命中"身份冒充"与"信息泄露"）；主动中止返回 `give_up`；非法剧本 400、空回复 422、超长回复 422 且响应仅 163 字节（不回显输入）、不存在的对战 404。
+- 浏览器截图：
+
+![话术实战营结算页](screenshots/battle.png)
+
+### 4.3 反诈海龟汤
+
+- 接口证据：6 个谜题；开始返回 5 行汤面、`total_clues=10`；4 个命中问题依次点亮 c1–c4；无关问题返回 `irrelevant`、重复问题返回 `repeat`；提示 3 条剩余数 `[2,1,0]`，用尽后 `exhausted=true` 且不报错；揭晓返回 C 级（见习警员）33 分、揭示 4/10；揭晓后提问 400、退出清理 200、清理后再请求 404、非法谜题 400、空提问 422。
+- 浏览器截图：
+
+![反诈海龟汤汤底揭晓页](screenshots/soup.png)
+
+### 4.4 反诈知识库
+
+- 接口证据：10 个主题卡片**已含 `summary`**（修复审计 P2-1 后前端摘要搜索可用）；详情含 tactics=6、signals=5 等完整小节；抽题 `count=5` 返回 5 题且不含答案、`count=10` 去重 10 题、按主题抽题返回 3 题；全对 100 分"反诈专家"、全错 0 分"防诈新兵"、3 对 1 错 1 未答 60 分"初窥门径"；未知题目 400、`count=21` 422、100 条答案 422。
+- 浏览器截图：
+
+![反诈知识库自测结果页](screenshots/knowledge.png)
+
+> 截图说明：以上四张均为真实浏览器（Playwright + Chrome，1280px 宽）完整流程后的落盘截图（2026-12-06 生成，浏览器测试员统一截图尺寸后重跑）；截图与断言明细以 [`docs/audit/ui_e2e_report.md`](../docs/audit/ui_e2e_report.md) 与 `docs/screenshots/` 最新文件为准。首页为纯静态聚合落地页，不调用后端 API，浏览器渲染正常（附加项 2/2 步断言通过，截图 `screenshots/landing.png`），因此不加载 `api-config.js`；`api-config.js` 仅由四个游戏模块页面加载（theater/battle/soup/knowledge），这是设计上的预期行为。
+
+---
+
+## 5. 稳定性和安全测试
+
+### 5.1 稳定性（28/28）
+
+证据：[`docs/evidence/stability.md`](evidence/stability.md)（2026-12-06T12:13:07，28 项通过，34.1s；脚本自建独立 uvicorn 子进程 8100–8103，`APP_ENV=production`，不依赖演示实例）。
+
+| 测试组 | 检查项 | 通过 | 关键实测结果 |
+| --- | --- | --- | --- |
+| 启动/并发/非法请求/隔离/重启 | 17 | 17 | 冷启动 1355ms；并发重复 GET 120/120 全 200；非法请求得到 422/400/413/404/405 无 5xx；剧场 3 局、实战营 2 局、海龟汤 2 局并行状态互不串台；同局 8 并发选择无 5xx；停服端口释放；重启 1303ms 恢复；重启后内存会话清空、旧会话 404、新开局正常；日志不含姓名与自由文本 |
+| 会话 TTL 清理 | 4 | 4 | 3 类会话创建计数正确；TTL 内不回收；闲置超 TTL 后被后台任务回收；被回收会话后续请求 404 |
+| 限流 | 5 | 5 | 突发超限返回 429 序列 `[200,200,200,429,429,429,429,429]`；429 带 `Retry-After=10`；健康检查不受限；建局入口单独限流；等待后自动恢复 200 |
+| 容量闸门 | 2 | 2 | 达到会话上限建局返回 503 `{"detail":"在线训练人数较多，服务器繁忙，请稍后再试"}`；释放后续建局 200 |
+
+### 5.2 安全（B4 四项）
+
+- **密钥不入库**：工作区 87 个文本文件 + 全部 54 个提交 diff 扫描，未发现私钥、云 AK、GitHub token、OpenAI 风格 key、带口令连接串；remote URL 无内嵌账号口令；`.env` 已加入 `.gitignore` 且 `.env.example` 不含真实密钥（[`docs/audit/security_findings.md`](../docs/audit/security_findings.md) §1）。
+- **输入校验**：422 响应不再回显原始输入（`_audit` T0 的可放大回显已修复）；孤立代理项在玩家自由文本入口返回 422 而非 500；知识库答题列表上限 20、`qid` 限长 64、抽题 `count` 1–20；实战营回复 ≤500 字、海龟汤提问 ≤200 字（见 3.2 与 TEST_REPORT 第 8 节）。
+- **请求限制**：64KB body → 413；普通请求 600/min、建局 30/min，超限 429 + `Retry-After`；会话总量 2000 → 503；`/api/health` 与 OPTIONS 不限流（5.1 实测）。
+- **错误处理**：非法 JSON/缺字段/非法 Unicode → 422；不存在资源 → 404；方法错误 → 405；未捕获异常 → 统一 JSON 500（含 `request_id`，不泄露堆栈）；`X-Request-ID` 便于排障；安全响应头 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer`、`Permissions-Policy`、API 响应 `Cache-Control: no-store`。
+- **生产收敛**：公网 `env=production`，`/docs`、`/redoc`、`/openapi.json`、`/api/games` 均 404；CORS 白名单生效（恶意来源预检 400，普通 GET 不带 `ACAO`）。
+- **回归测试**：`tests/test_security_hardening.py` 11 项全部通过（`pytest` 汇总 76 passed，见 TEST_REPORT 第 7 节）。
+
+### 5.3 未解决的安全问题与边界说明
+
+| 问题 | 现状与评估 | 处理 |
+| --- | --- | --- |
+| 会话接口无鉴权/无所有权校验（IDOR，审计 P1-02） | 全部接口匿名可调用，持有 `game_id/battle_id/session_id` 即可读取/推进/删除对局。缓解：会话 ID 为 `uuid4`（不可枚举）；`/api/games` 枚举接口在 production 已关闭；对局只含昵称与进度、无账号与持久化敏感数据 | **评估为当前阶段可接受风险**，不擅自改动匿名玩法与 C 组数据系统边界；若后续公网长期开放写入，应加会话 ticket/鉴权并做 CORS 收紧（见第 7 节） |
+| 输入校验覆盖未穷尽 | `ensure_safe_text` 已覆盖剧场姓名/选项、实战营昵称/回复、海龟汤提问等玩家自由文本入口；知识库 `qid` 等其余字段仅限长，理论上仍可触发异常路径 | 低风险残留；建议后续对所有字符串字段统一加可编码性校验（不在本次范围内） |
+| 公网暴露面依赖运行模式 | 加固代码已确保 production 关闭调试接口；但若部署者忘设 `APP_ENV=production`，则会回到开发暴露状态 | 已在 DEPLOYMENT.md 把 production 写为启动命令默认推荐参数，并列入部署后检查清单 |
+| 限流为进程内状态 | 单 worker 下准确；多 worker/多实例配额不共享；隧道后若未开 `TRUST_PROXY_HEADERS`，所有公网用户共享同一 IP 桶 | 演示/中期按单 worker 部署；正式上线再引入共享存储（见 DEPLOYMENT.md 第 9 节） |
+| 依赖未哈希锁定 | 已有 `requirements.txt`（范围约束）与 `requirements.lock.txt`（pip freeze 版本），未做哈希校验 | 供应侧低风险；建议正式发布时改为哈希锁（P3） |
+
+---
+
+## 6. Git 提交情况
+
+### 6.1 分支与提交
+
+- 分支：`b-group/backend-deploy`（从 `main` @ `ec85032` 检出）；远端 `origin = https://github.com/Orionfy/fanzha-ark.git`。
+- 本组提交（`git log --oneline main..HEAD`）：
+
+```text
+1996d04 feat(deploy): 依赖清单、启动/重启脚本与公网部署配置
+589a1d3 feat(frontend): 统一后端 API 地址配置，移除四模块 127.0.0.1 硬编码
+6096ccc feat(backend): 环境变量配置与基础安全加固
+9c47547 fix(backend): 兼容 Python 3.10 的 typing.assert_never 导入
+```
+
+- 相对 `main` 的累计变更：**35 个文件、+1260/−56**（四个提交合计；含新增 `config.py`、`middleware.py`、`capacity.py`、`text_validation.py`、`api-config.js`、依赖清单、`deploy/`、`scripts/` 与测试文件）。
+- 关键文件修改清单（详见 2.1–2.4 与各提交 `git show --stat`）：
+  - 后端：`api.py`、`config.py`、`middleware.py`、`capacity.py`、`text_validation.py`、`battle/router.py`、`soup/router.py`、`knowledge/router.py`、`knowledge/engine.py`、`battle/intent.py`、`battle/engine.py`；
+  - 前端（仅部署配置）：`api-config.js`、4 个 `js/api.js`、4 个模块 HTML；
+  - 工程化：`requirements.txt`、`requirements-dev.txt`、`deploy/requirements.lock.txt`、`Procfile`、`.env.example`、`.gitignore`、`deploy/{Dockerfile,render.yaml,README.md}`、`scripts/{setup_backend.ps1,start_backend.ps1,start_backend.sh,start_public_tunnel.ps1}`、`tests/test_security_hardening.py`、`tests/test_soup.py`。
+
+### 6.2 工作区状态（编写本文时，2026-12-06 12:19）
+
+```text
+ M README.md                                  # 主协调者统一补充 B 组文档索引，不属本报告四个文档范围
+?? docs/                                      # 本组验收文档与证据（待"验收文档"提交）
+?? scripts/e2e_full_flow.py                   # 联调脚本（待"测试脚本与验收证据"提交）
+?? scripts/stability_check.py                 # 稳定性脚本
+?? scripts/ui_e2e_playwright.py               # 浏览器 UI 验收脚本
+?? scripts/verify_public.py                   # 公网 HTTPS 验收脚本
+```
+
+> 说明：`docs/` 下包含本文、`DEPLOYMENT.md`、`API_REFERENCE.md`、`TEST_REPORT.md`、`docs/evidence/*`、`docs/screenshots/*`；`runtime/`、`docs/audit/` 已被 `.gitignore` 忽略，属本地运行产物与内部审计，不入库。按协作安排，测试脚本与证据、验收文档将分别由主协调者以两个提交入库。
+
+### 6.3 推送与最终 HEAD（主协调者补记）
+
+> 以下字段**不在 B 组文档撰写阶段填写**：本文编写时本地分支尚无上游跟踪（`git branch -vv` 未显示 `[origin/...]`），最终推送状态、HEAD 与提交顺序由主协调者在合并/推送后补记，避免与实际仓库状态不一致。
+
+| 待补记项 | 填写内容（主协调者） |
+| --- | --- |
+| 最终 HEAD（合并/推送后） |  |
+| 推送的目标分支与远程仓库 |  |
+| 推送时间 |  |
+| 是否存在合并冲突/追加修改 |  |
+| 推送后复验（`/api/health`、四模块列表接口） |  |
+
+---
+
+## 7. 遗留问题
+
+> 分类口径：**已完成** = 已验证并闭环；**部分完成** = 主体可用但存在边界/未达永久方案；**未完成** = 本次未做；**需要人工操作** = 依赖账号/现场操作；**需要其他组协作** = 属 A/C/D 组职责范围。
+
+### 7.1 已完成
+
+- B1 公网 HTTPS 部署（临时隧道形态）：API 公网可达、production 模式、CORS 白名单、14/14 验收。
+- B2 四模块联调：本机/公网各 78/78，剧场 9/9 场景通关，浏览器 UI 四模块 4/4。
+- B3 稳定性：28/28，含启动、重启、TTL、限流、容量、隔离、日志隐私。
+- B4 部署安全：密钥扫描 0 命中、请求限制/输入校验/错误处理/生产收敛均实测有效，安全回归 11/11。
+- 修复审计 P2-1（知识库 summary 搜索）、P2-2（前端硬编码地址）、P3-1（GET 预检）与 Python 3.10 兼容性阻塞。
+- `pytest` 76 passed 回归通过；前端 API 地址统一为 `api-config.js`。
+
+### 7.2 部分完成
+
+| 事项 | 现状 | 差距/风险 |
+| --- | --- | --- |
+| 公网部署 | 已用 Cloudflare 快速隧道提供真实公网 HTTPS，演示可用 | **隧道地址随进程重启变化**，需同步更新 `api-config.js`；依赖本机常开联网；非永久域名 |
+| 会话安全（IDOR） | uuid4 不可枚举 + production 关闭 `/api/games`，风险已缓解 | 仍无会话所有权校验；若长期公网开放写入，建议增加会话 ticket/鉴权（本次不改匿名玩法与 C 组边界） |
+| 输入校验 | 玩家自由文本入口已统一校验；422 不再回显输入 | 未穷尽所有字段（如知识库 `qid`），低风险残留 |
+| 限流/容量 | 单进程令牌桶 + 会话总量上限已生效 | 多 worker/多实例不共享配额；隧道后真实 IP 识别依赖 `TRUST_PROXY_HEADERS=1` |
+| 依赖可复现 | 已有 requirements + lock 版本清单 | 未做哈希锁定；Docker 基础镜像未固定 digest |
+
+### 7.3 未完成
+
+- **永久公网部署未实际执行**：`deploy/render.yaml`、`deploy/Dockerfile`、`Procfile` 三套配置已备好并通过静态审查，但注册平台/绑定域名/发起部署需要账号与人工操作，本次未上线永久实例（详见 [DEPLOYMENT.md](DEPLOYMENT.md) 第 8 节）。
+- 48/92 条结局文案未接线：历史数据遗留，B 组未改业务数据（详见 7.4）。
+- 场景 9 `alert_node` 死配置：场景配置了报警节点但没有 `allow_alert` 节点，报警按钮永不出现；是否补节点或删除配置属剧情设计决策。
+
+### 7.4 需要人工操作
+
+| 事项 | 操作人 | 说明 |
+| --- | --- | --- |
+| 最终 Git 推送与 HEAD 补记 | 主协调者 | 见 6.3 |
+| 隧道进程常开 / 演示机保持开机联网 | 演示负责人 | 隧道重启会导致公网地址变化，需同步 `api-config.js`；建议演示前用 `runtime/public_url.txt` 核对地址 |
+| 确认演示实例启动参数 | 部署人 | 建议以 `-AppEnv production -TrustProxyHeaders` 启动；本报告编写时只读复核确认 `env=production`，`TRUST_PROXY_HEADERS` 是否为 1 未在证据中记录 |
+| 永久部署平台账号 | 主协调者/负责人 | 注册 Render 或提供云主机后按 DEPLOYMENT.md 部署 |
+| 48/92 结局文案与场景 9 报警配置 | 内容/剧情负责人 | 属业务数据，B 组不擅自改；可按 `docs/audit/theater_graph.md` §8 建议补节点或在数据层标注 `reserved` |
+| 演示会话清理 | 演示负责人 | 前端在"结算/返回首页"时不主动 DELETE（审计 P3-7），演示实例会残留内存会话直至 30 分钟 TTL 回收；重启后端即可立即清空（不影响持久化数据） |
+
+### 7.5 需要其他组协作
+
+| 事项 | 归属 | 说明 |
+| --- | --- | --- |
+| 知识库分类筛选依赖不存在字段 `group`（审计 P3-4） | A 组 | 前端用名称关键词启发式兜底，分类语义由文案决定；UI 实测"高发类型 7 + 新型手段 3 = 10"当前表现正常，但属隐性耦合 |
+| 422 数组错误提示 `[object Object]`（审计 P3-2） | A 组 | 后端 422 返回 `detail` 数组，前端错误分支按字符串处理；当前表单校验与后端约束一致，正常操作不触发 |
+| 非 Chrome 浏览器网络错误提示（审计 P3-3）、结局/揭晓后会话清理（P3-7）、实战营会话过期引导（P3-8） | A 组 | 体验层问题，不影响中期功能验收 |
+| `file://` 直接打开页面被 CORS 白名单拒绝（P3-W2） | 使用/演示侧 | 必须经 HTTP 静态服务打开（`python -m http.server 5500`）；旧缓存页面需强刷以加载新的 `api-config.js` |
+| C 组数据持久化与匿名用户 | C 组 | B 组未接管：当前对局状态在内存、重启即清空（预期行为）；正式研究数据保存/导出仍由 C 组负责 |
+| 研究合规、知情同意与统计 | C/D 组 | 不属 B 组范围 |
+
+---
+
+## 8. B 组交接材料（给 A/C/D 组可直接使用）
+
+### 8.1 文档索引
+
+| 材料 | 路径 | 内容 | 主要面向 |
+| --- | --- | --- | --- |
+| B 组阶段成果报告（本文） | [`docs/B_GROUP_ACCEPTANCE.md`](B_GROUP_ACCEPTANCE.md) | 原始状态、开发工作、部署成果、验收结果、稳定性/安全、Git、遗留问题、交接 | 全体/答辩 |
+| 部署与运维说明 | [`docs/DEPLOYMENT.md`](DEPLOYMENT.md) | 公网地址、HTTPS 证据、Windows/Linux 启动重启、故障恢复、环境变量、永久部署方案、已知限制 | A 组、演示与运维 |
+| 接口参考 | [`docs/API_REFERENCE.md`](API_REFERENCE.md) | 全部 23 条接口的方法/请求/响应/错误码/示例、CORS、限流、TTL、生产关闭接口 | A/C 组前端与联调 |
+| 测试报告 | [`docs/TEST_REPORT.md`](TEST_REPORT.md) | B2/B3/B4 测试环境、命令、结果汇总、逐模块证据、浏览器 UI、稳定性 28 项、安全明细 | 全体/答辩 |
+| 公网部署验收原始证据 | [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md) | 14 项 HTTPS/TLS/生产模式/CORS 实测 | 答辩材料 |
+| 四模块联调原始证据 | [`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md) | 78+78 项真实请求/响应片段与耗时 | 答辩材料/A 组回归 |
+| 稳定性原始证据 | [`docs/evidence/stability.md`](evidence/stability.md) | 28 项明细与实测数字 | 答辩材料 |
+| 回归测试输出 | [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt) | `76 passed` 全量 pytest 输出 | 答辩材料 |
+| OpenAPI 快照 | [`docs/evidence/openapi.json`](evidence/openapi.json) | 本地导出的 23 条路由与模型 schema（含开发调试路由） | A/C 组联调 |
+| 浏览器验收报告与截图 | [`docs/audit/ui_e2e_report.md`](../docs/audit/ui_e2e_report.md)、`docs/screenshots/{theater,battle,soup,knowledge}.png` | 四模块完整浏览器流程、DOM 断言、35 个 API 请求域名核验 | 答辩 PPT（D 组） |
+| 内部审计报告 | [`docs/audit/frontend_protocol.md`](../docs/audit/frontend_protocol.md)、[`docs/audit/security_findings.md`](../docs/audit/security_findings.md)、[`docs/audit/theater_graph.md`](../docs/audit/theater_graph.md) | 问题清单与证据（含未修复项） | 主协调者/各组排期 |
+
+### 8.2 可直接使用的技术资产
+
+| 资产 | 路径 | 用法 |
+| --- | --- | --- |
+| 全站 API 地址配置 | `api-config.js` | A 组页面只需在模块 `api.js` 之前引入；部署后只改 `DEPLOYED_API_BASE` 一处；临时演示用 `?api=https://地址` |
+| 公网 API 地址 | <https://searches-alleged-stay-zshops.trycloudflare.com> | A/C 组联调直接使用；地址变化需同步 `api-config.js` |
+| 一键安装/启动脚本 | `scripts/setup_backend.ps1`、`scripts/start_backend.ps1`、`scripts/start_backend.sh`、`scripts/start_public_tunnel.ps1` | Windows/Linux 复现后端与公网隧道 |
+| 联调脚本 | `scripts/e2e_full_flow.py` | `--base-url` 指向本机或公网，可 `--only theater,battle,soup,knowledge,cross` 分模块回归 |
+| 稳定性脚本 | `scripts/stability_check.py` | 自建 8100–8103 独立进程，28 项稳定性回归 |
+| 公网验收脚本 | `scripts/verify_public.py --base-url https://...` | TLS/生产模式/CORS/HTTPS 跳转 14 项验收 |
+| 浏览器 UI 验收脚本 | `scripts/ui_e2e_playwright.py` | 四模块真实浏览器流程 + 截图（需本机 Chrome/Playwright） |
+| 部署配置 | `deploy/render.yaml`、`deploy/Dockerfile`、`Procfile` | 永久部署三选一（需账号，见 DEPLOYMENT.md） |
+| 健康检查 | `GET {API}/api/health` | 演示前预热/探活；返回 `status/service/version/env/uptime_seconds/sessions` |
+
+### 8.3 答辩可直接引用的关键数字
+
+1. 公网 HTTPS 验收 **14/14**，TLS 1.3，生产模式（`env=production`），文档/调试接口已关闭。
+2. 四模块端到端联调 **本机 78/78、公网 78/78**；剧场 **9/9 场景**完整通关。
+3. 稳定性测试 **28/28**（冷启动 1355ms、重启恢复 1303ms、并发 120/120、TTL/限流/容量全通过）。
+4. 部署安全：密钥扫描 **0 命中**（87 文件 + 54 提交），安全加固回归 **11/11**，限流 429 / 请求体 413 / 容量 503 / 输入校验 422 均实测有效。
+5. 回归测试 **76 passed**；真实浏览器四模块 UI **4/4 通过**，35 个 API 请求全部走公网域名。
+
+### 8.4 交接注意事项
+
+- 后端对局会话在内存中，**重启即清空**（预期行为，非数据丢失）；研究数据持久化由 C 组负责，两者边界不要混淆。
+- 修改任何前端 API 地址一律改 `api-config.js`，不要再在业务代码写后端地址。
+- 演示前依次确认：后端 `/api/health` 200 → 隧道地址在线 → `api-config.js` 中 `DEPLOYED_API_BASE` 与隧道地址一致 → 四个模块页面可打开。
+- 报告中的"临时隧道地址"仅对当前隧道进程有效，隧道重启后必须以 `runtime/public_url.txt` 或 `start_public_tunnel.ps1` 输出为准。
+
+---
+
+> 附：本文引用的所有证据文件生成时间集中在 2026-12-06 12:11–12:18（本机时间，UTC+8）；复核命令、原始 JSON 与截图均保留在仓库 `docs/evidence/` 与 `docs/screenshots/` 中，可直接复跑对应脚本重新生成。

@@ -73,6 +73,9 @@ fanzha-ark/
 | idna            | 3.18     | 域名解析                      |
 
 > 表格中 `fastapi`、`uvicorn`、`pydantic` 为直接依赖，其余为传递依赖（安装直接依赖时自动装入）。
+>
+> B组已补充依赖清单与一键脚本：`theater-module/anti-fraud-game/requirements.txt`（运行）、
+> `requirements-dev.txt`（测试），Windows 可执行 `pwsh -File scripts/setup_backend.ps1` 自动创建 venv 并安装。
 
 ## 环境安装
 
@@ -110,13 +113,31 @@ pip install fastapi==0.141.1 uvicorn==0.52.0 pydantic==2.13.4
 
 ### 1. 启动后端 API 服务
 
+**推荐（B组脚本，使用 requirements.txt 与独立 venv，不会污染系统环境）：**
+
+```powershell
+# Windows（首次先运行 setup_backend.ps1）
+pwsh -File scripts/setup_backend.ps1
+pwsh -File scripts/start_backend.ps1          # 本地开发：0.0.0.0:8000
+```
+
+```bash
+# Linux / macOS
+python3 -m venv theater-module/anti-fraud-game/.venv
+theater-module/anti-fraud-game/.venv/bin/pip install -r theater-module/anti-fraud-game/requirements.txt
+bash scripts/start_backend.sh 8000
+```
+
+也可按原方式手动启动：
+
 ```bash
 cd theater-module/anti-fraud-game
 conda activate ./.conda           # 或 source venv/bin/activate
-python -m uvicorn api:app --port 8000 --reload
+python -m uvicorn api:app --host 0.0.0.0 --port 8000
 ```
 
-后端启动后访问 http://127.0.0.1:8000/api/scenarios 可查看场景列表。
+后端启动后访问 http://127.0.0.1:8000/api/scenarios 可查看场景列表；
+健康检查为 http://127.0.0.1:8000/api/health（返回 `status/version/env/uptime/sessions`）。
 
 ### 2. 启动前端静态服务
 
@@ -127,6 +148,22 @@ python3 -m http.server 5500
 ```
 
 浏览器访问 http://127.0.0.1:5500/theater.html 即可进入闯关剧场。
+
+### 3. 前端后端地址配置（B组）
+
+四个模块不再各自硬编码 `http://127.0.0.1:8000`，统一由仓库根目录 `api-config.js` 管理：
+
+- 本机（localhost / 127.0.0.1）打开页面 → 自动使用本机后端 `http://127.0.0.1:8000`；
+- GitHub Pages / 公网打开页面 → 自动使用 `api-config.js` 中 `DEPLOYED_API_BASE`（公网 HTTPS 后端）；
+- 临时切换后端地址（不改代码）：页面 URL 加 `?api=https://后端地址`，
+  或控制台执行 `ARK_API_CONFIG.setBaseUrl('https://后端地址')` 后刷新。
+
+### 4. 公网部署（B组）
+
+后端已通过 Cloudflare 快速隧道提供公网 HTTPS API，前端可直接对接；当前公网地址、HTTPS 验证记录、
+启动/重启/故障恢复步骤与永久部署方案（Render / Docker）见 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**。
+
+> 快速隧道地址随隧道进程重启而变化，变更时只需修改 `api-config.js` 的 `DEPLOYED_API_BASE` 一处。
 
 ## 场景列表
 
@@ -257,3 +294,23 @@ v4 让回合轮次从「模糊的数字」变成「可感知的剧本节奏」�
 - **跨会话令牌守卫**：剧场的选项/报警/推进请求在 await 返回后校验会话令牌，快速退出重开不再串台。
 - **时间戳对白**：剧场 claim 场景「（20:51）小周：…」格式台词现以聊天气泡+时间徽标渲染，不再误判旁白。
 - **海龟汤匹配引擎 v2**：关键词评分制取代首命中制（泛化词不再抢答）、否定句语义反转、「已问过」相似度判定、提示用尽后不扣分并显示剩余次数、会话级并发防护（409）。
+
+## B组：后端部署、联调与验收（2026-12）
+
+B 组（后端开发与部署）在保持原有玩法与数据不变的前提下，完成了后端修复、公网部署、四模块联调、
+稳定性与基础安全加固，全部材料见以下文档：
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/B_GROUP_ACCEPTANCE.md](docs/B_GROUP_ACCEPTANCE.md) | B 组阶段成果报告（原始状态 / 修改清单 / 部署成果 / 验收结果 / 遗留问题 / 交接材料） |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 公网 API 地址、HTTPS 记录、启动/重启/故障恢复、永久部署方案、环境变量 |
+| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | 后端全部接口说明（请求/响应示例、错误码、CORS、限流） |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | B2 四模块联调、B3 稳定性、B4 安全检查的真实测试记录与证据 |
+
+常用运维入口：
+
+- `scripts/setup_backend.ps1` / `scripts/start_backend.ps1` / `scripts/start_backend.sh`：安装与启动后端；
+- `scripts/start_public_tunnel.ps1`：启动公网 HTTPS 隧道并输出地址；
+- `scripts/e2e_full_flow.py`：四大模块真实 HTTP 全流程联调（可指向本机或公网地址）；
+- `scripts/stability_check.py`：稳定性测试（自建独立进程，覆盖重启/TTL/限流/容量/隔离）；
+- `GET /api/health`：健康检查；`APP_ENV=production` 时自动关闭 `/docs`、`/redoc`、`/api/games`。

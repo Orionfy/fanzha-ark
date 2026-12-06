@@ -1,0 +1,347 @@
+# 《反诈方舟》后端部署与运维说明（B 组）
+
+- 文档版本：v1.0，2026-12-06
+- 适用对象：演示负责人、运维同学、A/C 组联调人员、中期检查答辩材料
+- 代码位置：`theater-module/anti-fraud-game/`（FastAPI 后端）；前端为仓库根目录静态页面
+- 相关文档：[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)（阶段成果）、[API_REFERENCE.md](API_REFERENCE.md)（接口）、[TEST_REPORT.md](TEST_REPORT.md)（测试记录）
+
+> 一句话结论：当前后端以 **production 模式**运行在演示机上，经 **Cloudflare 快速隧道**提供公网 HTTPS；地址为 <https://searches-alleged-stay-zshops.trycloudflare.com>（**临时地址，隧道重启后会变化**）。永久部署配置已备好（Render / Docker / Procfile），但尚未实际部署，需要平台账号后人工执行。
+
+---
+
+## 1. 当前实际部署形态
+
+### 1.1 部署架构
+
+```
+浏览器（GitHub Pages 静态前端 / 本机 5500 静态服务）
+        │  HTTPS（公网）
+        ▼
+Cloudflare Quick Tunnel（cloudflared 进程，TLS 终止，随机域名 *.trycloudflare.com）
+        │  http://127.0.0.1:8000（隧道进程与本机后端同机）
+        ▼
+本机 Uvicorn：theater-module/anti-fraud-game/api.py（APP_ENV=production）
+        └─ /api/health /api/scenarios /api/game/* /api/battle/* /api/soup/* /api/knowledge/*
+           内存会话（theater/battle/soup），无数据库、无外部服务
+```
+
+### 1.2 组件与端口
+
+| 组件 | 运行方式 | 端口 | 说明 |
+| --- | --- | --- | --- |
+| 后端 API | `python -m uvicorn api:app --host 0.0.0.0 --port 8000`，`APP_ENV=production` | 8000 | 主要服务；`/api/health` 用于探活 |
+| 前端静态服务 | `python -m http.server 5500`（仓库根目录） | 5500 | 本机演示与本次浏览器验收使用；团队既有公网静态站点为 GitHub Pages，新分支前端以推送/部署后状态为准 |
+| 公网 HTTPS 隧道 | `cloudflared tunnel --url http://127.0.0.1:8000` | 出站连接，无本地端口 | 生成 `https://<random>.trycloudflare.com` |
+
+### 1.3 当前公网地址与运行状态
+
+| 项目 | 值 |
+| --- | --- |
+| 公网 API | <https://searches-alleged-stay-zshops.trycloudflare.com> |
+| 健康检查 | `GET /api/health` → 200，`env=production`，返回 `version=1.0.0`、`uptime_seconds`、三类会话计数 |
+| TLS | TLSv1.3 / `TLS_AES_256_GCM_SHA384`；证书 CN=`trycloudflare.com`，签发者 WE1（Google Trust Services），有效期至 **2027-03-03 23:00:34 GMT** |
+| 生产模式收敛 | `/docs`、`/redoc`、`/openapi.json`、`/api/games` 均返回 404 |
+| CORS | 放行 `https://orionfy.github.io` 与本机开发端口；未知来源不返回 `Access-Control-Allow-Origin` |
+| 前端连接方式 | 根目录 `api-config.js` 的 `DEPLOYED_API_BASE` 指向该地址；或页面 URL 加 `?api=<地址>` 临时验证 |
+
+> 临时地址以演示时 `runtime/public_url.txt` 或 `scripts/start_public_tunnel.ps1` 的终端输出为准；地址每次隧道重启都会变化。
+
+---
+
+## 2. HTTPS / TLS 验收证据
+
+验收脚本：`scripts/verify_public.py --base-url https://<公网地址>`，输出 Markdown + JSON（`runtime/` 下，归档副本在 `docs/evidence/`）。
+
+2026-12-06T12:11:41 实测 14/14 通过，完整记录见 [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)：
+
+| 检查项 | 实际结果 |
+| --- | --- |
+| TLS 证书握手（开启证书校验） | ✅ TLSv1.3 / TLS_AES_256_GCM_SHA384 / CN=trycloudflare.com / WE1 / 至 2027-03-03 |
+| HTTPS 健康检查 | ✅ 200，`{"status":"ok","service":"fanzha-ark-api","version":"1.0.0","env":"production",...}` |
+| 生产模式运行 | ✅ `env=production` |
+| 公网四模块列表接口 | ✅ 场景 9 / 剧本 5 / 谜题 6 / 知识库 10 条 |
+| 生产模式关闭 `/docs`、`/redoc`、`/openapi.json`、`/api/games` | ✅ 4 项均 404 |
+| CORS 放行 GitHub Pages / 拒绝未知来源 | ✅ `ACAO=https://orionfy.github.io` / `ACAO=None` |
+| HTTP 自动跳转 HTTPS | ✅ 301 → `https://.../api/health` |
+
+TLS 证书原始 JSON（摘自证据文件）：
+
+```json
+{
+  "tls_version": "TLSv1.3",
+  "cipher": "TLS_AES_256_GCM_SHA384",
+  "subject": {"commonName": "trycloudflare.com"},
+  "issuer": {"countryName": "US", "organizationName": "Google Trust Services", "commonName": "WE1"},
+  "not_before": "Dec  3 22:13:51 2026 GMT",
+  "not_after": "Mar  3 23:00:34 2027 GMT"
+}
+```
+
+> 说明：TLS 由 Cloudflare 隧道边缘终止，证书由 Cloudflare 提供；本机 Uvicorn 自身不配置证书。这是快速隧道的正常形态，浏览器地址栏为有效 HTTPS。
+
+---
+
+## 3. 快速开始（Windows，演示机标准流程）
+
+### 3.1 首次准备
+
+```powershell
+cd C:\Users\12839\Desktop\dachuang\fanzha-ark
+
+# 1) 创建 venv 并安装运行依赖（requirements.txt）
+pwsh -File scripts/setup_backend.ps1
+
+# 如需跑测试：额外安装 requirements-dev.txt
+pwsh -File scripts/setup_backend.ps1 -WithDev
+```
+
+依赖已提供清单：`theater-module/anti-fraud-game/requirements.txt`（运行）与 `requirements-dev.txt`（pytest/httpx/playwright 等测试依赖）。验证环境为 Python 3.10.11；后端兼容 Python 3.10+（`battle/intent.py`、`battle/engine.py` 对 `typing.assert_never` 做了回退）。
+
+### 3.2 启动后端（生产模式）
+
+```powershell
+# 生产模式 + 信任隧道/反代注入的客户端 IP 头（限流按真实 IP 区分）
+pwsh -File scripts/start_backend.ps1 -AppEnv production -TrustProxyHeaders
+```
+
+等价的直接命令：
+
+```powershell
+cd theater-module\anti-fraud-game
+$env:APP_ENV = "production"
+$env:TRUST_PROXY_HEADERS = "1"
+.\.venv\Scripts\python.exe -m uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+本机验证：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+# 期望 status=ok、env=production
+```
+
+开发模式（保留 `/docs` 与 `/api/games`）：`pwsh -File scripts/start_backend.ps1`（默认 `development`），热重载加 `-Reload`。
+
+### 3.3 启动前端静态服务
+
+```powershell
+# 在仓库根目录另开一个终端
+python -m http.server 5500
+# 浏览器打开 http://127.0.0.1:5500/theater.html
+```
+
+> 注意：必须通过 HTTP 静态服务打开页面，**不能双击 `file://` 直接打开**——加固后的 CORS 白名单不放行 `Origin: null`，`file://` 下所有模块会提示"无法连接游戏服务器"。
+
+### 3.4 启动公网 HTTPS 隧道
+
+```powershell
+# 前置条件：本机 8000 后端已启动并通过 /api/health
+pwsh -File scripts/start_public_tunnel.ps1
+```
+
+脚本行为：检查本机后端在线 → 启动 `cloudflared`（首次会自动从 GitHub Releases 下载到 `tools/cloudflared.exe`）→ 从日志解析 `https://xxx.trycloudflare.com` → 写入 `runtime/public_url.txt` 并打印地址。
+
+拿到地址后同步前端配置（二选一）：
+
+```powershell
+# 方式 A：修改 api-config.js 中 DEPLOYED_API_BASE 一行（永久生效，建议提交/告知团队）
+# 方式 B：演示时页面 URL 加 ?api= 参数，不改代码
+http://127.0.0.1:5500/theater.html?api=https://xxx.trycloudflare.com
+# 或浏览器控制台：ARK_API_CONFIG.setBaseUrl('https://xxx') 后刷新
+```
+
+### 3.5 部署后验收（必做）
+
+```powershell
+# 公网 HTTPS/TLS/生产模式/CORS 共 14 项
+cd fanzha-ark
+.\theater-module\anti-fraud-game\.venv\Scripts\python.exe scripts\verify_public.py `
+    --base-url https://<公网地址> `
+    --output docs/evidence/public_https_verification.md `
+    --output-json docs/evidence/public_https_verification.json
+```
+
+期望输出末尾：`检查项 14 项，通过 14 项，失败 0 项`。若失败，按第 7 节逐项排查。
+
+---
+
+## 4. 快速开始（Linux / macOS）
+
+```bash
+cd fanzha-ark
+
+# 1) 虚拟环境与依赖
+python3 -m venv theater-module/anti-fraud-game/.venv
+theater-module/anti-fraud-game/.venv/bin/pip install -r theater-module/anti-fraud-game/requirements.txt
+
+# 2) 启动后端（production）
+APP_ENV=production TRUST_PROXY_HEADERS=1 \
+  bash scripts/start_backend.sh 8000
+
+# 3) 静态前端
+python3 -m http.server 5500
+
+# 4) 公网隧道（安装 cloudflared 后）
+cloudflared tunnel --url http://127.0.0.1:8000 --no-autoupdate
+```
+
+`scripts/start_backend.sh` 使用 `APP_ENV` 环境变量（默认 `development`），端口作为第一个参数（默认 8000）；脚本要求已存在 `.venv`，否则会提示创建命令。
+
+---
+
+## 5. 环境变量
+
+完整清单见 `theater-module/anti-fraud-game/.env.example`（38 行，头部注明"生产不要提交真实密钥"）。启动脚本**不会自动读取 `.env`**，请在启动命令或部署平台的环境变量中设置。
+
+| 变量 | 默认值 | 说明 | 生产建议 |
+| --- | --- | --- | --- |
+| `APP_ENV` | `development` | `development`/`production`；production 自动关闭 `/docs`、`/redoc`、`/openapi.json`、`/api/games` | **必须 `production`** |
+| `HOST` / `PORT` | `0.0.0.0` / `8000` | 监听地址/端口（`python api.py` 时生效；uvicorn 命令行参数优先） | 平台按需 |
+| `CORS_ORIGINS` | `https://orionfy.github.io,http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000,http://127.0.0.1:8000,http://localhost:3000,http://127.0.0.1:3000` | 允许跨域的前端来源，逗号分隔；可设为 `*`（不建议） | 只保留实际前端域名 |
+| `CORS_ORIGIN_REGEX` | `https?://(localhost\|127\.0\.0\.1)(:\d+)?` | 额外允许的本机来源正则，便于本地任意端口联调 | 生产可收紧或留空 |
+| `SESSION_TTL_SECONDS` | `1800`（30 分钟） | 内存会话闲置回收阈值 | 默认即可 |
+| `CLEANUP_INTERVAL_SECONDS` | `300`（5 分钟） | 后台清理任务周期 | 默认即可 |
+| `MAX_SESSIONS` | `2000` | 单进程内存会话总量上限（剧场+实战营+海龟汤），达到后建局返回 503 | 按内存调整 |
+| `RATE_LIMIT_ENABLED` | `1` | 是否开启限流 | `1` |
+| `RATE_LIMIT_PER_MINUTE` | `600` | 每 IP 每分钟普通 API 请求上限 | 默认或收紧 |
+| `RATE_LIMIT_START_PER_MINUTE` | `30` | 每 IP 每分钟"创建会话"请求上限（剧场/实战营/海龟汤 start） | 默认 |
+| `RATE_LIMIT_BURST` | `120` | 令牌桶容量（瞬时突发允许量） | 默认 |
+| `MAX_REQUEST_BYTES` | `65536`（64KB） | POST/PUT/PATCH 请求体大小上限，超出返回 413 | 默认 |
+| `TRUST_PROXY_HEADERS` | `0` | 是否信任反代/隧道注入的 `CF-Connecting-IP`/`X-Forwarded-For` 头 | **隧道/反代后设 `1`**；仅当前置反代是唯一入口时开启 |
+| `ENABLE_DOCS` | production 下 `0` | 是否开放 `/docs`、`/redoc`、`/openapi.json` | 生产保持关闭 |
+| `ENABLE_DEBUG_ENDPOINTS` | production 下 `0` | 是否开放调试查询接口 `/api/games`（会暴露内存会话 ID） | 生产保持关闭 |
+
+> 重要：`TRUST_PROXY_HEADERS=1` 时，若后端可被绕过反代直连，则客户端可伪造 `X-Forwarded-For` 绕过限流。仅当"反代/隧道是唯一入口"时开启。
+
+---
+
+## 6. 生产模式下的行为
+
+| 行为 | 生产模式表现 | 实现位置 |
+| --- | --- | --- |
+| API 文档 | `/docs`、`/redoc`、`/openapi.json` 不注册（404） | `api.py` + `config.py` |
+| 调试接口 | `/api/games` 不注册（404），避免枚举内存会话 | `api.py` |
+| 健康检查 | `GET /api/health` 始终可用、不限流；返回 `status/service/version/env/uptime_seconds/sessions` | `api.py`、`middleware.py` |
+| 安全响应头 | `X-Request-ID`、`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer`、`Permissions-Policy`、API 响应 `Cache-Control: no-store` | `middleware.py` |
+| 请求体上限 | 超过 `MAX_REQUEST_BYTES`（默认 64KB）→ 413 `{"detail":"请求体过大（上限 65536 字节）"}` | `middleware.py` |
+| 限流 | 普通 600/min（突发 120）、建局 30/min（突发 15），超限 → 429 `{"detail":"请求过于频繁，请稍后再试"}` + `Retry-After`；`/api/health` 与 OPTIONS 豁免 | `middleware.py` |
+| 容量保护 | 会话总量达到 `MAX_SESSIONS` 后建局 → 503 `{"detail":"在线训练人数较多，服务器繁忙，请稍后再试"}` + `Retry-After: 30` | `middleware.py`、`capacity.py` |
+| 异常处理 | 未捕获异常 → 统一 JSON 500（含 `request_id`，不含堆栈/内部路径）；记录服务端日志（不含请求体） | `middleware.py` |
+| CORS | 白名单来源放行；未知来源不返回 `ACAO`（预检 400） | `api.py`、`config.py` |
+
+---
+
+## 7. 启动 / 停止 / 重启 / 故障恢复
+
+### 7.1 Windows 常用命令
+
+```powershell
+# 查看 8000 端口占用
+Get-NetTCPConnection -LocalPort 8000 -State Listen
+
+# 停止占用 8000 的后端（谨慎：确认 PID 属于本项目的 uvicorn）
+Get-NetTCPConnection -LocalPort 8000 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+
+# 重启后端（生产模式）
+pwsh -File scripts/start_backend.ps1 -AppEnv production -TrustProxyHeaders
+
+# 健康检查
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+```
+
+```bash
+# Linux：查看/停止 8000 端口
+ss -ltnp | grep :8000
+kill <PID>
+# 重启
+APP_ENV=production TRUST_PROXY_HEADERS=1 bash scripts/start_backend.sh 8000
+```
+
+### 7.2 隧道重启
+
+隧道进程停止/重启后**公网地址会变化**，必须同步前端：
+
+1. 重新执行 `pwsh -File scripts/start_public_tunnel.ps1`（或重启原 cloudflared 进程）；
+2. 读取新地址：`runtime/public_url.txt`；
+3. 把 `api-config.js` 的 `DEPLOYED_API_BASE` 改为新地址（或演示临时用 `?api=<新地址>`）；
+4. 浏览器强刷页面，重新执行 `scripts/verify_public.py` 验收。
+
+### 7.3 常见故障与恢复
+
+| 现象 | 可能原因 | 恢复步骤 |
+| --- | --- | --- |
+| 公网 `/api/health` 502/1033 | cloudflared 已停止，或本机后端未运行 | 先确认本机 `http://127.0.0.1:8000/api/health` 200，再重启隧道脚本 |
+| 公网地址打不开/DNS 不解析 | 隧道进程已退出（快速隧道域名随进程失效） | 重启隧道并同步 `api-config.js` |
+| 前端所有模块提示"无法连接游戏服务器" | 后端未启动、地址不对、或页面是 `file://` 直开 | 检查后端 health；检查 `api-config.js`/`?api=` 指向；改用 `http://127.0.0.1:5500` 打开 |
+| 浏览器控制台 CORS 报错 | 前端来源不在白名单（新增域名/GitHub Pages 自定义域名） | 更新 `CORS_ORIGINS`（逗号分隔）后重启后端；本机任意端口已由 `CORS_ORIGIN_REGEX` 放行 |
+| 请求返回 429 | 触发限流（普通 600/min，建局 30/min） | 按 `Retry-After` 等待；演示前避免脚本高频建局，或调高 `RATE_LIMIT_*` |
+| 请求返回 413 | 请求体超过 64KB | 检查前端是否误传大字段；必要时调高 `MAX_REQUEST_BYTES` |
+| 建局返回 503 | 内存会话达到 `MAX_SESSIONS=2000` | 等待 TTL 回收或重启后端；检查是否有异常脚本持续建局 |
+| 重启/演示中途对局 404、前端提示重新开始 | 后端重启或 TTL 到期会清空内存会话（预期行为） | 重新开局即可；无持久化数据损失（持久化研究数据由 C 组负责） |
+| `/docs` 打不开 | production 模式已关闭，属预期 | 本地开发时用 `development` 模式启动 |
+
+---
+
+## 8. 永久部署方案（已备配置，尚未实际部署）
+
+当前公网地址是临时隧道，适合中期演示；正式上线需固定域名。仓库已提供三套配置，任选其一（均需人工提供平台账号）：
+
+| 方案 | 配置文件 | 人工操作 | 说明 |
+| --- | --- | --- | --- |
+| Render（推荐，免运维） | `deploy/render.yaml` | 注册 Render → 绑定 GitHub → New → Blueprint → 选择 `Orionfy/fanzha-ark` 仓库 | 蓝图已设 `APP_ENV=production`、`TRUST_PROXY_HEADERS=1`、`CORS_ORIGINS=https://orionfy.github.io`、`healthCheckPath=/api/health`、`PYTHON_VERSION=3.12.7`；免费实例会休眠，演示前访问 `/api/health` 预热 |
+| Docker（任意云主机） | `deploy/Dockerfile` | 提供云主机与域名 | 构建：`docker build -f deploy/Dockerfile -t fanzha-ark-api .`；运行：`docker run -p 8000:8000 -e CORS_ORIGINS=https://orionfy.github.io fanzha-ark-api`；已内置 HEALTHCHECK 与 `--proxy-headers` |
+| Railway / Heroku 类 | `theater-module/anti-fraud-game/Procfile` | 注册平台并绑定仓库 | `web: uvicorn api:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"` |
+
+部署后检查清单（缺一不可）：
+
+1. `https://<域名>/api/health` 返回 `{"status":"ok", ..., "env":"production"}`；
+2. `CORS_ORIGINS` 包含实际前端域名（如 `https://orionfy.github.io`）；
+3. `APP_ENV=production`（验证 `/docs`、`/redoc`、`/openapi.json`、`/api/games` 均为 404）；
+4. 反代/平台后设置 `TRUST_PROXY_HEADERS=1`，限流按真实客户端 IP 区分；
+5. 平台健康检查路径填 `/api/health`；
+6. 把永久域名写入 `api-config.js` 的 `DEPLOYED_API_BASE` 并重新部署前端；
+7. 运行 `scripts/verify_public.py --base-url https://<域名>` 得到 14/14。
+
+> 责任边界：以上第 1–7 步需要平台账号/域名/人工点击，B 组本次未执行，因此**不能宣称已完成永久部署**；已做的部分是配置编写、静态审查与临时隧道公网验证。
+
+---
+
+## 9. 已知限制
+
+1. **公网地址临时**：Cloudflare 快速隧道域名随机且随进程重启变化，需同步 `api-config.js`；不建议把该地址写死在文档/答辩材料中作为永久地址。
+2. **依赖演示机常开联网**：隧道与后端均运行在本机；机器休眠/断网/关机对公网不可用。中期演示前需提前开机预热。
+3. **内存会话不持久**：对局状态在单进程内存，重启即清空（API 返回 404，前端引导重开）；持久化研究数据由 C 组方案负责，两者边界独立。
+4. **单 worker 限流**：限流/容量计数在进程内，多 worker 或多实例部署时配额不共享；正式扩容需引入共享存储或网关限流。
+5. **真实客户端 IP**：隧道后若不设 `TRUST_PROXY_HEADERS=1`，所有公网请求在限流器看来都是 `127.0.0.1`，会共享同一令牌桶。
+6. **会话无鉴权**：持有会话 ID 即可操作对局（IDOR，审计 P1-02 已评估为当前匿名玩法下的可接受风险）；缓解措施为 uuid4 不可枚举 + production 关闭 `/api/games`。公网长期开放写入前建议增加会话 ticket/鉴权。
+7. **供应链**：`scripts/start_public_tunnel.ps1` 下载 `cloudflared` 未校验哈希；`deploy/Dockerfile` 以 root 运行且基础镜像未固定 digest。仅为演示便利，正式上线前应补校验与镜像加固。
+8. **前端静态站点与 API 分离**：GitHub Pages 为 HTTPS，API 必须为 HTTPS（隧道满足）；若换 HTTP API 会被浏览器混合内容拦截。
+
+---
+
+## 10. 命令速查
+
+```powershell
+# 安装/启动/隧道
+pwsh -File scripts/setup_backend.ps1
+pwsh -File scripts/start_backend.ps1 -AppEnv production -TrustProxyHeaders
+pwsh -File scripts/start_public_tunnel.ps1
+python -m http.server 5500
+
+# 探活
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+
+# 验收（本机四模块 78 项 / 公网四模块 78 项 / 稳定性 28 项 / 公网 HTTPS 14 项）
+cd theater-module\anti-fraud-game
+.\.venv\Scripts\python.exe ..\..\scripts\e2e_full_flow.py
+.\.venv\Scripts\python.exe ..\..\scripts\e2e_full_flow.py --base-url https://<公网地址>
+.\.venv\Scripts\python.exe ..\..\scripts\stability_check.py
+.\.venv\Scripts\python.exe ..\..\scripts\verify_public.py --base-url https://<公网地址>
+
+# 回归测试
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+---
+
+> 证据索引：公网 HTTPS 14/14 → [`docs/evidence/public_https_verification.md`](evidence/public_https_verification.md)；联调 78/78 → [`docs/evidence/e2e_local.md`](evidence/e2e_local.md)、[`docs/evidence/e2e_public.md`](evidence/e2e_public.md)；稳定性 28/28 → [`docs/evidence/stability.md`](evidence/stability.md)；回归 76 passed → [`docs/evidence/pytest_output.txt`](evidence/pytest_output.txt)。
