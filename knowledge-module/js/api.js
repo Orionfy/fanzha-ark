@@ -5,8 +5,11 @@
 
 const KnowledgeAPI = (function () {
     // 后端基础地址（FastAPI 默认端口 8000）
-    // 后端地址统一由根目录 api-config.js 提供（window.ARK_API_CONFIG），不在业务代码中硬编码。
-    const BASE_URL = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl) || '';
+    // 后端地址统一来源：根目录 api-config.js（B 组维护）；兼容 A/C 组约定的 window.ArkApiBase / ARK_API_BASE_URL
+    const BASE_URL = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl)
+        || window.ArkApiBase
+        || window.ARK_API_BASE_URL
+        || '';
 
     // 请求超时（毫秒）
     const TIMEOUT_MS = 10000;
@@ -28,6 +31,7 @@ const KnowledgeAPI = (function () {
      * 统一 fetch 封装：处理超时、错误、JSON 解析
      */
     async function request(path, options = {}) {
+        if (!BASE_URL) throw new APIError('公网训练服务尚未配置', -1);
         const url = BASE_URL + path;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
