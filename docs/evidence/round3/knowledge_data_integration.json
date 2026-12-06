@@ -1,0 +1,309 @@
+{
+  "generated_at": "2026-12-06T21:52:33+08:00",
+  "total": 28,
+  "passed": 28,
+  "checks": [
+    {
+      "group": "启动",
+      "name": "集成后端启动成功（B+C 同进程）",
+      "ok": true,
+      "detail": "1037 ms"
+    },
+    {
+      "group": "原有功能",
+      "name": "知识库列表 10 个主题",
+      "ok": true,
+      "detail": "实际 10"
+    },
+    {
+      "group": "原有功能",
+      "name": "主题详情完整（套路/话术/信号/法则/案例）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "知情同意",
+      "name": "研究说明接口返回版本/环境",
+      "ok": true,
+      "detail": "{\"version\": \"midterm-v1\", \"text\": \"用于反诈教育平台可用性和学习过程研究。仅记录随机标识、同意状态、模块、事件、时间及适用的答题得分，不记录姓名、学号、联系方式或自由对话。拒绝不影响学习。可随时撤回并删除服务器中的相关记录。已导出并汇总的结果不能保证追回。\", \"dataset\": \"development\"}"
+    },
+    {
+      "group": "知情同意",
+      "name": "新匿名标识默认未同意",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "知识库",
+      "name": "未同意时仍可正常抽题（5 题，含 quiz_id）",
+      "ok": true,
+      "detail": "quiz_id=fb6f274b-1c39-4849-8576-ff5276590c02"
+    },
+    {
+      "group": "知识库",
+      "name": "未同意时交卷判分正常（不因研究数据受限）",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "group": "知情同意",
+      "name": "未同意时研究库无任何参与者/事件记录",
+      "ok": true,
+      "detail": "snapshot={'participants': 0, 'server_runs': 0, 'events': 0, 'event_rows': [], 'duplicate_groups': 0}"
+    },
+    {
+      "group": "数据写入",
+      "name": "同意后知识库答题完成并生成 started/completed",
+      "ok": true,
+      "detail": "knowledge={'started': 1, 'completed': 1, 'aborted': 0, 'correct': 5, 'total': 5, 'accuracy': 1.0}"
+    },
+    {
+      "group": "数据写入",
+      "name": "服务端判分正确（全对 100 分）",
+      "ok": true,
+      "detail": "accuracy=100 rating=反诈专家"
+    },
+    {
+      "group": "数据写入",
+      "name": "档案客观题统计正确（correct/total/accuracy）",
+      "ok": true,
+      "detail": "5/5 accuracy=1.0"
+    },
+    {
+      "group": "数据写入",
+      "name": "培训次数按 completed 统计（1 次）",
+      "ok": true,
+      "detail": "training_count=1"
+    },
+    {
+      "group": "数据写入",
+      "name": "SQLite 落库：2 条事件（started/completed）且无重复",
+      "ok": true,
+      "detail": "{'participants': 1, 'server_runs': 1, 'events': 2, 'event_rows': [('knowledge', 'started', None, None, None, 'development'), ('knowledge', 'completed', 5, 5, None, 'development')], 'duplicate_groups': 0}"
+    },
+    {
+      "group": "异常处理",
+      "name": "同一 quiz_id 重复交卷被拒绝（409）",
+      "ok": true,
+      "detail": "status=409"
+    },
+    {
+      "group": "异常处理",
+      "name": "旧事件写入接口被禁止（403，事件仅由服务端记录）",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "group": "授权导出",
+      "name": "无令牌/错误令牌被拒绝（403）",
+      "ok": true,
+      "detail": "no_token=403 bad=403"
+    },
+    {
+      "group": "授权导出",
+      "name": "正确令牌导出 UTF-8 BOM CSV，字段符合协议",
+      "ok": true,
+      "detail": "status=200 rows=2"
+    },
+    {
+      "group": "重启恢复",
+      "name": "重启后档案记录完整保留（与重启前一致）",
+      "ok": true,
+      "detail": "before={'started': 1, 'completed': 1, 'aborted': 0, 'correct': 5, 'total': 5, 'accuracy': 1.0} after={'started': 1, 'completed': 1, 'aborted': 0, 'correct': 5, 'total': 5, 'accuracy': 1.0}"
+    },
+    {
+      "group": "重启恢复",
+      "name": "重启后 knowledge started/completed/correct 不丢失",
+      "ok": true,
+      "detail": "{'started': 1, 'completed': 1, 'aborted': 0, 'correct': 5, 'total': 5, 'accuracy': 1.0}"
+    },
+    {
+      "group": "重启恢复",
+      "name": "重启后 CSV 导出内容一致（无重复/无错误关联）",
+      "ok": true,
+      "detail": "before_len=318 after_len=318"
+    },
+    {
+      "group": "重启恢复",
+      "name": "重启后 SQLite 事件仍为 2 条且无重复",
+      "ok": true,
+      "detail": "events=2"
+    },
+    {
+      "group": "跨模块埋点",
+      "name": "实战营 started/completed 由服务端记录",
+      "ok": true,
+      "detail": "battle={'started': 1, 'completed': 1, 'aborted': 0, 'correct': 0, 'total': 0, 'accuracy': None}"
+    },
+    {
+      "group": "兼容性",
+      "name": "旧客户端（无 X-Anonymous-ID）仍可抽题/交卷",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "group": "兼容性",
+      "name": "旧客户端不传 quiz_id 仍可普通练习（200）",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "group": "知情同意",
+      "name": "撤回同意后该标识研究记录被删除",
+      "ok": true,
+      "detail": "snapshot={'participants': 0, 'server_runs': 0, 'events': 0, 'event_rows': [], 'duplicate_groups': 0}"
+    },
+    {
+      "group": "知情同意",
+      "name": "撤回后档案不可再读取到历史研究记录",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "group": "知情同意",
+      "name": "拒绝同意用户可正常完成知识库答题",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "group": "知情同意",
+      "name": "拒绝同意用户无任何研究记录",
+      "ok": true,
+      "detail": "{'participants': 0, 'server_runs': 0, 'events': 0, 'event_rows': [], 'duplicate_groups': 0}"
+    }
+  ],
+  "restart_timeline": [
+    [
+      "stopped",
+      "2026-12-06T21:52:32"
+    ],
+    [
+      "restarted",
+      "2026-12-06T21:52:33"
+    ]
+  ],
+  "csv_rows": [
+    {
+      "participant_id": "3cae62c6-d4c7-49b9-84b2-9cb5fd74d944",
+      "run_id": "ab2d77ad-e618-4039-8e31-6ee9cff93bc7",
+      "module": "knowledge",
+      "event_type": "started",
+      "date_utc": "2026-12-06",
+      "dataset": "development",
+      "correct": "",
+      "total": "",
+      "score": ""
+    },
+    {
+      "participant_id": "3cae62c6-d4c7-49b9-84b2-9cb5fd74d944",
+      "run_id": "ab2d77ad-e618-4039-8e31-6ee9cff93bc7",
+      "module": "knowledge",
+      "event_type": "completed",
+      "date_utc": "2026-12-06",
+      "dataset": "development",
+      "correct": "5",
+      "total": "5",
+      "score": ""
+    }
+  ],
+  "db_before_restart": {
+    "participants": 1,
+    "server_runs": 1,
+    "events": 2,
+    "event_rows": [
+      [
+        "knowledge",
+        "started",
+        null,
+        null,
+        null,
+        "development"
+      ],
+      [
+        "knowledge",
+        "completed",
+        5,
+        5,
+        null,
+        "development"
+      ]
+    ],
+    "duplicate_groups": 0
+  },
+  "db_after_restart": {
+    "participants": 1,
+    "server_runs": 1,
+    "events": 2,
+    "event_rows": [
+      [
+        "knowledge",
+        "started",
+        null,
+        null,
+        null,
+        "development"
+      ],
+      [
+        "knowledge",
+        "completed",
+        5,
+        5,
+        null,
+        "development"
+      ]
+    ],
+    "duplicate_groups": 0
+  },
+  "restart_ms": 1040.7,
+  "profile_final": {
+    "dataset": "development",
+    "modules": {
+      "theater": {
+        "started": 0,
+        "completed": 0,
+        "aborted": 0,
+        "correct": 0,
+        "total": 0,
+        "accuracy": null
+      },
+      "battle": {
+        "started": 0,
+        "completed": 0,
+        "aborted": 0,
+        "correct": 0,
+        "total": 0,
+        "accuracy": null
+      },
+      "soup": {
+        "started": 0,
+        "completed": 0,
+        "aborted": 0,
+        "correct": 0,
+        "total": 0,
+        "accuracy": null
+      },
+      "knowledge": {
+        "started": 1,
+        "completed": 1,
+        "aborted": 0,
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0
+      },
+      "assessment": {
+        "started": 0,
+        "completed": 0,
+        "aborted": 0,
+        "correct": 0,
+        "total": 0,
+        "accuracy": null
+      }
+    },
+    "training_count": 1,
+    "accuracy": 1.0,
+    "correct": 5,
+    "total": 5,
+    "latest_assessment": null
+  },
+  "check_count": 28
+}

@@ -1,0 +1,20 @@
+﻿✔ actual completed sessions only, scoped accuracy and dedupe across reload (0.7755ms)
+✔ storage denial and malformed contents are safe (0.149ms)
+✔ deployed front end never defaults to a user’s loopback address (28.6487ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.7626
+✔ UUID survives reload; consent gates training headers and assessment (2.9783ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.9354
