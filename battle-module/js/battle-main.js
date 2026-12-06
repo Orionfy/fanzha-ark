@@ -304,6 +304,7 @@
             }
 
             if (nextState.is_over && nextState.result) {
+                if (nextState.result.type !== 'give_up' && typeof nextState.battle_id === 'string') window.ArkProgress?.record('battle', nextState.battle_id);
                 await delay(850);
                 renderResult(nextState.result);
                 return;
