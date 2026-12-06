@@ -10,7 +10,7 @@ import random
 from dataclasses import dataclass
 from typing import Final
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from .data import QUIZ_BANK, TOPICS, FraudTopic, QuizQuestion
 
@@ -27,13 +27,17 @@ DEFAULT_RATING: Final[str] = "防诈新兵"
 
 
 class TopicCard(BaseModel):
-    """主题卡片：列表页字段，不含详情内容。"""
+    """主题卡片：列表页字段，不含详情内容。
+
+    summary 供前端「按名称/摘要搜索」使用（前端 kb-main.js 读取 topic.summary）。
+    """
     model_config = ConfigDict(frozen=True)
 
     id: str
     name: str
     icon: str
     tagline: str
+    summary: str
     difficulty: str
     quiz_count: int
 
@@ -78,7 +82,7 @@ class AnswerInput(BaseModel):
     """一条提交的作答记录；choice 为 None 表示该题未作答。"""
     model_config = ConfigDict(frozen=True)
 
-    qid: str
+    qid: str = Field(min_length=1, max_length=64)
     choice: int | None = None
 
 
@@ -125,7 +129,8 @@ def list_topics() -> list[TopicCard]:
     return [
         TopicCard(
             id=topic["id"], name=topic["name"], icon=topic["icon"],
-            tagline=topic["tagline"], difficulty=topic["difficulty"],
+            tagline=topic["tagline"], summary=topic["summary"],
+            difficulty=topic["difficulty"],
             quiz_count=sum(1 for q in QUIZ_BANK if q["topic_id"] == topic["id"]),
         )
         for topic in TOPICS.values()

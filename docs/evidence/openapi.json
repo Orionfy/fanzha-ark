@@ -1,0 +1,1870 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "反诈骗游戏API",
+    "description": "提供反诈骗游戏的API接口",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/battle/scenarios": {
+      "get": {
+        "tags": [
+          "话术实战营"
+        ],
+        "summary": "Get Battle Scenarios",
+        "operationId": "get_battle_scenarios_api_battle_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/battle/start": {
+      "post": {
+        "tags": [
+          "话术实战营"
+        ],
+        "summary": "Start",
+        "operationId": "start_api_battle_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/battle__router__StartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/battle/{battle_id}/reply": {
+      "post": {
+        "tags": [
+          "话术实战营"
+        ],
+        "summary": "Reply",
+        "operationId": "reply_api_battle__battle_id__reply_post",
+        "parameters": [
+          {
+            "name": "battle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Battle Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/battle/{battle_id}/abort": {
+      "post": {
+        "tags": [
+          "话术实战营"
+        ],
+        "summary": "Abort",
+        "operationId": "abort_api_battle__battle_id__abort_post",
+        "parameters": [
+          {
+            "name": "battle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Battle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/battle/{battle_id}": {
+      "delete": {
+        "tags": [
+          "话术实战营"
+        ],
+        "summary": "Remove",
+        "operationId": "remove_api_battle__battle_id__delete",
+        "parameters": [
+          {
+            "name": "battle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Battle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/soup/puzzles": {
+      "get": {
+        "tags": [
+          "反诈海龟汤"
+        ],
+        "summary": "Get Puzzles",
+        "description": "谜题列表（不含汤底与线索剧透，供谜题选择页使用）",
+        "operationId": "get_puzzles_api_soup_puzzles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PuzzleListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/soup/start": {
+      "post": {
+        "tags": [
+          "反诈海龟汤"
+        ],
+        "summary": "Start",
+        "description": "开始解谜：返回汤面 + 线索进度",
+        "operationId": "start_api_soup_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/soup__router__StartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/soup/{session_id}/ask": {
+      "post": {
+        "tags": [
+          "反诈海龟汤"
+        ],
+        "summary": "Ask",
+        "description": "提交一个问题，主持人回答「是 / 否 / 无关 / 已问过」",
+        "operationId": "ask_api_soup__session_id__ask_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/soup/{session_id}/hint": {
+      "post": {
+        "tags": [
+          "反诈海龟汤"
+        ],
+        "summary": "Hint",
+        "description": "获取方向性提示（影响最终评级）",
+        "operationId": "hint_api_soup__session_id__hint_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/soup/{session_id}/reveal": {
+      "post": {
+        "tags": [
+          "反诈海龟汤"
+        ],
+        "summary": "Reveal",
+        "description": "揭晓汤底：完整还原 + 线索复盘 + 侦探评级",
+        "operationId": "reveal_api_soup__session_id__reveal_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/soup/{session_id}": {
+      "delete": {
+        "tags": [
+          "反诈海龟汤"
+        ],
+        "summary": "Remove",
+        "description": "退出解谜，清理会话",
+        "operationId": "remove_api_soup__session_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/knowledge/topics": {
+      "get": {
+        "tags": [
+          "反诈知识库"
+        ],
+        "summary": "Get Topics",
+        "description": "诈骗类型百科列表（卡片级字段，供知识库首页使用）",
+        "operationId": "get_topics_api_knowledge_topics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/knowledge/topics/{topic_id}": {
+      "get": {
+        "tags": [
+          "反诈知识库"
+        ],
+        "summary": "Get Topic Detail",
+        "description": "主题详情：套路拆解 + 典型话术 + 识别信号 + 防骗法则 + 案例复盘",
+        "operationId": "get_topic_detail_api_knowledge_topics__topic_id__get",
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/knowledge/quiz": {
+      "get": {
+        "tags": [
+          "反诈知识库"
+        ],
+        "summary": "Get Quiz",
+        "description": "随机抽取测验题（不含答案与解析字段）",
+        "operationId": "get_quiz_api_knowledge_quiz_get",
+        "parameters": [
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 5,
+              "title": "Count"
+            }
+          },
+          {
+            "name": "topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/knowledge/quiz/submit": {
+      "post": {
+        "tags": [
+          "反诈知识库"
+        ],
+        "summary": "Submit Quiz",
+        "description": "提交答案判分：正确率评级 + 逐题复盘",
+        "operationId": "submit_quiz_api_knowledge_quiz_submit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradeResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "description": "健康检查：供负载均衡/容器探针与部署验收使用，不做鉴权、不暴露敏感配置。",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "summary": "Get Scenarios",
+        "description": "获取所有可选场景（不含剧透，供前端场景选择页使用）",
+        "operationId": "get_scenarios_api_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/game/start": {
+      "post": {
+        "summary": "Start Game",
+        "description": "开始游戏：提交用户信息 + 场景选择，返回初始节点",
+        "operationId": "start_game_api_game_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserInfo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/game/{game_id}/node": {
+      "get": {
+        "summary": "Get Node",
+        "description": "获取当前游戏节点（只读，不推进）",
+        "operationId": "get_node_api_game__game_id__node_get",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/game/{game_id}/advance": {
+      "post": {
+        "summary": "Advance Node",
+        "description": "推进 auto 节点到 next，返回新节点",
+        "operationId": "advance_node_api_game__game_id__advance_post",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/game/{game_id}/choice": {
+      "post": {
+        "summary": "Make Choice",
+        "description": "提交选择（choice 节点）：选项数字或\"报警\"",
+        "operationId": "make_choice_api_game__game_id__choice_post",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Choice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/games": {
+      "get": {
+        "summary": "Get Games",
+        "description": "获取所有游戏状态（仅本地开发调试用）",
+        "operationId": "get_games_api_games_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/game/{game_id}": {
+      "delete": {
+        "summary": "End Game",
+        "description": "结束游戏",
+        "operationId": "end_game_api_game__game_id__delete",
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Game Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnswerInput": {
+        "properties": {
+          "qid": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Qid"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "qid"
+        ],
+        "title": "AnswerInput",
+        "description": "一条提交的作答记录；choice 为 None 表示该题未作答。"
+      },
+      "AskRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "AskRequest"
+      },
+      "BattleState": {
+        "properties": {
+          "battle_id": {
+            "type": "string",
+            "title": "Battle Id"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "scenario_name": {
+            "type": "string",
+            "title": "Scenario Name"
+          },
+          "fraud_type": {
+            "type": "string",
+            "title": "Fraud Type"
+          },
+          "cover": {
+            "type": "string",
+            "title": "Cover"
+          },
+          "round_no": {
+            "type": "integer",
+            "title": "Round No"
+          },
+          "total_rounds": {
+            "type": "integer",
+            "title": "Total Rounds"
+          },
+          "round_phase": {
+            "type": "string",
+            "title": "Round Phase"
+          },
+          "round_title": {
+            "type": "string",
+            "title": "Round Title"
+          },
+          "scammer": {
+            "$ref": "#/components/schemas/ScammerView"
+          },
+          "scammer_msg": {
+            "type": "string",
+            "title": "Scammer Msg"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalView"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "scammer_state": {
+            "$ref": "#/components/schemas/ScammerStateView"
+          },
+          "hp": {
+            "type": "integer",
+            "title": "Hp"
+          },
+          "max_hp": {
+            "type": "integer",
+            "title": "Max Hp"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_over": {
+            "type": "boolean",
+            "title": "Is Over"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_dir": {
+            "type": "string",
+            "title": "Image Dir"
+          }
+        },
+        "type": "object",
+        "required": [
+          "battle_id",
+          "scenario_id",
+          "scenario_name",
+          "fraud_type",
+          "cover",
+          "round_no",
+          "total_rounds",
+          "round_phase",
+          "round_title",
+          "scammer",
+          "scammer_msg",
+          "signals",
+          "scammer_state",
+          "hp",
+          "max_hp",
+          "score",
+          "feedback",
+          "is_over",
+          "result",
+          "image_dir"
+        ],
+        "title": "BattleState"
+      },
+      "CaseStudyView": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "story": {
+            "type": "string",
+            "title": "Story"
+          },
+          "analysis": {
+            "type": "string",
+            "title": "Analysis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "story",
+          "analysis"
+        ],
+        "title": "CaseStudyView"
+      },
+      "Choice": {
+        "properties": {
+          "choice": {
+            "type": "string",
+            "title": "Choice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "choice"
+        ],
+        "title": "Choice"
+      },
+      "FeedbackView": {
+        "properties": {
+          "intent": {
+            "type": "string",
+            "enum": [
+              "alert",
+              "expose",
+              "refuse",
+              "suspect",
+              "stall",
+              "comply",
+              "chat"
+            ],
+            "title": "Intent"
+          },
+          "intent_label": {
+            "type": "string",
+            "title": "Intent Label"
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "S",
+              "A",
+              "B",
+              "C",
+              "D",
+              "F"
+            ],
+            "title": "Rating"
+          },
+          "rating_label": {
+            "type": "string",
+            "title": "Rating Label"
+          },
+          "defense_point": {
+            "type": "integer",
+            "title": "Defense Point"
+          },
+          "hp_delta": {
+            "type": "integer",
+            "title": "Hp Delta"
+          },
+          "scammer_mood_delta": {
+            "type": "integer",
+            "title": "Scammer Mood Delta"
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment"
+          },
+          "scanner": {
+            "items": {
+              "$ref": "#/components/schemas/SignalView"
+            },
+            "type": "array",
+            "title": "Scanner"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intent",
+          "intent_label",
+          "rating",
+          "rating_label",
+          "defense_point",
+          "hp_delta",
+          "scammer_mood_delta",
+          "comment",
+          "scanner"
+        ],
+        "title": "FeedbackView"
+      },
+      "GameState": {
+        "properties": {
+          "game_id": {
+            "type": "string",
+            "title": "Game Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "content": {
+            "items": {},
+            "type": "array",
+            "title": "Content"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "choices": {
+            "items": {},
+            "type": "array",
+            "title": "Choices",
+            "default": []
+          },
+          "allow_alert": {
+            "type": "boolean",
+            "title": "Allow Alert",
+            "default": false
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id",
+            "default": ""
+          },
+          "scenario_name": {
+            "type": "string",
+            "title": "Scenario Name",
+            "default": ""
+          },
+          "image_dir": {
+            "type": "string",
+            "title": "Image Dir",
+            "default": ""
+          },
+          "is_ending": {
+            "type": "boolean",
+            "title": "Is Ending",
+            "default": false
+          },
+          "ending": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_id",
+          "node_id",
+          "content",
+          "type"
+        ],
+        "title": "GameState"
+      },
+      "GradeResult": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "correct_count": {
+            "type": "integer",
+            "title": "Correct Count"
+          },
+          "accuracy": {
+            "type": "integer",
+            "title": "Accuracy"
+          },
+          "rating": {
+            "type": "string",
+            "title": "Rating"
+          },
+          "review": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            },
+            "type": "array",
+            "title": "Review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "correct_count",
+          "accuracy",
+          "rating",
+          "review"
+        ],
+        "title": "GradeResult"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LessonView": {
+        "properties": {
+          "point": {
+            "type": "string",
+            "title": "Point"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "point",
+          "rule"
+        ],
+        "title": "LessonView"
+      },
+      "MessageResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "MessageResponse"
+      },
+      "PuzzleListResponse": {
+        "properties": {
+          "puzzles": {
+            "items": {},
+            "type": "array",
+            "title": "Puzzles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "puzzles"
+        ],
+        "title": "PuzzleListResponse"
+      },
+      "QuizListResponse": {
+        "properties": {
+          "questions": {
+            "items": {},
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questions"
+        ],
+        "title": "QuizListResponse"
+      },
+      "ReplyRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ReplyRequest"
+      },
+      "ResultView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "win_expose",
+              "win_alarm",
+              "lose_scammed",
+              "give_up"
+            ],
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "S",
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Rating"
+          },
+          "rating_label": {
+            "type": "string",
+            "title": "Rating Label"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "summary": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Summary"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonView"
+            },
+            "type": "array",
+            "title": "Lessons"
+          },
+          "achievement": {
+            "type": "string",
+            "title": "Achievement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "rating",
+          "rating_label",
+          "score",
+          "summary",
+          "lessons",
+          "achievement"
+        ],
+        "title": "ResultView"
+      },
+      "ReviewItem": {
+        "properties": {
+          "qid": {
+            "type": "string",
+            "title": "Qid"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "your_choice": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Your Choice"
+          },
+          "correct_index": {
+            "type": "integer",
+            "title": "Correct Index"
+          },
+          "correct": {
+            "type": "boolean",
+            "title": "Correct"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "topic_id": {
+            "type": "string",
+            "title": "Topic Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "qid",
+          "question",
+          "options",
+          "your_choice",
+          "correct_index",
+          "correct",
+          "explanation",
+          "topic_id"
+        ],
+        "title": "ReviewItem"
+      },
+      "ScammerStateView": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "tempt",
+              "authority",
+              "emotional",
+              "threat"
+            ],
+            "title": "Strategy"
+          },
+          "strategy_label": {
+            "type": "string",
+            "title": "Strategy Label"
+          },
+          "mood": {
+            "type": "integer",
+            "title": "Mood"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "strategy_label",
+          "mood"
+        ],
+        "title": "ScammerStateView"
+      },
+      "ScammerView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "avatar": {
+            "type": "string",
+            "title": "Avatar"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "avatar",
+          "title",
+          "signature"
+        ],
+        "title": "ScammerView"
+      },
+      "ScenarioListResponse": {
+        "properties": {
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioSummary"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenarios"
+        ],
+        "title": "ScenarioListResponse"
+      },
+      "ScenarioSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon"
+          },
+          "theme": {
+            "type": "string",
+            "title": "Theme"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "cover": {
+            "type": "string",
+            "title": "Cover"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          },
+          "fraud_type": {
+            "type": "string",
+            "title": "Fraud Type"
+          },
+          "tips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tips"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "icon",
+          "theme",
+          "tags",
+          "difficulty",
+          "cover",
+          "rounds",
+          "fraud_type",
+          "tips"
+        ],
+        "title": "ScenarioSummary"
+      },
+      "SignalView": {
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "high",
+              "mid"
+            ],
+            "title": "Severity"
+          },
+          "explain": {
+            "type": "string",
+            "title": "Explain"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keyword",
+          "label",
+          "severity",
+          "explain"
+        ],
+        "title": "SignalView"
+      },
+      "SubmitRequest": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerInput"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answers"
+        ],
+        "title": "SubmitRequest"
+      },
+      "TopicDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon"
+          },
+          "tagline": {
+            "type": "string",
+            "title": "Tagline"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "tactics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tactics"
+          },
+          "scripts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scripts"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "case_study": {
+            "$ref": "#/components/schemas/CaseStudyView"
+          },
+          "related_topic_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related Topic Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "tagline",
+          "difficulty",
+          "summary",
+          "tactics",
+          "scripts",
+          "signals",
+          "rules",
+          "case_study",
+          "related_topic_ids"
+        ],
+        "title": "TopicDetail",
+        "description": "主题详情：完整百科条目（含套路拆解、话术、信号、法则、案例）。"
+      },
+      "TopicListResponse": {
+        "properties": {
+          "topics": {
+            "items": {},
+            "type": "array",
+            "title": "Topics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topics"
+        ],
+        "title": "TopicListResponse"
+      },
+      "UserInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "gender": {
+            "type": "string",
+            "title": "Gender"
+          },
+          "identity": {
+            "type": "string",
+            "title": "Identity"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id",
+            "default": "1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "gender",
+          "identity"
+        ],
+        "title": "UserInfo"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "battle__router__StartRequest": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "player_name": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Player Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "player_name"
+        ],
+        "title": "StartRequest"
+      },
+      "soup__router__StartRequest": {
+        "properties": {
+          "puzzle_id": {
+            "type": "string",
+            "title": "Puzzle Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "puzzle_id"
+        ],
+        "title": "StartRequest"
+      }
+    }
+  }
+}

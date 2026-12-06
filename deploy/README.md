@@ -1,0 +1,78 @@
+# 后端部署方案（B组）
+
+本项目后端是纯 Python FastAPI 应用，**不依赖数据库、不依赖外部服务**，可直接运行在任何支持
+Python 3.10+ 的平台上。部署必须满足：HTTPS、可访问 `/api/health`、环境变量覆盖 CORS。
+
+## 1. 当前已实际部署：本机 Uvicorn + Cloudflare 快速隧道
+
+这是本次 B 组任务真实落地的公网访问方式（无需账号、无需付费）：
+
+```powershell
+# 1) 启动后端（0.0.0.0:8000）
+pwsh -File scripts/start_backend.ps1 -AppEnv production -TrustProxyHeaders
+
+# 2) 另开终端启动公网 HTTPS 隧道，输出 https://xxx.trycloudflare.com
+pwsh -File scripts/start_public_tunnel.ps1
+```
+
+得到公网地址后，把地址写入 `api-config.js` 的 `DEPLOYED_API_BASE`（或页面 URL 加 `?api=...` 临时验证）。
+
+- 优点：真实公网 HTTPS、零成本、可立即演示；
+- 缺点：**地址随隧道进程重启而改变**，且要求运行后端的机器保持开机联网；
+- 适用：中期检查、课堂演示、阶段性验收。
+
+## 2. 永久部署（推荐正式上线时使用）：Render / Fly.io / 云服务器
+
+仓库已提供开箱即用的部署配置，任选其一（均需人工提供平台账号）：
+
+| 方案 | 配置文件 | 人工操作 | 说明 |
+| --- | --- | --- | --- |
+| Render（推荐，免运维） | `deploy/render.yaml` | 注册 Render → Blueprint 选择仓库 | 免费实例会休眠，演示前访问 `/api/health` 预热 |
+| Docker（任意云主机） | `deploy/Dockerfile` | 提供云服务器 + 域名 | `docker build -f deploy/Dockerfile -t fanzha-ark-api .` |
+| Railway / Heroku 类 | `theater-module/anti-fraud-game/Procfile` | 注册平台并绑定仓库 | 平台自动识别 `$PORT` |
+
+部署后必须检查：
+
+1. `https://<域名>/api/health` 返回 `{"status":"ok"}`；
+2. `CORS_ORIGINS` 包含 `https://orionfy.github.io`（或自定义前端域名）；
+3. 生产环境设置 `APP_ENV=production`（自动关闭 `/docs`、`/redoc`、`/api/games`）；
+4. 反代/平台上设置 `TRUST_PROXY_HEADERS=1`，限流才能按真实客户端 IP 区分；
+5. 平台若支持健康检查，路径填 `/api/health`。
+
+## 3. 环境变量
+
+完整清单见 `theater-module/anti-fraud-game/.env.example`，最关键的几项：
+
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `APP_ENV` | `development` | `production` 关闭调试接口与 API 文档 |
+| `CORS_ORIGINS` | GitHub Pages + 本机端口 | 逗号分隔；自定义前端域名必须加入 |
+| `SESSION_TTL_SECONDS` | `1800` | 内存会话闲置回收阈值 |
+| `MAX_SESSIONS` | `2000` | 单进程内存会话总量上限 |
+| `RATE_LIMIT_PER_MINUTE` | `600` | 每 IP 每分钟普通请求上限 |
+| `RATE_LIMIT_START_PER_MINUTE` | `30` | 每 IP 每分钟创建会话上限 |
+| `MAX_REQUEST_BYTES` | `65536` | 请求体大小上限 |
+| `TRUST_PROXY_HEADERS` | `0` | 反代后设为 1，按真实客户端 IP 限流 |
+
+## 4. 前端接入
+
+前端唯一的后端地址配置在仓库根目录 `api-config.js`：
+
+- 本机打开页面 → 自动使用 `http://127.0.0.1:8000`；
+- GitHub Pages / 公网访问 → 自动使用 `DEPLOYED_API_BASE`；
+- 临时切换（不改代码）：页面 URL 加 `?api=https://新地址`，或控制台执行
+  `ARK_API_CONFIG.setBaseUrl('https://新地址')` 后刷新。
+
+## 5. 启动 / 重启 / 故障恢复
+
+```powershell
+# 启动
+pwsh -File scripts/start_backend.ps1
+# 重启：先停掉占用 8000 端口的进程，再启动
+Get-NetTCPConnection -LocalPort 8000 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+pwsh -File scripts/start_backend.ps1
+```
+
+- 后端重启只会丢失内存中的对局会话（前端会收到 404 并提示重新开始），无持久化数据损失；
+- 隧道进程独立于后端：后端重启期间公网地址仍存在，恢复后 `/api/health` 自动恢复 200；
+- 隧道重启会导致公网地址变化，需同步更新 `api-config.js`。

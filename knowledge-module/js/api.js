@@ -5,7 +5,8 @@
 
 const KnowledgeAPI = (function () {
     // 后端基础地址（FastAPI 默认端口 8000）
-    const BASE_URL = 'http://127.0.0.1:8000';
+    // 后端地址统一由根目录 api-config.js 提供（window.ARK_API_CONFIG），不在业务代码中硬编码。
+    const BASE_URL = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl) || '';
 
     // 请求超时（毫秒）
     const TIMEOUT_MS = 10000;
@@ -36,7 +37,8 @@ const KnowledgeAPI = (function () {
                 ...options,
                 signal: controller.signal,
                 headers: {
-                    'Content-Type': 'application/json',
+                    // GET 不带 Content-Type，避免触发不必要的 CORS 预检请求
+                    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
                     ...(options.headers || {})
                 }
             });

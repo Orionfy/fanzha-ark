@@ -27,3 +27,22 @@ __pycache__/
 *.log
 tmp/
 .temp/
+
+# B组本地运行产物与审计草稿（不提交）
+runtime/
+.pid/
+_audit/
+.env
+.env.*
+!.env.example
+
+# C组研究数据与私有配置（不提交）
+research-data/
+*.sqlite3
+*.sqlite3-*
+research-formal.csv
+research-development.csv
+.pytest_cache/
+
+# 本地部署工具二进制（cloudflared 等，启动脚本自动下载到 runtime/tools）
+tools/

@@ -1,0 +1,158 @@
+{
+  "pre": {
+    "timestamp": "2026-12-06T14:07:33+08:00",
+    "public": {
+      "status": 200,
+      "json": {
+        "status": "ok",
+        "service": "fanzha-ark-api",
+        "version": "1.0.0",
+        "env": "production",
+        "uptime_seconds": 7346,
+        "sessions": {
+          "theater": 0,
+          "battle": 0,
+          "soup": 0
+        }
+      }
+    },
+    "local": {
+      "status": 200,
+      "json": {
+        "status": "ok",
+        "service": "fanzha-ark-api",
+        "version": "1.0.0",
+        "env": "production",
+        "uptime_seconds": 7347,
+        "sessions": {
+          "theater": 0,
+          "battle": 0,
+          "soup": 0
+        }
+      }
+    }
+  },
+  "down": {
+    "stopped_at": "2026-12-06T14:07:48+08:00",
+    "probes": [
+      {
+        "t": 1.04,
+        "status": 502,
+        "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class"
+      }
+    ],
+    "failed_at": "2026-12-06T14:07:49+08:00"
+  },
+  "post": {
+    "restart_requested_at": "2026-12-06T14:07:56+08:00",
+    "local_first_ok": {
+      "after_s": 0.09,
+      "body": {
+        "status": "ok",
+        "service": "fanzha-ark-api",
+        "version": "1.0.0",
+        "env": "production",
+        "uptime_seconds": 1,
+        "sessions": {
+          "theater": 0,
+          "battle": 0,
+          "soup": 0
+        }
+      }
+    },
+    "public_first_ok": {
+      "after_s": 0.89,
+      "body": {
+        "status": "ok",
+        "service": "fanzha-ark-api",
+        "version": "1.0.0",
+        "env": "production",
+        "uptime_seconds": 2,
+        "sessions": {
+          "theater": 0,
+          "battle": 0,
+          "soup": 0
+        }
+      }
+    },
+    "public_probes": [
+      {
+        "after_s": 0.89,
+        "status": 200
+      }
+    ],
+    "checks": {
+      "/api/scenarios": {
+        "status": 200,
+        "value": 9,
+        "expected": 9,
+        "ok": true
+      },
+      "/api/battle/scenarios": {
+        "status": 200,
+        "value": 5,
+        "expected": 5,
+        "ok": true
+      },
+      "/api/soup/puzzles": {
+        "status": 200,
+        "value": 6,
+        "expected": 6,
+        "ok": true
+      },
+      "/api/knowledge/topics": {
+        "status": 200,
+        "value": 10,
+        "expected": 10,
+        "ok": true
+      },
+      "/api/research/notice": {
+        "status": 200,
+        "value": "midterm-v1",
+        "expected": null,
+        "ok": true
+      }
+    },
+    "cors": {
+      "acao": "https://orionfy.github.io"
+    },
+    "production_docs": {
+      "status": 404
+    },
+    "verified_at": "2026-12-06T14:08:07+08:00"
+  },
+  "tunnel_drill": {
+    "drill_at": "2026-12-06T14:09:06+08:00",
+    "new_tunnel_url": "https://biodiversity-anime-commerce-unwrap.trycloudflare.com",
+    "new_tunnel": {
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "service": "fanzha-ark-api",
+        "version": "1.0.0",
+        "env": "production",
+        "uptime_seconds": 73,
+        "sessions": {
+          "theater": 0,
+          "battle": 0,
+          "soup": 0
+        }
+      }
+    },
+    "old_tunnel": {
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "service": "fanzha-ark-api",
+        "version": "1.0.0",
+        "env": "production",
+        "uptime_seconds": 73,
+        "sessions": {
+          "theater": 0,
+          "battle": 0,
+          "soup": 0
+        }
+      }
+    }
+  }
+}
