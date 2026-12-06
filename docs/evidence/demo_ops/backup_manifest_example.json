@@ -1,0 +1,25 @@
+﻿{
+    "createdAt":  "2026-12-07T01:46:38.1916076+08:00",
+    "label":  "handover-demo",
+    "gitCommit":  "39f3a5e",
+    "gitBranch":  "integration/midterm-abc",
+    "sourceDb":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data\\research.sqlite3",
+    "backupDb":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\backups\\20261207-014637-handover-demo\\research.sqlite3",
+    "sizeBytes":  40960,
+    "sha256":  "CA3A295C694053134C48D64A52147C92F700F99FD4620C34AEA4411DF08921BC",
+    "integrity":  "ok",
+    "tables":  [
+                   "events",
+                   "participants",
+                   "server_runs"
+               ],
+    "rowCounts":  {
+                      "events":  4,
+                      "participants":  2,
+                      "server_runs":  2
+                  },
+    "appEnv":  "production",
+    "researchMode":  "development",
+    "backupMethod":  "sqlite3 online backup API (consistent snapshot)",
+    "note":  "仅备份演示/开发研究数据库；formal 正式数据不在本脚本默认范围，禁止把开发数据当正式数据"
+}

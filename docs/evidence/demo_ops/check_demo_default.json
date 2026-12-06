@@ -1,0 +1,113 @@
+﻿{
+    "checkedAt":  "2026-12-07T01:47:19.4292918+08:00",
+    "gitCommit":  "39f3a5e",
+    "config":  {
+                   "backendPort":  8000,
+                   "backendHost":  "127.0.0.1",
+                   "apiBase":  "http://127.0.0.1:8000",
+                   "appEnv":  "production",
+                   "dataDir":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data",
+                   "researchDb":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data\\research.sqlite3",
+                   "researchMode":  "development",
+                   "logDir":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\logs",
+                   "pidFile":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\pids\\backend-8000.json",
+                   "frontendUrl":  "http://127.0.0.1:5500",
+                   "corsOrigins":  "https://orionfy.github.io,http://localhost:5500,http://127.0.0.1:5500"
+               },
+    "python":  {
+                   "ok":  true,
+                   "version":  "Python 3.10.11",
+                   "venv":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\theater-module\\anti-fraud-game\\.venv\\Scripts\\python.exe",
+                   "deps":  "fastapi=0.162.5,uvicorn=0.54.0,pydantic=2.14.4",
+                   "error":  ""
+               },
+    "backend":  {
+                    "pidRecord":  31760,
+                    "pidRecordMatches":  true,
+                    "portOwnerPid":  23668,
+                    "portOwnerName":  "python.exe",
+                    "portInUse":  true,
+                    "logFile":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\logs\\backend-8000.log",
+                    "errLog":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\logs\\backend-8000.err.log"
+                },
+    "health":  {
+                   "ok":  true,
+                   "status":  "ok",
+                   "service":  "fanzha-ark-api",
+                   "env":  "production",
+                   "version":  "1.0.0",
+                   "uptimeSeconds":  11,
+                   "sessions":  {
+                                    "theater":  0,
+                                    "battle":  0,
+                                    "soup":  0
+                                }
+               },
+    "data":  {
+                 "dir":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data",
+                 "researchDb":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data\\research.sqlite3",
+                 "source":  "pid-record",
+                 "exists":  true,
+                 "sizeBytes":  40960,
+                 "integrity":  "ok",
+                 "tables":  [
+                                "events",
+                                "participants",
+                                "server_runs"
+                            ],
+                 "rowCounts":  {
+                                   "events":  4,
+                                   "participants":  2,
+                                   "server_runs":  2
+                               },
+                 "ok":  true
+             },
+    "modules":  [
+                    {
+                        "name":  "闯关剧场-场景列表",
+                        "ok":  true,
+                        "detail":  "HTTP 200，9 条（期望 9）",
+                        "statusCode":  200
+                    },
+                    {
+                        "name":  "话术实战营-剧本列表",
+                        "ok":  true,
+                        "detail":  "HTTP 200，5 条（期望 5）",
+                        "statusCode":  200
+                    },
+                    {
+                        "name":  "反诈海龟汤-谜题列表",
+                        "ok":  true,
+                        "detail":  "HTTP 200，6 条（期望 6）",
+                        "statusCode":  200
+                    },
+                    {
+                        "name":  "反诈知识库-主题列表",
+                        "ok":  true,
+                        "detail":  "HTTP 200，10 条（期望 10）",
+                        "statusCode":  200
+                    },
+                    {
+                        "name":  "知识库-抽题",
+                        "ok":  true,
+                        "detail":  "HTTP 200，2 题，含 quiz_id=True",
+                        "statusCode":  200
+                    }
+                ],
+    "research":  {
+                     "available":  true,
+                     "version":  "midterm-v1",
+                     "dataset":  "development",
+                     "export":  "export 503（未配置导出令牌，符合公开演示预期）"
+                 },
+    "tunnel":  {
+                   "cloudflaredCount":  1,
+                   "publicUrl":  "https://decide-representative-sussex-finding.trycloudflare.com",
+                   "publicUrlFile":  "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\public_url.txt",
+                   "checkPublic":  false
+               },
+    "failures":  [
+
+                 ],
+    "ok":  true
+}
