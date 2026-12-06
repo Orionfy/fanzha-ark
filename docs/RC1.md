@@ -2,9 +2,11 @@
 
 - RC1 标识：`rc1-midterm-20261207`
 - 冻结时间：2026-12-07 02:15（UTC+8）
-- 对应代码（以 Git 远端为准）：
-  - B 组分支：`b-group/backend-deploy`（本轮提交，见文末）
-  - 集成分支（全功能候选）：`integration/midterm-abc`（本轮合并提交）
+- 对应代码（冻结 refs，以 Git 远端为准）：
+  - RC1 标签：`rc1-midterm-20261207`（指向集成分支冻结提交 `fda81df`）
+  - B 组分支：`b-group/backend-deploy` = `58e2420`
+  - 集成分支（全功能候选）：`integration/midterm-abc` = `fda81df`
+  - 正式 Pages 最小发布候选：`release/pages-api-config-rc1` = `c40f3bc`（PR #7）
   - **main：`c31d21d`（本轮未合并，需负责人授权）**
 - 前端版本：
   - 全功能候选：集成分支静态文件（`http://127.0.0.1:5500`，含统一 API 配置、C 组研究客户端/同意 UI、A 组首页与档案）
