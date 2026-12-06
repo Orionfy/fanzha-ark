@@ -1,4 +1,4 @@
-# 创建后端虚拟环境并安装依赖（Windows）
+﻿# 创建后端虚拟环境并安装依赖（Windows）
 # 用法：pwsh -File scripts/setup_backend.ps1 [-WithDev]
 param(
     [string]$Python = "python",

@@ -1,4 +1,4 @@
-# 启动公网 HTTPS 隧道（Cloudflare 快速隧道，无需注册账号）
+﻿# 启动公网 HTTPS 隧道（Cloudflare 快速隧道，无需注册账号）
 # 前置条件：后端已在 127.0.0.1:<Port> 运行（scripts/start_backend.ps1）。
 # 用法：pwsh -File scripts/start_public_tunnel.ps1 [-Port 8000]
 # 说明：
@@ -40,7 +40,7 @@ $proc = Start-Process -FilePath $CloudflaredPath `
     -WindowStyle Hidden -PassThru
 
 $url = $null
-for ($i = 0; $i -lt 40; $i++) {
+for ($i = 0; $i -lt 80; $i++) {
     Start-Sleep -Milliseconds 1500
     if (Test-Path $log) {
         $match = Select-String -Path $log -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" -ErrorAction SilentlyContinue |
@@ -49,7 +49,7 @@ for ($i = 0; $i -lt 40; $i++) {
     }
 }
 if (-not $url) {
-    throw "未能解析公网地址，请查看日志：$log"
+    throw "未能解析公网地址（首次建立隧道可能需要 1-2 分钟）。请查看日志：$log；若 cloudflared 进程仍在可稍后重新运行本脚本。"
 }
 
 $url | Set-Content -Path (Join-Path $runtime "public_url.txt") -Encoding ASCII
