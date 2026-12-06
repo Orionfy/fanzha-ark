@@ -11,6 +11,7 @@ from battle.engine import battles as battle_sessions, cleanup_expired_battles
 from soup.router import router as soup_router
 from soup.engine import sessions as soup_sessions, cleanup_expired_soup_sessions
 from knowledge.router import router as knowledge_router
+from research import router as research_router, track_training
 from text_validation import ensure_safe_text
 import asyncio
 import time
@@ -90,6 +91,7 @@ app.add_middleware(
 app.include_router(battle_router)
 app.include_router(soup_router)
 app.include_router(knowledge_router)
+app.include_router(research_router)
 
 
 @app.exception_handler(RequestValidationError)

@@ -4,7 +4,8 @@
     const key = 'ark.research.uuid.v1';
     const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
     let id = null, accepted = false, version = null;
-    const base = window.ArkApiBase || window.ARK_API_BASE_URL || (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://127.0.0.1:8000' : null);
+    // 统一地址来源：根目录 api-config.js（B 组维护）；兼容 A 组 ArkApiBase 与 C 组协议别名
+    const base = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl) || window.ArkApiBase || window.ARK_API_BASE_URL || (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://127.0.0.1:8000' : null);
     const denyKey = 'ark.research.withdraw.pending.v1';
     let changing = false;
     const withdrawalState = () => { try { return localStorage.getItem(denyKey); } catch (_) { return 'pending'; } };
