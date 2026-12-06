@@ -2,7 +2,7 @@
 
 - 文档版本：v1.0，2026-12-06（第二轮：服务稳定性、API 统一与跨组联合验收）
 - 文档定位：**故障恢复速查 / 验收交付件**。完整部署运维手册（首次准备、Linux 命令、环境变量全表、永久部署方案）见 [DEPLOYMENT.md](DEPLOYMENT.md)；线上 HTTPS 验收明细见 [evidence/public_https_verification.md](evidence/public_https_verification.md)。本文不重复手册全文，只提供"当前怎么跑、挂了怎么判、怎么恢复、恢复后怎么验"。
-- 被测代码：集成分支 `integration/midterm-abc`（B 组后端 + C 组研究数据模块 + A 组前端接线），HEAD `9cedbac`（统一接线 `ff12be7`，其后追加 A 组兼容层本地回退修复 `9cedbac`；最新以 `git log` 为准）
+- 被测代码：集成分支 `integration/midterm-abc`（B 组后端 + C 组研究数据模块 + A 组前端接线），HEAD `35272b5`（统一接线 `ff12be7` + A 组兼容层修复 `9cedbac` + 第二轮脚本/证据/文档提交；最新以 `git log` 为准）
 - 公网 API（临时地址）：<https://searches-alleged-stay-zshops.trycloudflare.com>
 - 相关文档：[API_INTEGRATION.md](API_INTEGRATION.md)（三组统一 API 配置与协议）、[KNOWLEDGE_DATA_INTEGRATION.md](KNOWLEDGE_DATA_INTEGRATION.md)（知识库 × C 组数据链路）、[B_GROUP_ACCEPTANCE.md](B_GROUP_ACCEPTANCE.md)（第二轮验收）、[TEST_REPORT.md](TEST_REPORT.md)（测试记录）
 
@@ -41,7 +41,7 @@ Uvicorn（APP_ENV=production，单 worker）
 
 | 项目 | 值 | 取证方式 |
 | --- | --- | --- |
-| 集成分支 | `integration/midterm-abc`，HEAD `9cedbac`（2026-12-06 14:12:49；统一接线提交 `ff12be7` 后追加兼容层修复） | `git log -1 --format="%h %ci %s" integration/midterm-abc` |
+| 集成分支 | `integration/midterm-abc`，HEAD `35272b5`（统一接线 `ff12be7` + 兼容层修复 `9cedbac` + 第二轮脚本/证据/文档提交）；远端已推送 | `git log -1 --format="%h %ci %s" integration/midterm-abc` |
 | 合并来源 | `main` `c31d21d`（A 组 Ark V11 前端发布）、A 组 `origin/dot/ark-midterm-a` `bbf0e53`、C 组 `origin/feature/c-group-data` `46f95b3`；合并提交 `c396ca0`、`ff2c023`、`f3ad016` | `git log --oneline -6` |
 | 集成分支提交 | `ff12be7 feat(integration): 统一 API 地址来源并完成 A/B/C 前端脚本接线`（4 文件，+20/−5）；`9cedbac fix(integration): A 组 API 兼容层保留本地回退，前端单测全部通过`（2 文件，+34/−5） | `git show --stat ff12be7`、`git show --stat 9cedbac` |
 | 公网运行实例 | 以集成分支代码（B 组后端 + C 组研究数据模块）运行 | `/api/health` 返回 `version=1.0.0 env=production`；`/api/research/notice` 返回 `midterm-v1`（见 [deployment_recovery_drill.md](evidence/deployment_recovery_drill.md) §4） |
@@ -272,7 +272,7 @@ Invoke-RestMethod "$API/api/research/notice"
 | 验收要求 | 本文对应内容 | 证据 |
 | --- | --- | --- |
 | 当前服务架构与公网 API 地址 | §1 | [deployment_recovery_drill.md](evidence/deployment_recovery_drill.md) §1 |
-| 部署代码版本 | §1.1（集成分支 `9cedbac`，最新以 PR #6/git log 为准） | `git log`/`git show` |
+| 部署代码版本 | §1.1（集成分支 `35272b5`，最新以 PR #6/git log 为准） | `git log`/`git show` |
 | 服务启动方式（Windows/Linux/环境变量） | §2 | 本文 + [DEPLOYMENT.md](DEPLOYMENT.md) §3–5 |
 | 隧道启动 / 失效判断 / 重建 / 后端重启 / 恢复后验证 | §3–§5 | 本文 + `scripts/*.ps1` |
 | 真实恢复演练记录 | §6 | [deployment_recovery_drill.md](evidence/deployment_recovery_drill.md) / `.json` |

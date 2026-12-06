@@ -374,7 +374,7 @@ ec85032（基线，等待 PR #6 合并）
 
 | 事项 | 操作人 | 说明 |
 | --- | --- | --- |
-| **审核并合并 PR #6** | 负责人/评审人 | <https://github.com/Orionfy/fanzha-ark/pull/6>。第二轮复核时的远端状态：源分支 `origin/b-group/backend-deploy` 为 `9393df8`（相对当时 `main` **9 个提交**，此前为 mergeable clean）；`main` 已推进到 `c31d21d`（A 组 Ark V11 前端发布）；B 组本地分支已合并 `origin/main`（`733033e`）**待推送**更新 PR。合并后线上 GitHub Pages 的更新还取决于 A/C 组分支与集成分支提交（`ff12be7`/`9cedbac`）的合并方案（见下一行）。**PR 提交数/可合并状态以 PR #6 页面与最新 `git log` 为准** |
+| **审核并合并 PR #6** | 负责人/评审人 | <https://github.com/Orionfy/fanzha-ark/pull/6>。**最终实测状态（2026-12-06 14:2x）：PR #6 共 13 个提交、90 个文件，`mergeable=True`（clean）**；源分支 `origin/b-group/backend-deploy` = `0484c86`（已合并最新 `main` `c31d21d`）；`main` 未由 B 组改动，等待评审合并。跨组完整联合验收版本见集成分支 `integration/midterm-abc` = `35272b5`（已合并 main + A 组 `bbf0e53` + C 组 `46f95b3`，未合并 main）。合并后线上 GitHub Pages 才会更新为统一 API 版本 |
 | **集成分支合并与线上 GitHub Pages 重新验收** | 主协调者/评审人 | 线上 Pages 由 `main` 构建。当前 `origin/main`=`c31d21d` **尚未包含** `api-config.js` 与 `research-client.js`（A/B/C 三组分支与集成分支均未合并 main），因此线上站点仍是旧版本：从公网打开时四模块仍会请求访问者本机 `http://127.0.0.1:8000`，业务不可用。需按评审确认的合并方案（PR #6 + A 组 `bbf0e53` + C 组 `46f95b3` + 集成分支提交 `ff12be7`/`9cedbac`）合入 `main` 后，重新执行 `scripts/verify_pages_live.py` 验收线上站点。此前 `pages_live_verification.md` 的 25/25 是在 `main` 短暂包含 B 组版本的窗口内测得（见 6.3 说明） |
 | **研究数据导出令牌与持久卷** | C 组/部署人 | 当前公网部署 `ARK_RESEARCH_DB=runtime/public_research.sqlite3`、未配置 `ARK_RESEARCH_EXPORT_TOKEN`，`/api/research/export.csv` 返回 503 属**预期安全行为**；正式研究前由 C 组按合规流程注入令牌并配置持久卷/备份 |
 | 隧道进程常开 / 演示机保持开机联网 | 演示负责人 | 隧道重启会导致公网地址变化，需同步 `api-config.js`；建议演示前用 `runtime/public_url.txt` 核对地址 |
@@ -491,7 +491,7 @@ ec85032（基线，等待 PR #6 合并）
 | --- | --- | --- |
 | 集成分支完成三方合并且可运行 | ✅ `integration/midterm-abc` = `main c31d21d` + A 组 `bbf0e53` + C 组 `46f95b3`，合并提交 `c396ca0`/`ff2c023`/`f3ad016`，适配提交 `ff12be7`（4 文件 +20/−5）+ 兼容层修复 `9cedbac`（2 文件 +34/−5）；合并后全量测试通过 | `git log --oneline -6`；`git show --stat ff12be7`、`9cedbac` |
 | 未经确认不合并 main | ✅ 集成分支**未合并 main**；B 组分支 `b-group/backend-deploy` 保持 PR #6 评审流程 | `git log -1 integration/midterm-abc`；[DEPLOYMENT.md](DEPLOYMENT.md) §1.2 |
-| B 组改动经 PR #6 评审 | ✅ 第一轮 9 个提交推送至 `origin/b-group/backend-deploy` 并创建 PR #6；第二轮本地分支已合并 `origin/main`（`733033e`）待推送更新 | §6.3、§9.4 |
+| B 组改动经 PR #6 评审 | ✅ 两轮共 13 个提交、90 个文件推送至 `origin/b-group/backend-deploy`（`0484c86`），PR #6 `mergeable=clean`；未合并 `main` | §6.3、§9.4 |
 | 不伪造证据、工作区状态可核验 | ✅ 本轮证据文件均由脚本真实生成（`scripts/joint_ui_check.py`、`knowledge_data_integration_check.py`、`make_recovery_evidence.py`）；未提交证据基线的运行产物（截图、SQLite）如实标注为本地运行产物 | `git status`；各 `docs/evidence/*.json` 的 `generated_at` |
 
 ### 9.2 第二轮测试数字汇总
@@ -520,9 +520,9 @@ ec85032（基线，等待 PR #6 合并）
 
 | 项目 | 第二轮验收时状态（2026-12-06 下午） |
 | --- | --- |
-| PR #6 | `b-group/backend-deploy` → `main`，<https://github.com/Orionfy/fanzha-ark/pull/6>；此前为 **9 个提交、mergeable clean** |
-| 远端源分支 | `origin/b-group/backend-deploy` = `9393df8` |
-| 本地源分支 | 已合并 `origin/main` 为 `733033e`（**待推送**更新 PR） |
+| PR #6 | `b-group/backend-deploy` → `main`，<https://github.com/Orionfy/fanzha-ark/pull/6>；最终实测 **13 个提交、90 个文件、mergeable clean** |
+| 远端源分支 | `origin/b-group/backend-deploy` = `0484c86`（已合并 `main` `c31d21d`） |
+| 集成分支（联合验收） | `integration/midterm-abc` = `35272b5`（已推送；main + A 组 + C 组 + 统一 API 适配） |
 | `main` | `c31d21d`（A 组 Ark V11 前端发布，不含 B/C/集成分支改动） |
 | 集成分支 | `integration/midterm-abc` = `9cedbac`（含 main + A + C + 统一接线 `ff12be7` + 兼容层修复 `9cedbac`，**未合并 main**；最新以 `git log` 为准） |
 
