@@ -1984,7 +1984,7 @@
                         <a class="ark-action ark-primary" href="#training"><i class="bi bi-play-fill" aria-hidden="true"></i> 开始训练</a>
                         <button class="ark-action ark-secondary" id="ark-check-open" type="button"><i class="bi bi-ui-checks" aria-hidden="true"></i> 防诈自查</button>
                     </div>
-                    <div class="ark-local-note">教学试用版 · 自查与档案记录仅保存在本机</div>
+                    <div class="ark-local-note">教学试用版 · 自测仅显示当次反馈</div>
                 </div>
                 <div class="ark-hero-art" aria-hidden="true">
                     <svg viewBox="0 0 420 360" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2003,7 +2003,7 @@
                 </div>
             </div>
             <div class="ark-quick" aria-label="快捷入口">
-                <a href="#profile"><i class="bi bi-person-badge" aria-hidden="true"></i><span><strong>个人档案</strong><small>回看训练进度和自查成绩</small></span></a>
+                <a href="#profile"><i class="bi bi-person-badge" aria-hidden="true"></i><span><strong>个人档案</strong><small>回看本浏览器的训练进度</small></span></a>
                 <a href="#tools"><i class="bi bi-life-preserver" aria-hidden="true"></i><span><strong>遇事求助</strong><small>学校官方联系方式与处置指南</small></span></a>
             </div>
         </div>
@@ -2094,7 +2094,7 @@
         <div class="container">
             <div class="section-header animate-in">
                 <h2 class="section-title">个人档案</h2>
-                <p class="section-subtitle">查看本浏览器最近 500 条完成记录</p>
+                <p class="section-subtitle">本地练习档案：此处只显示当前浏览器的训练进度</p>
             </div>
             <div class="profile-banner animate-in">
                 <svg class="profile-banner-svg" viewBox="0 0 900 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -2157,13 +2157,13 @@
                 </div>
                 <div class="col-md-3 col-6">
                     <div class="stat-card animate-in stagger-4">
-                        <div class="stat-number" id="ark-profile-assessment">—</div>
-                        <div class="stat-label">最近自查成绩</div>
+                        <div class="stat-number" id="ark-profile-graded">0</div>
+                        <div class="stat-label">已判分知识库题目</div>
                     </div>
                 </div>
             </div>
             <div class="alert alert-light border mt-4 animate-in">
-                <i class="bi bi-info-circle"></i> <strong>本机记录：</strong> <span id="ark-profile-note"></span> 知识库正确率按答对总题数 / 参与判分总题数计算；不混入其他模块的评级。 <button id="ark-profile-clear" type="button" class="btn btn-sm btn-outline-secondary">清除本机记录</button>
+                <i class="bi bi-info-circle"></i> <strong>本机记录：</strong> <span id="ark-profile-note"></span> 知识库正确率按答对总题数 / 参与判分总题数计算；不含情境自测成绩。经同意的服务端研究记录与本地练习分开管理。 <button id="ark-profile-clear" type="button" class="btn btn-sm btn-outline-secondary">清除本机记录</button>
             </div>
         </div>
     </section>
@@ -2345,7 +2345,7 @@
                         </div>
                         <div class="compliance-item-body">
                             <h6>隐私保护</h6>
-                            <p>首页自查和档案只在浏览器保留必要分数与完成记录，不作研究上传；使用训练模块时请勿输入真实身份或联系方式。</p>
+                            <p>首页情境自测答题结果只作当次反馈，不保存或上传；本地练习档案与经同意的服务端研究记录分开。使用训练模块时请勿输入真实身份或联系方式。</p>
                         </div>
                     </div>
                     <div class="compliance-item">
@@ -2388,11 +2388,10 @@
     <dialog id="ark-check-dialog" aria-labelledby="ark-check-title">
         <button id="ark-check-close" type="button" class="btn btn-outline-secondary btn-sm">关闭</button>
         <h2 id="ark-check-title">防诈习惯自查</h2>
-        <p>自编教育题，按正确安全做法计分。不是研究量表或心理诊断。只在本浏览器保存分数，不上传答案。</p>
+        <p>反诈情境自测。分数仅反馈本次答题表现，不保存分数或上传答案。</p>
         <form id="ark-check-form"><div id="ark-check-items"></div><button type="submit" class="btn btn-primary">提交并看建议</button></form>
         <section id="ark-check-result" hidden>
             <h3 id="ark-check-mark" tabindex="-1"></h3><ul id="ark-check-advice"></ul>
-            <p id="ark-check-saved" role="status"></p>
             <button id="ark-check-retry" type="button" class="btn btn-primary">再做一次</button>
         </section>
     </dialog>
