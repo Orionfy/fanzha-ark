@@ -125,21 +125,43 @@ def test_invalid_quiz_and_wrong_identity(client):
     assert c.get(ROOT+"/profile",headers=h).json()["modules"]["knowledge"]["aborted"] == 1
 
 
-def test_assessment_survives_fresh_process(client,monkeypatch):
-    c,_=client
+def test_assessment_feedback_only_and_training_survives_fresh_process(client,monkeypatch):
+    c,path=client
     h=identity()
     body={"instrument":"ark-self-check-v1","attempt_id":str(uuid4()),"answers":[1,0,2,0,1,0]}
     assert not c.post(ROOT+"/assessment",headers=h,json=body).json()["recorded"]
     consent(c,h)
     result=c.post(ROOT+"/assessment",headers=h,json=body).json()
-    assert result["recorded"] and result["correct"]==5 and result["score"]==83.33
+    assert not result["recorded"] and result["correct"]==5 and result["score"]==83.33
     assert not c.post(ROOT+"/assessment",headers=h,json=body).json()["recorded"]
+    assert c.post(ROOT+"/assessment",json=body).json()==result
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT COUNT(*) FROM events").fetchone()[0]==0
+        assert db.execute("SELECT COUNT(*) FROM server_runs").fetchone()[0]==0
+    quiz(c,h)
     output=subprocess.check_output([sys.executable,"-c","import json,sys; from fastapi.testclient import TestClient; from api import app; print(json.dumps(TestClient(app).get('/api/research/profile',headers={'X-Anonymous-ID':sys.argv[1]}).json()))",h["X-Anonymous-ID"]],text=True)
     p=json.loads(output)
-    assert p["training_count"]==0 and p["latest_assessment"]["score"]==83.33
+    assert p["training_count"]==1 and p["latest_assessment"] is None
+    assert p["modules"]["assessment"]["completed"]==0
     monkeypatch.setenv("ARK_RESEARCH_MODE","formal")
     assert not c.get(ROOT+"/consent",headers=h).json()["accepted"]
     consent(c,h)
     assert not c.post(ROOT+"/assessment",headers=h,json=body).json()["recorded"]
+    assert c.get(ROOT+"/export.csv",headers=AUTH).text.count("\n")==1
     monkeypatch.delenv("ARK_RESEARCH_EXPORT_TOKEN")
     assert c.get(ROOT+"/export.csv").status_code==503
+
+
+def test_legacy_assessment_excluded_from_profile_and_export(client):
+    c,path=client
+    h=identity()
+    consent(c,h)
+    with sqlite3.connect(path) as db:
+        db.execute("INSERT INTO events(participant_id,event_id,run_id,module,event_type,occurred_at,dataset,score) VALUES(?,?,?,?,?,?,?,?)",
+                   (h["X-Anonymous-ID"],str(uuid4()),str(uuid4()),"assessment","completed","2026-12-06T00:00:00+00:00","development",100))
+    p=c.get(ROOT+"/profile",headers=h).json()
+    assert p["latest_assessment"] is None and p["modules"]["assessment"]["completed"]==0
+    assert c.get(ROOT+"/export.csv?dataset_name=development",headers=AUTH).text.count("\n")==1
+    consent(c,h,False)
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT COUNT(*) FROM events").fetchone()[0]==0
