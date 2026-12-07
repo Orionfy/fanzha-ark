@@ -112,9 +112,9 @@ def main():
                 assert grade["total"]==5
                 print("PASS knowledge browser API completion")
                 selfcheck=page.evaluate("ArkResearch.assessment([1,0,2,0,1,2])")
-                assert selfcheck["recorded"] and selfcheck["score"]==100
+                assert not selfcheck["recorded"] and selfcheck["score"]==100
                 profile=page.evaluate("ArkResearch.profile()")
-                assert profile["training_count"]==4 and profile["latest_assessment"]["score"]==100
+                assert profile["training_count"]==4 and profile["latest_assessment"] is None
                 assert profile["accuracy"]==grade["correct_count"]/5
                 print("PASS profile from server, assessment and actual grade")
                 stop(bp)
@@ -125,11 +125,12 @@ def main():
                 assert exported.ok
                 data=exported.text().lstrip("\ufeff")
                 rows=list(csv.DictReader(io.StringIO(data)))
-                assert len(rows)==10 and pid not in data
+                assert len(rows)==8 and pid not in data
+                assert all(row["dataset"]=="development" and row["module"]!="assessment" for row in rows)
                 for run_id in {row['run_id'] for row in rows}:
                     assert [row['event_type'] for row in rows if row['run_id']==run_id]==['started','completed']
                 assert ctx.request.get(api+"/api/research/export.csv").status==403
-                print("PASS authorized de-identified CSV: 10 synthetic event rows")
+                print("PASS authorized de-identified CSV: 8 synthetic training event rows")
                 # Explicit opt-in writes only this isolated synthetic export, never a real database.
                 if "--write-synthetic-example" in sys.argv:
                     example = ROOT / "tests" / "fixtures" / "synthetic-research-example.csv"
