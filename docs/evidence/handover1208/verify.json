@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2026-12-07T13:24:13+08:00",
+  "apiBase": "https://class-accidents-proof-careful.trycloudflare.com",
+  "apiConfigFile": "api-config.js",
+  "runtimeUrlFile": "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\public_url.txt",
+  "backendRuntime": {
+    "pid": 37056,
+    "listenerPid": 40072,
+    "port": 8000,
+    "host": "127.0.0.1",
+    "appEnv": "production",
+    "dataDir": "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data",
+    "researchDb": "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\data\\research.sqlite3",
+    "researchMode": "development",
+    "startedAt": "2026-12-07T13:24:03.9019748+08:00",
+    "gitCommit": "334adbb",
+    "logFile": "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\logs\\backend-8000.log",
+    "errLog": "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\runtime\\demo\\logs\\backend-8000.err.log",
+    "apiBase": "http://127.0.0.1:8000",
+    "command": "C:\\Users\\12839\\Desktop\\dachuang\\fanzha-ark\\theater-module\\anti-fraud-game\\.venv\\Scripts\\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000 --proxy-headers"
+  },
+  "tls": {
+    "version": "TLSv1.3",
+    "notAfter": "Mar  3 23:00:34 2027 GMT",
+    "issuer": {
+      "countryName": "US",
+      "organizationName": "Google Trust Services",
+      "commonName": "WE1"
+    }
+  },
+  "allowedOrigins": [
+    "https://orionfy.github.io",
+    "http://127.0.0.1:5500",
+    "http://localhost:5500"
+  ],
+  "summary": {
+    "pass": 29,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "api-config.js 与 runtime/public_url.txt 一致",
+      "ok": true,
+      "detail": "config=https://class-accidents-proof-careful.trycloudflare.com runtime=https://class-accidents-proof-careful.trycloudflare.com"
+    },
+    {
+      "name": "API 使用 HTTPS",
+      "ok": true,
+      "detail": "scheme=https"
+    },
+    {
+      "name": "API 为 Cloudflare 快速临时隧道（非永久部署）",
+      "ok": true,
+      "detail": "host=class-accidents-proof-careful.trycloudflare.com"
+    },
+    {
+      "name": "HTTPS 证书有效（TLS 握手成功）",
+      "ok": true,
+      "detail": "{\"version\": \"TLSv1.3\", \"notAfter\": \"Mar  3 23:00:34 2027 GMT\", \"issuer\": {\"countryName\": \"US\", \"organizationName\": \"Google Trust Services\", \"commonName\": \"WE1\"}}"
+    },
+    {
+      "name": "HTTP 自动跳转 HTTPS",
+      "ok": true,
+      "detail": "HTTP 301 Location=https://class-accidents-proof-careful.trycloudflare.com/api/health"
+    },
+    {
+      "name": "公网 /api/health 200 且 env=production",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"service\":\"fanzha-ark-api\",\"version\":\"1.0.0\",\"env\":\"production\",\"uptime_seconds\":1,\"sessions\":{\"theater\":0,\"battle\":0,\"soup\":0}}"
+    },
+    {
+      "name": "公网 /api/health/ready 200 ready",
+      "ok": true,
+      "detail": "{\"status\":\"ready\",\"service\":\"fanzha-ark-api\",\"version\":\"1.0.0\",\"env\":\"production\",\"research_db\":\"ok\",\"checked_at\":1796621046}"
+    },
+    {
+      "name": "公网四模块接口 /api/scenarios",
+      "ok": true,
+      "detail": "HTTP 200, 9/9"
+    },
+    {
+      "name": "公网四模块接口 /api/battle/scenarios",
+      "ok": true,
+      "detail": "HTTP 200, 5/5"
+    },
+    {
+      "name": "公网四模块接口 /api/soup/puzzles",
+      "ok": true,
+      "detail": "HTTP 200, 6/6"
+    },
+    {
+      "name": "公网四模块接口 /api/knowledge/topics",
+      "ok": true,
+      "detail": "HTTP 200, 10/10"
+    },
+    {
+      "name": "公网研究接口 /api/research/notice",
+      "ok": true,
+      "detail": "HTTP 200, dataset=development"
+    },
+    {
+      "name": "CORS 允许 https://orionfy.github.io",
+      "ok": true,
+      "detail": "ACAO=https://orionfy.github.io"
+    },
+    {
+      "name": "CORS 允许 http://127.0.0.1:5500",
+      "ok": true,
+      "detail": "ACAO=http://127.0.0.1:5500"
+    },
+    {
+      "name": "CORS 允许 http://localhost:5500",
+      "ok": true,
+      "detail": "ACAO=http://localhost:5500"
+    },
+    {
+      "name": "CORS 拒绝未授权来源 https://evil.example",
+      "ok": true,
+      "detail": "ACAO=None"
+    },
+    {
+      "name": "CORS 拒绝未授权来源 http://127.0.0.1:9999",
+      "ok": true,
+      "detail": "ACAO=None"
+    },
+    {
+      "name": "CORS 拒绝未授权来源 http://192.168.1.50:5500",
+      "ok": true,
+      "detail": "ACAO=None"
+    },
+    {
+      "name": "CORS 预检允许 GitHub Pages POST",
+      "ok": true,
+      "detail": "HTTP 200, ACAO=https://orionfy.github.io, methods=DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY"
+    },
+    {
+      "name": "CORS 未使用通配符 *",
+      "ok": true,
+      "detail": "No ACAO=* for unknown origin"
+    },
+    {
+      "name": "theater 模块使用统一 API 配置且页面加载 api-config.js",
+      "ok": true,
+      "detail": "ARK_API_CONFIG=True, html_tag=True"
+    },
+    {
+      "name": "theater 模块无硬编码 127.0.0.1:8000",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "battle 模块使用统一 API 配置且页面加载 api-config.js",
+      "ok": true,
+      "detail": "ARK_API_CONFIG=True, html_tag=True"
+    },
+    {
+      "name": "battle 模块无硬编码 127.0.0.1:8000",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "soup 模块使用统一 API 配置且页面加载 api-config.js",
+      "ok": true,
+      "detail": "ARK_API_CONFIG=True, html_tag=True"
+    },
+    {
+      "name": "soup 模块无硬编码 127.0.0.1:8000",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "knowledge 模块使用统一 API 配置且页面加载 api-config.js",
+      "ok": true,
+      "detail": "ARK_API_CONFIG=True, html_tag=True"
+    },
+    {
+      "name": "knowledge 模块无硬编码 127.0.0.1:8000",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "后端运行中且与仓库 commit 对应",
+      "ok": true,
+      "detail": "runtimeCommit=334adbb, env=production, uptime=9s"
+    }
+  ]
+}

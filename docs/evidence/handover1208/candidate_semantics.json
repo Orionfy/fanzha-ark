@@ -1,0 +1,21 @@
+{
+  "consent": {
+    "accepted": true,
+    "version": "midterm-v1"
+  },
+  "assessment_status": 200,
+  "assessment_body": {
+    "instrument": "ark-self-check-v1",
+    "correct": 6,
+    "total": 6,
+    "score": 100.0,
+    "recorded": false
+  },
+  "profile_latest_assessment": null,
+  "profile_training_count": 0,
+  "notice": {
+    "version": "midterm-v1",
+    "text": "用于反诈教育平台可用性和学习过程研究。仅记录随机标识、同意状态、模块、事件、时间及适用的答题得分，不记录姓名、学号、联系方式或自由对话。拒绝不影响学习。可随时撤回并删除服务器中的相关记录。已导出并汇总的结果不能保证追回。",
+    "dataset": "development"
+  }
+}
