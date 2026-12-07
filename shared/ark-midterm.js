@@ -19,7 +19,7 @@
         byId('ark-profile-count').textContent = s.trainings;
         byId('ark-profile-coverage').textContent = s.coverage + '/4';
         byId('ark-profile-accuracy').textContent = s.accuracy === null ? '—' : s.accuracy + '%';
-        byId('ark-profile-assessment').textContent = s.assessment ? s.assessment.correct + '/' + s.assessment.total : '—';
+        byId('ark-profile-graded').textContent = s.gradedQuestions;
         byId('ark-profile-note').textContent = s.recent.length
             ? '最近一次：' + ArkProgress.activities[s.recent[0].kind] + ' · ' + new Date(s.recent[0].at).toLocaleDateString('zh-CN')
             : '这个浏览器还没有训练记录。';
@@ -45,6 +45,8 @@
         form.reset();
         form.hidden = false;
         result.hidden = true;
+        byId('ark-check-mark').textContent = '';
+        byId('ark-check-advice').replaceChildren();
         if (!dialog.open) dialog.showModal();
     }
     start.addEventListener('click', startCheck);
@@ -56,20 +58,17 @@
         if (questions.some((_, i) => data.get('q' + i) === null)) return;
         const wrong = questions.filter((q, i) => Number(data.get('q' + i)) !== q[2]);
         const correct = questions.length - wrong.length;
-        const saved = ArkProgress.record('assessment', ArkProgress.sessionId(), {correct, total:questions.length});
         byId('ark-check-mark').textContent = '答对 ' + correct + ' / ' + questions.length + ' 题';
         const advice = byId('ark-check-advice');
         advice.replaceChildren(...(wrong.length ? wrong.map(q => q[3]) : ['本次题目全部答对，遇到新情形仍应独立核验。']).map(t => {
             const item = document.createElement('li'); item.textContent = t; return item;
         }));
-        byId('ark-check-saved').textContent = saved ? '结果已记到本浏览器的个人档案。' : '浏览器不允许存储。本次结果没有保存。';
         result.hidden = false;
         form.hidden = true;
         byId('ark-check-mark').focus();
-        refresh();
     });
     byId('ark-profile-clear').addEventListener('click', () => {
-        if (!window.confirm('清除本浏览器的反诈方舟练习和自查记录？')) return;
+        if (!window.confirm('清除本浏览器的本地练习记录？这不会撤回研究同意或删除服务器记录。')) return;
         if (!ArkProgress.clear()) { byId('ark-profile-note').textContent = '浏览器没有允许清除记录。'; return; }
         refresh();
     });
