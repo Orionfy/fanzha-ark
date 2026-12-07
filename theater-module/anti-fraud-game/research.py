@@ -206,7 +206,7 @@ def record_event(body: Event, x_anonymous_id: str = Header(...)):
 
 
 # A group's current educational self-check, versioned independently of consent.
-# Not a validated personality scale. Keep disabled for formal research until D3 approves.
+# Educational feedback only, in both development and formal environments.
 SELF_CHECK_KEY = (1, 0, 2, 0, 1, 2)
 
 
@@ -227,11 +227,7 @@ class SelfCheck(BaseModel):
 def assessment(body: SelfCheck, x_anonymous_id: str | None = Header(default=None)):
     correct = sum(a == b for a, b in zip(body.answers, SELF_CHECK_KEY))
     score = round(correct / len(SELF_CHECK_KEY) * 100, 2)
-    recorded = False
-    if dataset() == 'development':
-        track_training('assessment', body.attempt_id, 'started', x_anonymous_id)
-        recorded = track_training('assessment', body.attempt_id, 'completed', x_anonymous_id, score=score)
-    return {'instrument':body.instrument, 'correct':correct, 'total':len(SELF_CHECK_KEY), 'score':score, 'recorded':recorded}
+    return {'instrument':body.instrument, 'correct':correct, 'total':len(SELF_CHECK_KEY), 'score':score, 'recorded':False}
 
 
 @router.get("/profile")
@@ -240,12 +236,8 @@ def profile(x_anonymous_id: str = Header(...)):
     with db() as con:
         rows = con.execute("""SELECT e.module, e.event_type, COUNT(*) n, SUM(e.correct) correct,
             SUM(e.total) total FROM events e JOIN participants p ON e.participant_id=p.id
-            WHERE p.id=? AND e.dataset=? AND p.consent=1 AND p.version=? AND p.consent_dataset=?
+            WHERE p.id=? AND e.dataset=? AND p.consent=1 AND p.version=? AND p.consent_dataset=? AND e.module!='assessment'
             GROUP BY e.module,e.event_type""", (pid,dataset(),VERSION,dataset())).fetchall()
-        latest = con.execute("""SELECT e.score,e.occurred_at FROM events e JOIN participants p ON e.participant_id=p.id
-            WHERE p.id=? AND e.dataset=? AND p.consent=1 AND p.version=? AND p.consent_dataset=?
-            AND e.module='assessment' AND e.event_type='completed' AND e.score IS NOT NULL
-            ORDER BY e.occurred_at DESC,e.rowid DESC LIMIT 1""", (pid,dataset(),VERSION,dataset())).fetchone()
     modules = {m: {"started":0,"completed":0,"aborted":0,"correct":0,"total":0,"accuracy":None} for m in MODULES}
     for row in rows:
         item = modules[row["module"]]
@@ -257,7 +249,7 @@ def profile(x_anonymous_id: str = Header(...)):
     total = sum(m["total"] for m in modules.values())
     return {"dataset":dataset(), "modules":modules, "training_count":sum(m["completed"] for k,m in modules.items() if k != "assessment"),
             "accuracy":correct/total if total else None, "correct":correct, "total":total,
-            "latest_assessment":dict(latest) if latest else None}
+            "latest_assessment":None}
 
 
 @router.get("/export.csv")
@@ -271,7 +263,7 @@ def export_csv(dataset_name: Literal["formal","development"] = "formal", authori
         rows = con.execute("""SELECT p.export_id AS participant_id,e.run_id,e.module,e.event_type,
             substr(e.occurred_at,1,10) AS date_utc,e.dataset,e.correct,e.total,e.score
             FROM events e JOIN participants p ON e.participant_id=p.id
-            WHERE e.dataset=? AND p.consent=1 AND p.version=? ORDER BY e.occurred_at,e.rowid""",
+            WHERE e.dataset=? AND p.consent=1 AND p.version=? AND e.module!='assessment' ORDER BY e.occurred_at,e.rowid""",
             (dataset_name,VERSION)).fetchall()
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator='\n')
