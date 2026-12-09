@@ -1,8 +1,13 @@
 const BattleAPI = (function () {
-    const BASE_URL = 'http://127.0.0.1:8000';
+    // 后端地址统一来源：根目录 api-config.js（B 组维护）；兼容 A/C 组约定的 window.ArkApiBase / ARK_API_BASE_URL
+    const BASE_URL = (window.ARK_API_CONFIG && window.ARK_API_CONFIG.baseUrl)
+        || window.ArkApiBase
+        || window.ARK_API_BASE_URL
+        || '';
     const TIMEOUT_MS = 10000;
 
     async function request(path, options = {}) {
+        if (!BASE_URL) throw new APIError('公网训练服务尚未配置', -1);
         const url = BASE_URL + path;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -12,7 +17,9 @@ const BattleAPI = (function () {
                 ...options,
                 signal: controller.signal,
                 headers: {
-                    'Content-Type': 'application/json',
+                    // GET 不带 Content-Type，避免触发不必要的 CORS 预检请求
+                    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(window.ArkResearch?.headers() || {}),
                     ...(options.headers || {})
                 }
             });
