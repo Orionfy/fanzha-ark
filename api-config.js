@@ -18,9 +18,8 @@
     'use strict';
 
     // ===== 公网部署的后端 API 地址（部署平台/隧道地址变更时只改这一行）=====
-    // 当前部署方式：FastAPI + Uvicorn 本机运行，经 Cloudflare 快速隧道提供公网 HTTPS。
-    // 详细部署与重启步骤见 docs/DEPLOYMENT.md。
-    var DEPLOYED_API_BASE = 'https://sub-asian-shapes-reward.trycloudflare.com';
+    // 正式站使用既有 Azure HTTPS 后端；临时联调仍可覆盖地址。
+    var DEPLOYED_API_BASE = 'https://fanzha-ark.delightfulocean-41328150.eastasia.azurecontainerapps.io';
 
     var LOCAL_API_BASE = 'http://127.0.0.1:8000';
     var LOOPBACK_HOSTS = { 'localhost': 1, '127.0.0.1': 1, '0.0.0.0': 1, '::1': 1 };

@@ -52,8 +52,17 @@ const GameState = (function () {
         state.isEnded = false;
         busy = false;
 
+        state.gameId = null;
+        dom.gameScenarioName.textContent = scenarioName;
+        dom.alertBtn.classList.add('d-none');
+        dom.choiceBar.classList.add('d-none');
+        dom.autoHint.classList.add('d-none');
+        dom.chatBody.textContent = '正在准备剧情…';
         const data = await TheaterAPI.startGame(userInfo);
-        if (token !== renderToken) return;  // 等待期间发生了退出/重开，旧响应不得污染新会话
+        if (token !== renderToken) {
+            TheaterAPI.endGame(data.game_id).catch(() => {});
+            return;
+        }
         state.gameId = data.game_id;
         dom.gameScenarioName.textContent = data.scenario_name || scenarioName;
 
@@ -99,11 +108,10 @@ const GameState = (function () {
             const info = ChatRenderer.detectRole(line);
 
             // 对话角色（骗子/民警/用户）先显示"正在输入"
-            if (['scammer', 'police', 'user'].includes(info.role)) {
+            if (!ArkDesk.immediate && ['scammer', 'police', 'user'].includes(info.role)) {
                 ChatRenderer.showTypingIndicator(dom.chatBody, info.role);
                 await sleep(config.typingDelayBefore);
                 if (token !== renderToken) {
-                    ChatRenderer.hideTypingIndicator(dom.chatBody);
                     return;
                 }
                 ChatRenderer.hideTypingIndicator(dom.chatBody);
@@ -125,7 +133,8 @@ const GameState = (function () {
         if (node.type === 'auto' && node.next) {
             // auto 节点：显示"剧情推进中"，等待后自动 advance
             dom.autoHint.classList.remove('d-none');
-            await sleep(config.autoNextDelay);
+            if (!ArkDesk.immediate) await sleep(config.autoNextDelay);
+            if (token !== renderToken) return;
             dom.autoHint.classList.add('d-none');
             if (!state.isEnded && token === renderToken) {
                 busy = false;  // 链式推进是同一操作的延续，先释放再由 advance 重新持有
@@ -160,6 +169,7 @@ const GameState = (function () {
             dom.choiceBar.appendChild(btn);
         });
         dom.choiceBar.classList.remove('d-none');
+        ChatRenderer.scrollToBottom(dom.chatBody);
     }
 
     /**
@@ -307,7 +317,11 @@ const GameState = (function () {
     }
 
     function sleep(ms) {
-        return new Promise(r => setTimeout(r, ms));
+        return new Promise(resolve => {
+            const until = performance.now() + ms;
+            const tick = () => (ArkDesk.immediate || performance.now() >= until) ? resolve() : setTimeout(tick, 45);
+            tick();
+        });
     }
 
     return {

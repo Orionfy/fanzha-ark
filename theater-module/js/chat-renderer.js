@@ -107,15 +107,25 @@ const ChatRenderer = (function () {
                 <img class="img-real" src="${escapeHtml(imgPath)}" alt="${escapeHtml(filename)}"
                      loading="lazy"
                      onload="this.classList.add('loaded')"
-                     onclick="this.classList.toggle('zoomed')"
+                     tabindex="0" role="button" aria-pressed="false" title="切换图片大小"
                      onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                 <div class="img-fallback" style="display:none;">
                     <div class="img-icon"><i class="bi bi-image"></i></div>
                     <div class="img-info">
                         <div class="img-name">${escapeHtml(filename)}</div>
-                        <div class="img-hint">图片占位 · 实际场景中为骗术素材</div>
+                        <div class="img-hint">图片暂时无法加载，请谨慎核对内容。</div>
                     </div>
                 </div>`;
+            const image = card.querySelector('img');
+            image.addEventListener('click', () => {
+                image.setAttribute('aria-pressed', String(image.classList.toggle('zoomed')));
+            });
+            image.addEventListener('keydown', event => {
+                if (event.key === ' ' || event.key === 'Enter') {
+                    event.preventDefault();
+                    image.click();
+                }
+            });
             row.appendChild(card);
             return row;
         }
@@ -128,8 +138,8 @@ const ChatRenderer = (function () {
         // 三类对话角色：骗子/民警/用户
         const avatar = document.createElement('div');
         avatar.className = `avatar avatar-${info.role}`;
-        const iconMap = { scammer: '👩\u200d💼', police: '👮', user: '🧑' };
-        avatar.textContent = iconMap[info.role] || '💬';
+
+        avatar.innerHTML = ArkDesk.icon(info.role === 'police' ? 'shield' : 'profile');
 
         const bubble = document.createElement('div');
         bubble.className = `bubble bubble-${info.role}`;
@@ -185,7 +195,7 @@ const ChatRenderer = (function () {
         if (role !== 'user') {
             const avatar = document.createElement('div');
             avatar.className = `avatar avatar-${role}`;
-            avatar.textContent = role === 'police' ? '👮' : '👩\u200d💼';
+            avatar.innerHTML = ArkDesk.icon(role === 'police' ? 'shield' : 'profile');
             row.appendChild(avatar);
         }
 
@@ -201,7 +211,7 @@ const ChatRenderer = (function () {
             // 用户消息时，头像在右
             const avatar = document.createElement('div');
             avatar.className = 'avatar avatar-user';
-            avatar.textContent = '🧑';
+            avatar.innerHTML = ArkDesk.icon('profile');
             row.appendChild(avatar);
             // 调整顺序：indicator 在前，avatar 在后
             row.insertBefore(indicator, avatar);
@@ -226,6 +236,11 @@ const ChatRenderer = (function () {
      */
     function typewriterAppend(chatBody, info, speed = 35, shouldAbort = null) {
         return new Promise(resolve => {
+            if (ArkDesk.immediate) {
+                if (!shouldAbort?.()) appendMessage(chatBody, info);
+                resolve();
+                return;
+            }
             // 旁白/系统/分隔线/图片/空行：直接追加，不打字机
             if (['narrator', 'system', 'divider', 'image', 'empty'].includes(info.role)) {
                 if (shouldAbort && shouldAbort()) { resolve(); return; }
@@ -241,7 +256,8 @@ const ChatRenderer = (function () {
             if (!bubble) { appendMessage(chatBody, info); resolve(); return; }
 
             // 清空文字，准备打字
-            const fullText = info.text;
+            const fullText = Array.from(info.text);
+            row.setAttribute('aria-hidden','true');
             bubble.textContent = '';
             chatBody.appendChild(row);
             scrollToBottom(chatBody);
@@ -259,7 +275,10 @@ const ChatRenderer = (function () {
                     resolve();
                     return;
                 }
-                if (i >= fullText.length) {
+                if (ArkDesk.immediate || i >= fullText.length) {
+                    if (i < fullText.length) cursor.before(document.createTextNode(fullText.slice(i).join('')));
+                    row.removeAttribute('aria-hidden');
+                    scrollToBottom(chatBody);
                     cursor.remove();
                     resolve();
                     return;

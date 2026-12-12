@@ -45,8 +45,7 @@
 
     // 当前选中的场景
     let currentScenario = null;
-    // 缓存场景列表
-    let scenariosCache = [];
+
 
     // 结局分类中文标签
     const ENDING_LABELS = {
@@ -77,7 +76,6 @@
 
     async function init() {
         bindEvents();
-        startStarCanvas();
         GameState.init({
             chatBody: dom.chatBody,
             choiceBar: dom.choiceBar,
@@ -88,7 +86,12 @@
 
         // 注册 GameState 回调
         GameState.onEnding = renderEnding;
-        GameState.onError = (err) => showToast(err.message, 'error');
+        GameState.onError = err => {
+            if (err?.status === 404) {
+                handleExitGame();
+                showToast('本局已过期，请重新选择剧本。', 'warning');
+            } else showToast(ArkDesk.message(err), 'error');
+        };
         GameState.onConnectionLost = () => showConnFail();
 
         // 加载场景列表
@@ -99,7 +102,7 @@
         dom.setupBackBtn.addEventListener('click', () => switchView('home'));
         dom.startGameBtn.addEventListener('click', handleStartGame);
         dom.alertBtn.addEventListener('click', handleAlert);
-        dom.exitGameBtn.addEventListener('click', handleExitGame);
+        dom.exitGameBtn.addEventListener('click', () => dom.navRestartBtn.click());
         dom.navRestartBtn.addEventListener('click', () => {
             if (confirm('确定要退出当前游戏，重新选择场景吗？')) {
                 handleExitGame();
@@ -113,8 +116,7 @@
     async function loadScenarios() {
         try {
             const scenarios = await TheaterAPI.getScenarios();
-            scenariosCache = scenarios;
-            renderScenarioGrid(scenarios);
+            ArkDesk.roster(scenarios, selectScenario, loadScenarios);
             // 宣传数字以实际接口返回为准（避免静态文案失实）
             if (dom.statScenariosNum) {
                 dom.statScenariosNum.textContent = String(scenarios.length);
@@ -123,72 +125,15 @@
             if (err.isConnectionError && err.isConnectionError()) {
                 showConnFail();
             } else {
-                dom.scenarioGrid.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <i class="bi bi-exclamation-triangle" style="font-size:2.5rem;color:var(--danger-color);"></i>
-                        <p class="mt-3 text-danger">${escapeHtml(err.message)}</p>
-                    </div>`;
+                ArkDesk.listError(err, loadScenarios);
             }
         }
-    }
-
-    function renderScenarioGrid(scenarios) {
-        if (!scenarios || scenarios.length === 0) {
-            dom.scenarioGrid.innerHTML = `
-                <div class="col-12 text-center py-5">
-                    <i class="bi bi-inbox" style="font-size:2.5rem;color:var(--gray-400);"></i>
-                    <p class="mt-3 text-muted">暂无可用场景</p>
-                </div>`;
-            return;
-        }
-
-        dom.scenarioGrid.innerHTML = scenarios.map((s, idx) => {
-            const stagger = (idx % 4) + 1;
-            const tags = (s.tags || []).map(t => `<span class="scenario-tag">${escapeHtml(t)}</span>`).join('');
-            return `
-                <div class="col-md-6 col-lg-3 animate-in stagger-${stagger}">
-                    <div class="scenario-card theme-${escapeHtml(String(s.theme || '').replace('fc-theme-', ''))}" data-id="${escapeHtml(s.id)}">
-                        <div class="scenario-card-cover">
-                            <img src="${escapeHtml(s.cover)}" alt="${escapeHtml(s.name)}" loading="lazy"
-                                 onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,var(--card-primary),var(--card-secondary))';">
-                            <div class="scenario-card-cover-overlay">
-                                <span class="scenario-difficulty">难度 ${escapeHtml(s.difficulty)}</span>
-                            </div>
-                        </div>
-                        <div class="scenario-card-body">
-                            <div class="scenario-icon"><i class="bi ${escapeHtml(s.icon)}"></i></div>
-                            <h3>${escapeHtml(s.name)}</h3>
-                            <p class="scenario-desc">${escapeHtml(s.description)}</p>
-                            <div class="scenario-tags">${tags}</div>
-                            <button class="scenario-enter-btn">
-                                <i class="bi bi-play-fill"></i> 进入剧场
-                            </button>
-                        </div>
-                    </div>
-                </div>`;
-        }).join('');
-
-        // 触发动画
-        requestAnimationFrame(() => {
-            dom.scenarioGrid.querySelectorAll('.animate-in').forEach(el => el.classList.add('visible'));
-        });
-
-        // 绑定点击
-        dom.scenarioGrid.querySelectorAll('.scenario-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const sid = card.dataset.id;
-                const s = scenariosCache.find(x => x.id === sid);
-                if (s) {
-                    selectScenario(s);
-                }
-            });
-        });
     }
 
     function selectScenario(scenario) {
         currentScenario = scenario;
         // 填充角色设定视图
-        dom.setupScenarioIcon.innerHTML = `<i class="bi ${escapeHtml(scenario.icon)}"></i>`;
+        dom.setupScenarioIcon.innerHTML = ArkDesk.glyph(scenario.icon);
         dom.setupScenarioName.textContent = scenario.name;
         dom.setupScenarioDesc.textContent = scenario.description;
         dom.setupScenarioTags.innerHTML = (scenario.tags || [])
@@ -196,6 +141,7 @@
         // 重置表单
         dom.inputName.value = '';
         dom.inputName.classList.remove('is-invalid');
+        dom.inputName.removeAttribute('aria-invalid');
         dom.nameFeedback.textContent = '';
         // 默认选第一个
         document.querySelector('input[name="gender"][value="1"]').checked = true;
@@ -211,15 +157,18 @@
         const re = /^[\u4e00-\u9fa5]{2,4}$/;
         if (!val) {
             dom.inputName.classList.remove('is-invalid');
+            dom.inputName.removeAttribute('aria-invalid');
             dom.nameFeedback.textContent = '';
             return false;
         }
         if (!re.test(val)) {
             dom.inputName.classList.add('is-invalid');
-            dom.nameFeedback.textContent = '姓名必须是 2-4 位汉字';
+            dom.inputName.setAttribute('aria-invalid','true');
+            dom.nameFeedback.textContent = '角色名需为 2 至 4 个汉字';
             return false;
         }
         dom.inputName.classList.remove('is-invalid');
+        dom.inputName.removeAttribute('aria-invalid');
         dom.nameFeedback.textContent = '';
         return true;
     }
@@ -233,8 +182,10 @@
         if (!validateName()) {
             if (!dom.inputName.value.trim()) {
                 dom.inputName.classList.add('is-invalid');
-                dom.nameFeedback.textContent = '请输入姓名';
+                dom.inputName.setAttribute('aria-invalid','true');
+                dom.nameFeedback.textContent = '请选择或输入一个虚构角色名。';
             }
+            dom.inputName.focus();
             return;
         }
         const userInfo = {
@@ -253,13 +204,14 @@
             dom.navRestartBtn.classList.remove('d-none');
             await GameState.start(userInfo, currentScenario.name);
         } catch (err) {
+            if (!dom.views.game.classList.contains('active')) return;
             switchView('setup');
             document.body.classList.remove('in-game');
             dom.navRestartBtn.classList.add('d-none');
             if (err.isConnectionError && err.isConnectionError()) {
                 showConnFail();
             } else {
-                showToast(err.message, 'error');
+                showToast(ArkDesk.message(err), 'error');
             }
         } finally {
             dom.startGameBtn.disabled = false;
@@ -269,10 +221,10 @@
 
     // ------------------ 报警 ------------------
     async function handleAlert() {
-        if (!confirm('确定要报警吗？报警后警方将介入处理。')) return;
+        if (!confirm('在剧情中模拟报警？这不会拨打真实电话。')) return;
         // 不在此处隐藏按钮：请求失败时由 GameState.submitAlert 按
         // currentNode.allow_alert 恢复显隐，成功则由新节点渲染接管
-        showToast('正在拨号报警...', 'success');
+        showToast('已选择模拟报警。', 'success');
         await GameState.submitAlert();
     }
 
@@ -313,9 +265,11 @@
                 </div>` : ''}
             </div>
             <div class="ending-actions">
+                ${ArkDesk.nextLesson(currentScenario?.id)}
                 <button class="ending-btn ending-btn-replay" id="endingReplayBtn">
                     <i class="bi bi-arrow-repeat"></i> 再次挑战
                 </button>
+                <button class="ending-btn" id="endingChangeBtn" type="button">换个剧本</button>
                 <a href="index.html#training" class="ending-btn ending-btn-home">
                     <i class="bi bi-house"></i> 返回首页
                 </a>
@@ -325,9 +279,11 @@
         dom.navRestartBtn.classList.add('d-none');
         switchView('ending');
 
+        document.getElementById('endingChangeBtn').addEventListener('click', handleExitGame);
         // 绑定"再次挑战"
         document.getElementById('endingReplayBtn').addEventListener('click', () => {
-            switchView('home');
+            GameState.exit().catch(() => {});
+            selectScenario(currentScenario);
         });
     }
 
@@ -336,6 +292,7 @@
     let homeScrollY = 0;
 
     function switchView(name) {
+        ArkDesk.view(name);
         // 离开 home 视图前记录当前滚动位置
         if (dom.views.home && dom.views.home.classList.contains('active')) {
             homeScrollY = window.scrollY;
@@ -389,7 +346,7 @@
         dom.retryConnBtn.disabled = false;
         dom.retryConnBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> 重试连接';
         if (!ok) {
-            showToast('仍无法连接，请确认后端已启动', 'error');
+            showToast('仍然无法连接，请检查网络或稍后再试。', 'error');
             return;
         }
         hideConnFail();
@@ -398,18 +355,27 @@
         // 存活会话优先续接当前节点，而不是强制回首页丢弃进度
         const st = GameState.state;
         if (st.gameId && !st.isEnded) {
+            const priorId = st.gameId;
             try {
                 const node = await TheaterAPI.getNode(st.gameId);
+                if (node.game_id !== st.gameId || !st.gameId) return;
                 switchView('game');
                 await GameState.resume(node);
                 return;
-            } catch (_) {
+            } catch (error) {
+                if (priorId !== st.gameId) return;
+                if (error?.status !== 404) {
+                    showConnFail();
+                    showToast(ArkDesk.message(error), 'warning');
+                    return;
+                }
                 // 会话已失效（如后端重启丢失内存会话）：清理残留状态后回首页
-                await GameState.exit().catch(() => {});
+                GameState.exit().catch(() => {});
             }
         }
-        await loadScenarios();
+        if (dom.views.setup.classList.contains('active')) return;
         switchView('home');
+        await loadScenarios();
     }
 
     // ------------------ Toast ------------------
@@ -429,68 +395,6 @@
         return String(s).replace(/[&<>"']/g, c => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[c]));
-    }
-
-    // ------------------ 星空 Canvas ------------------
-    function startStarCanvas() {
-        const canvas = document.getElementById('starCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        let stars = [];
-        let animId = null;
-
-        let starsResizeTimer = null;
-
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-
-        function initStars() {
-            const count = Math.floor((canvas.width * canvas.height) / 12000);
-            stars = [];
-            for (let i = 0; i < count; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    r: Math.random() * 1.2 + 0.3,
-                    a: Math.random() * 0.6 + 0.2,
-                    twinkleSpeed: Math.random() * 0.02 + 0.005,
-                    twinkleDir: Math.random() > 0.5 ? 1 : -1
-                });
-            }
-        }
-
-        // 节流：星星闪烁极慢，20fps 与 60fps 肉眼无差别，可省约 2/3 的绘制开销
-        const FRAME_INTERVAL = 50; // ms（约 20fps）
-        let lastDrawTime = 0;
-
-        function draw(now) {
-            animId = requestAnimationFrame(draw);
-            if (now - lastDrawTime < FRAME_INTERVAL) return;
-            lastDrawTime = now;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (const s of stars) {
-                s.a += s.twinkleSpeed * s.twinkleDir;
-                if (s.a > 0.9 || s.a < 0.15) s.twinkleDir *= -1;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(200, 220, 255, ${s.a})`;
-                ctx.fill();
-            }
-        }
-
-        resize();
-        initStars();
-        // 窗口缩放防抖：200ms 停止后再重建星空，避免拖拽期间高频重算
-        window.addEventListener('resize', () => {
-            clearTimeout(starsResizeTimer);
-            starsResizeTimer = setTimeout(() => {
-                resize();
-                initStars();
-            }, 200);
-        });
-        animId = requestAnimationFrame(draw);
     }
 
 })();

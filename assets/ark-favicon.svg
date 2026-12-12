@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>反诈方舟</title>
+  <!-- A pale ground and wider channels keep the two sails distinct on dark tabs at 16px. -->
+  <rect width="32" height="32" rx="8" fill="#f0faff"/>
+  <path fill="#0098aa" d="M15 2Q7 6 3 18l8 2c0-7 1-12 4-18Z"/>
+  <path fill="#123e7c" d="M17 4q-3 7-3 15l13-6q-6-2-10-9Z"/>
+  <path fill="#1669c5" d="m2 20 12 3 16-9Q24 29 13 29 6 29 2 20Z"/>
+</svg>

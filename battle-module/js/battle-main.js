@@ -64,6 +64,7 @@
         moodFill: document.getElementById('moodFill'),
         moodLabel: document.getElementById('moodLabel'),
         chatBody: document.getElementById('chatBody'),
+        reviewTurn: document.getElementById('reviewTurnBtn'),
         signalPreview: document.getElementById('signalPreview'),
         replyInput: document.getElementById('replyInput'),
         sendReplyBtn: document.getElementById('sendReplyBtn'),
@@ -94,7 +95,6 @@
 
     async function init() {
         bindEvents();
-        startStarCanvas();
         await loadScenarios();
     }
 
@@ -102,6 +102,18 @@
         dom.setupBackBtn.addEventListener('click', () => switchView('home'));
         dom.startBattleBtn.addEventListener('click', handleStartBattle);
         dom.sendReplyBtn.addEventListener('click', handleSendReply);
+        dom.reviewTurn.addEventListener('click', () => {
+            const panel = dom.chatBody.querySelector('.feedback-panel:last-of-type');
+            if (!panel) return;
+            const reviewing = dom.reviewTurn.getAttribute('aria-pressed') === 'false';
+            dom.reviewTurn.setAttribute('aria-pressed',String(reviewing));
+            dom.reviewTurn.textContent = reviewing ? '回到对话' : '上轮反馈';
+            const chat = dom.chatBody;
+            const top = reviewing
+                ? chat.scrollTop + panel.getBoundingClientRect().top - chat.getBoundingClientRect().top - 5
+                : chat.scrollHeight;
+            chat.scrollTo({top, behavior:prefersReducedMotion() ? 'auto' : 'smooth'});
+        });
         dom.navRestartBtn.addEventListener('click', handleAbortBattle);
         dom.retryConnBtn.addEventListener('click', handleRetryConnection);
         dom.inputName.addEventListener('input', validateName);
@@ -127,72 +139,18 @@
         try {
             const scenarios = await BattleAPI.getScenarios();
             scenariosCache = scenarios;
-            renderScriptGrid(scenarios);
+            ArkDesk.roster(scenarios, record => selectScenario(record.id), loadScenarios);
             updateHeroStats(scenarios);
         } catch (error) {
             handleApiError(error, true);
         }
     }
 
-    function renderScriptGrid(scenarios) {
-        if (!scenarios.length) {
-            dom.scriptGrid.innerHTML = '<div class="col-12 loading-state"><i class="bi bi-inbox" aria-hidden="true"></i><p>暂无可用实战剧本</p></div>';
-            return;
-        }
-
-        dom.scriptGrid.innerHTML = scenarios.map((scenario, index) => {
-            const icon = safeIcon(scenario.icon);
-            const tags = (scenario.tags || []).map(tag => `<span class="script-tag">${escapeHtml(tag)}</span>`).join('');
-            const tips = Array.isArray(scenario.tips) ? scenario.tips.join(' · ') : (scenario.tips || '留意对方索要的个人信息与资金操作');
-            const cover = escapeHtml(scenario.cover || '');
-            return `
-                <div class="col-md-6 col-lg-3 animate-in stagger-${(index % 4) + 1}">
-                    <article class="script-card" data-id="${escapeHtml(scenario.id)}" tabindex="0" aria-label="进入${escapeHtml(scenario.name)}实战">
-                        <div class="script-cover">
-                            <img src="${cover}" alt="${escapeHtml(scenario.name)}" width="640" height="360" loading="lazy">
-                            <div class="script-cover-overlay">
-                                <span class="difficulty-badge"><i class="bi bi-speedometer2" aria-hidden="true"></i> ${escapeHtml(scenario.difficulty || '未知')}</span>
-                                <span class="rounds-badge">${escapeHtml(scenario.rounds || 0)} 回合</span>
-                            </div>
-                        </div>
-                        <div class="script-card-body">
-                            <div class="script-title-row"><div class="script-icon"><i class="bi ${icon}" aria-hidden="true"></i></div><h3>${escapeHtml(scenario.name)}</h3></div>
-                            <p class="script-desc">${escapeHtml(scenario.description)}</p>
-                            <div class="script-meta"><span class="fraud-tag">${escapeHtml(scenario.fraud_type || '诈骗话术')}</span>${tags}</div>
-                            <div class="script-tips" title="${escapeHtml(tips)}"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><span>${escapeHtml(tips)}</span></div>
-                            <button class="script-enter-btn" type="button"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i> 进入实战</button>
-                        </div>
-                    </article>
-                </div>`;
-        }).join('');
-
-        dom.scriptGrid.querySelectorAll('.script-cover img').forEach(image => {
-            image.addEventListener('error', () => {
-                image.hidden = true;
-            });
-        });
-
-        requestAnimationFrame(() => {
-            dom.scriptGrid.querySelectorAll('.animate-in').forEach(element => element.classList.add('visible'));
-        });
-
-        dom.scriptGrid.querySelectorAll('.script-card').forEach(card => {
-            const choose = () => selectScenario(card.dataset.id);
-            card.addEventListener('click', choose);
-            card.addEventListener('keydown', event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    choose();
-                }
-            });
-        });
-    }
-
     function selectScenario(scenarioId) {
         const scenario = scenariosCache.find(item => String(item.id) === String(scenarioId));
         if (!scenario) return;
         currentScenario = scenario;
-        dom.setupScenarioIcon.innerHTML = `<i class="bi ${safeIcon(scenario.icon)}" aria-hidden="true"></i>`;
+        dom.setupScenarioIcon.innerHTML = ArkDesk.glyph(scenario.icon);
         dom.setupScenarioName.textContent = scenario.name || '未命名剧本';
         dom.setupScenarioDesc.textContent = scenario.description || '';
         const metadata = [scenario.fraud_type, scenario.difficulty, `${scenario.rounds || 0} 回合`, ...(scenario.tags || [])];
@@ -200,7 +158,7 @@
         dom.inputName.value = '';
         clearNameError();
         switchView('setup');
-        requestAnimationFrame(() => dom.inputName.focus());
+        if (matchMedia('(pointer:fine)').matches) requestAnimationFrame(() => dom.inputName.focus());
     }
 
     function validateName() {
@@ -210,7 +168,7 @@
             return true;
         }
         if (!name) {
-            setNameError('请输入你的昵称');
+            setNameError('请选择或填写虚构昵称。');
         } else {
             setNameError('昵称需为 1-10 个字符');
         }
@@ -247,7 +205,7 @@
             skipRequested = false;
             await renderScammerTurn(battleState.scammer_msg, battleState.scammer);
             setComposerEnabled(true);
-            dom.replyInput.focus();
+            if (matchMedia('(pointer:fine)').matches) dom.replyInput.focus();
         } catch (error) {
             handleApiError(error);
         } finally {
@@ -272,12 +230,12 @@
         if (!battleState || battleState.is_over || isBusy) return;
         if (!text) {
             showToast('先写下你的回复再发送', 'warning');
-            dom.replyInput.focus();
+            if (matchMedia('(pointer:fine)').matches) dom.replyInput.focus();
             return;
         }
 
         const analyzedBubble = lastScammerBubble;
-        appendPlayerMessage(text);
+        const optimistic = appendPlayerMessage(text);
         const typedText = text;
         dom.replyInput.value = '';
         dom.charCount.textContent = '0/500';
@@ -293,26 +251,26 @@
             updateHud(nextState, true);
             renderSignalPreview(nextState.signals);
             renderRoundProgress(nextState);
-            renderRoundBanner(nextState);
-
+            // Explain the answer just given before the following turn appears.
+            if (nextState.feedback) {
+                await revealFeedback(nextState.feedback, analyzedBubble);
+            }
+            if (!nextState.is_over) renderRoundBanner(nextState);
             if (nextState.scammer_msg) {
                 await renderScammerTurn(nextState.scammer_msg, nextState.scammer);
             }
 
-            if (nextState.feedback) {
-                await revealFeedback(nextState.feedback, analyzedBubble);
-            }
-
             if (nextState.is_over && nextState.result) {
                 if (nextState.result.type !== 'give_up' && typeof nextState.battle_id === 'string') window.ArkProgress?.record('battle', nextState.battle_id);
-                await delay(850);
+                await delay(ArkDesk.immediate ? 10 : 600);
                 renderResult(nextState.result);
                 return;
             }
 
             setComposerEnabled(true);
-            dom.replyInput.focus();
+            if (matchMedia('(pointer:fine)').matches) dom.replyInput.focus();
         } catch (error) {
+            optimistic.remove();
             handleApiError(error);
             dom.replyInput.value = typedText;
             dom.charCount.textContent = `${typedText.length}/500`;
@@ -348,7 +306,7 @@
         const row = document.createElement('div');
         row.className = 'chat-row row-scammer';
         row.innerHTML = `
-            <div class="chat-avatar" aria-hidden="true">${escapeHtml(scammer?.avatar || '')}</div>
+            <div class="chat-avatar" aria-hidden="true">${ArkDesk.icon('profile')}</div>
             <div class="chat-bubble bubble-scammer"><span class="message-text">${escapeHtml(text)}</span><span class="scanline" aria-hidden="true"></span></div>`;
         dom.chatBody.appendChild(row);
         scrollChatToBottom();
@@ -361,6 +319,7 @@
         row.innerHTML = `<div class="chat-bubble bubble-player">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
         dom.chatBody.appendChild(row);
         scrollChatToBottom();
+        return row;
     }
 
     function appendNarration(text) {
@@ -438,7 +397,7 @@
         const row = document.createElement('div');
         row.className = 'chat-row row-scammer typing-row';
         row.innerHTML = `
-            <div class="chat-avatar" aria-hidden="true">${escapeHtml(battleState?.scammer?.avatar || '')}</div>
+            <div class="chat-avatar" aria-hidden="true">${ArkDesk.icon('profile')}</div>
             <div class="typing-indicator"><span class="typing-label">对方正在输入…</span><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
         dom.chatBody.appendChild(row);
         scrollChatToBottom();
@@ -456,7 +415,7 @@
         target.appendChild(cursor);
         for (let index = 0; index < characters.length; index++) {
             if (shouldAbort && shouldAbort()) { cursor.remove(); return; }
-            if (skipRequested) {
+            if (skipRequested || ArkDesk.immediate) {
                 cursor.before(document.createTextNode(characters.slice(index).join('')));
                 break;
             }
@@ -531,7 +490,7 @@
     function renderScammerProfile(state) {
         const scammer = state.scammer || {};
         const strategy = STRATEGY_MAP[state.scammer_state?.strategy] || { emoji: '🛡️', label: '试探' };
-        dom.scammerAvatar.textContent = scammer.avatar || '';
+        dom.scammerAvatar.innerHTML = ArkDesk.icon('profile');
         dom.scammerName.textContent = scammer.name || '未知对手';
         dom.scammerTitle.textContent = scammer.title || '身份待核验';
         dom.scammerSignature.textContent = scammer.signature || '对方没有留下签名';
@@ -571,6 +530,7 @@
         dom.signalPreview.innerHTML = signals.map(signal => `<button class="signal-preview-chip" type="button" title="${escapeHtml(signal.explain || signal.label || '')}"><i class="bi bi-exclamation-diamond" aria-hidden="true"></i> ${escapeHtml(signal.keyword || signal.label || '可疑信号')}</button>`).join('');
         dom.signalPreview.querySelectorAll('button').forEach(button => {
             button.addEventListener('click', () => {
+                if (button.title) showToast(button.title);
                 if (!lastScammerBubble) return;
                 lastScammerBubble.classList.remove('scanning');
                 requestAnimationFrame(() => lastScammerBubble.classList.add('scanning'));
@@ -609,6 +569,7 @@
             else switchView('home');
         } catch (error) {
             handleApiError(error);
+            setComposerEnabled(true);
         } finally {
             isBusy = false;
         }
@@ -646,31 +607,34 @@
                 ${result.achievement ? `<section class="report-section achievement-block"><div class="achievement-icon"><i class="bi bi-trophy-fill" aria-hidden="true"></i></div><div><small>解锁成就</small><strong>${escapeHtml(result.achievement)}</strong></div></section>` : ''}
             </div>
             <div class="result-actions">
+                ${ArkDesk.nextLesson(currentScenario?.id)}
                 <button id="resultReplayBtn" class="result-btn result-btn-primary" type="button"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> 再来一局</button>
                 <button id="resultChangeBtn" class="result-btn result-btn-secondary" type="button"><i class="bi bi-grid" aria-hidden="true"></i> 换个剧本</button>
                 <a href="index.html#training" class="result-btn result-btn-secondary"><i class="bi bi-house" aria-hidden="true"></i> 返回首页</a>
             </div>`;
         switchView('result');
         dom.resultCard.querySelector('#resultReplayBtn').addEventListener('click', async () => {
-            await cleanupBattle();
+            cleanupBattle();
             selectScenario(currentScenario?.id);
         });
         dom.resultCard.querySelector('#resultChangeBtn').addEventListener('click', async () => {
-            await cleanupBattle();
+            cleanupBattle();
             currentScenario = null;
             switchView('home');
         });
     }
 
     async function cleanupBattle() {
-        if (battleState?.battle_id) await BattleAPI.cleanup(battleState.battle_id);
+        const id = battleState?.battle_id;
         battleState = null;
+        if (id) await BattleAPI.cleanup(id);
     }
 
     // 主页滚动位置记忆：离开列表页时记录，返回时恢复原浏览位置（不再强制跳回顶部）
     let homeScrollY = 0;
 
     function switchView(name) {
+        ArkDesk.view(name);
         // 离开 home 视图前记录当前滚动位置
         if (dom.views.home && dom.views.home.classList.contains('active')) {
             homeScrollY = window.scrollY;
@@ -697,8 +661,8 @@
     function updateHeroStats(scenarios) {
         const scenarioCount = scenarios.length;
         const totalRounds = scenarios.reduce((sum, scenario) => sum + (Number(scenario.rounds) || 0), 0);
-        if (dom.statScenarioCount && scenarioCount > 0) dom.statScenarioCount.textContent = String(scenarioCount);
-        if (dom.statRoundCount && totalRounds > 0) dom.statRoundCount.textContent = String(totalRounds);
+        if (dom.statScenarioCount) dom.statScenarioCount.textContent = String(scenarioCount);
+        if (dom.statRoundCount) dom.statRoundCount.textContent = String(totalRounds);
     }
 
     function autosizeReplyInput() {
@@ -711,12 +675,20 @@
     function setComposerEnabled(enabled) {
         dom.replyInput.disabled = !enabled;
         dom.sendReplyBtn.disabled = !enabled;
-        dom.replyInput.placeholder = enabled ? '输入你的真实回复…' : '正在分析对话…';
+        dom.navRestartBtn.disabled = !enabled;
+        dom.reviewTurn.hidden = !dom.chatBody.querySelector('.feedback-panel');
+        dom.reviewTurn.disabled = !enabled;
+        dom.reviewTurn.textContent = '上轮反馈';
+        dom.reviewTurn.setAttribute('aria-pressed','false');
+        dom.replyInput.placeholder = enabled ? '输入模拟回复…' : '正在分析对话…';
     }
 
     function setStartBusy(busy) {
         isBusy = busy;
         dom.startBattleBtn.disabled = busy;
+        dom.setupBackBtn.disabled = busy;
+        dom.inputName.disabled = busy;
+        document.querySelector('[data-alias]').disabled = busy;
         dom.startBattleBtn.innerHTML = busy
             ? '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> 正在接入…'
             : '<i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> 开始对战';
@@ -727,11 +699,15 @@
             showConnectionFailure();
             return;
         }
-        const message = error?.message || '请求失败，请稍后重试';
         if (loadingScenarios) {
-            dom.scriptGrid.innerHTML = `<div class="col-12 loading-state"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><p>${escapeHtml(message)}</p></div>`;
+            ArkDesk.listError(error, loadScenarios);
+        } else if (error?.status === 404 && dom.views.battle.classList.contains('active')) {
+            flowToken += 1;
+            battleState = null;
+            switchView('home');
+            showToast('本局已过期，请重新选择剧本。', 'warning');
         } else {
-            showToast(message, 'error');
+            showToast(ArkDesk.message(error), 'error');
         }
     }
 
@@ -747,16 +723,16 @@
         dom.retryConnBtn.disabled = false;
         dom.retryConnBtn.innerHTML = '<i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 重试连接';
         if (!connected) {
-            showToast('仍无法连接，请确认后端已启动', 'error');
+            showToast('仍然无法连接，请检查网络或稍后再试。', 'error');
             return;
         }
         dom.connFailOverlay.classList.add('d-none');
         if (battleState && !battleState.is_over) {
             switchView('battle');
             setComposerEnabled(true);
-        } else {
-            await loadScenarios();
+        } else if (!dom.views.setup.classList.contains('active')) {
             switchView('home');
+            await loadScenarios();
         }
         showToast('游戏服务器已连接', 'success');
     }
@@ -818,7 +794,7 @@
     }
 
     function prefersReducedMotion() {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        return ArkDesk.immediate;
     }
 
     function delay(milliseconds) {
@@ -831,55 +807,4 @@
         }[character]));
     }
 
-    function startStarCanvas() {
-        const canvas = document.getElementById('starCanvas');
-        if (!canvas) return;
-        const context = canvas.getContext('2d');
-        let stars = [];
-        let animationId = null;
-
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            initializeStars();
-        }
-
-        function initializeStars() {
-            const count = Math.floor((canvas.width * canvas.height) / 12000);
-            stars = [];
-            for (let index = 0; index < count; index += 1) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    radius: Math.random() * 1.2 + 0.3,
-                    alpha: Math.random() * 0.6 + 0.2,
-                    twinkleSpeed: Math.random() * 0.02 + 0.005,
-                    twinkleDirection: Math.random() > 0.5 ? 1 : -1
-                });
-            }
-        }
-
-        // 节流：星星闪烁极慢，20fps 与 60fps 肉眼无差别，可省约 2/3 的绘制开销
-        const FRAME_INTERVAL = 50; // ms（约 20fps）
-        let lastDrawTime = 0;
-
-        function draw(now) {
-            animationId = requestAnimationFrame(draw);
-            if (now - lastDrawTime < FRAME_INTERVAL) return;
-            lastDrawTime = now;
-            context.clearRect(0, 0, canvas.width, canvas.height);
-            for (const star of stars) {
-                star.alpha += star.twinkleSpeed * star.twinkleDirection;
-                if (star.alpha > 0.9 || star.alpha < 0.15) star.twinkleDirection *= -1;
-                context.beginPath();
-                context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                context.fillStyle = `rgba(200, 220, 255, ${star.alpha})`;
-                context.fill();
-            }
-        }
-
-        resize();
-        window.addEventListener('resize', resize);
-        animationId = requestAnimationFrame(draw);
-    }
 })();

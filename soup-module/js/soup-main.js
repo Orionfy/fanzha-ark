@@ -43,12 +43,13 @@
         dom.navExitBtn.addEventListener('click', handleExit);
         dom.askSendBtn.addEventListener('click', handleAsk);
         dom.askInput.addEventListener('keydown', e => {
-            if (e.key === 'Enter' && !e.isComposing) handleAsk();
+            if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) handleAsk();
         });
         dom.hintBtn.addEventListener('click', handleHint);
         dom.revealBtn.addEventListener('click', handleReveal);
         dom.surfaceToggle.addEventListener('click', () => {
             const collapsed = dom.surfaceText.classList.toggle('collapsed');
+            dom.surfaceToggle.setAttribute('aria-expanded', String(!collapsed));
             dom.surfaceToggle.innerHTML = collapsed
                 ? '<i class="bi bi-chevron-down"></i> 展开汤面'
                 : '<i class="bi bi-chevron-up"></i> 收起汤面';
@@ -61,6 +62,7 @@
     let homeScrollY = 0;
 
     function switchView(name) {
+        ArkDesk.view(name);
         const homeView = document.getElementById('view-home');
         // 离开 home 视图前记录当前滚动位置
         if (homeView && homeView.classList.contains('active')) {
@@ -84,85 +86,30 @@
         try {
             const puzzles = await SoupAPI.getPuzzles();
             puzzlesCache = puzzles;
-            renderPuzzleGrid(puzzles);
+            document.getElementById('statPuzzles').textContent = String(puzzles.length);
+            const clues = puzzles.map(item => Number(item.total_clues));
+            document.getElementById('statClues').textContent = clues.length && clues.every(Number.isFinite)
+                ? String(clues.reduce((sum, total) => sum + total, 0)) : '—';
+            ArkDesk.roster(puzzles, selectPuzzle, loadPuzzles);
         } catch (err) {
             if (err.isConnectionError && err.isConnectionError()) {
                 showConnFail();
-            } else if (err.status === 404) {
-                // 后端已连接但版本过旧：运行中的后端是海龟汤上线前的旧进程（uvicorn 不会热加载新代码）
-                dom.puzzleGrid.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <i class="bi bi-arrow-repeat" style="font-size:2.5rem;color:#d97706;"></i>
-                        <p class="mt-3" style="font-weight:700;color:#b45309;">后端服务版本过旧，未加载海龟汤模块</p>
-                        <p class="text-muted" style="font-size:0.9rem;">请重启后端服务：在运行 uvicorn 的终端按 Ctrl+C 停止，<br>再重新执行启动命令后刷新本页</p>
-                    </div>`;
             } else {
-                dom.puzzleGrid.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <i class="bi bi-exclamation-triangle" style="font-size:2.5rem;color:#ef4444;"></i>
-                        <p class="mt-3 text-danger">${escapeHtml(err.message)}</p>
-                    </div>`;
+                ArkDesk.listError(err, loadPuzzles);
             }
         }
-    }
-
-    function renderPuzzleGrid(puzzles) {
-        if (!puzzles || puzzles.length === 0) {
-            dom.puzzleGrid.innerHTML = `
-                <div class="col-12 text-center py-5">
-                    <i class="bi bi-inbox" style="font-size:2.5rem;color:var(--gray-400,#94a3b8);"></i>
-                    <p class="mt-3 text-muted">暂无可用谜题</p>
-                </div>`;
-            return;
-        }
-
-        dom.puzzleGrid.innerHTML = puzzles.map((p, idx) => {
-            const stagger = (idx % 4) + 1;
-            const tags = (p.tags || []).map(t => `<span class="puzzle-tag">${escapeHtml(t)}</span>`).join('');
-            return `
-                <div class="col-md-6 col-lg-4 animate-in stagger-${stagger}">
-                    <div class="puzzle-card" data-id="${escapeHtml(p.id)}">
-                        <div class="puzzle-card-cover">
-                            <img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}" loading="lazy"
-                                 onerror="this.style.display='none';">
-                            <div class="puzzle-card-cover-overlay"></div>
-                            <span class="puzzle-difficulty">难度 ${escapeHtml(p.difficulty)}</span>
-                        </div>
-                        <div class="puzzle-card-body">
-                            <div class="puzzle-icon"><i class="bi ${safeIcon(p.icon)}"></i></div>
-                            <h3>${escapeHtml(p.name)}</h3>
-                            <p class="puzzle-desc">${escapeHtml(p.description)}</p>
-                            <div class="puzzle-tags">${tags}</div>
-                            <button class="puzzle-enter-btn">
-                                <i class="bi bi-search"></i> 开始推理
-                            </button>
-                        </div>
-                    </div>
-                </div>`;
-        }).join('');
-
-        // 触发入场动画
-        requestAnimationFrame(() => {
-            dom.puzzleGrid.querySelectorAll('.animate-in').forEach(el => el.classList.add('visible'));
-        });
-
-        // 绑定点击
-        dom.puzzleGrid.querySelectorAll('.puzzle-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const pid = card.dataset.id;
-                const p = puzzlesCache.find(x => x.id === pid);
-                if (p) selectPuzzle(p);
-            });
-        });
     }
 
     // ------------------ 解谜流程 ------------------
     async function selectPuzzle(puzzle) {
         if (isSelecting) return;  // 双击防护：避免重复创建孤儿会话
         isSelecting = true;
+        dom.puzzleGrid.setAttribute('aria-busy', 'true');
+        document.getElementById('list-summary').textContent = '正在打开谜题…';
         try {
             const state = await SoupAPI.startPuzzle(puzzle.id);
             currentSession = state;
+            isAsking = false;
             hintExhausted = false;
             enterGameView(state);
         } catch (err) {
@@ -170,12 +117,14 @@
                 showConnFail();
             } else if (err.status === 404) {
                 // 后端已连接但版本过旧（无 /api/soup 路由）
-                showToast('后端版本过旧，未加载海龟汤模块，请重启后端服务');
+                showToast('这道谜题暂时无法打开，请尝试其他谜题。');
             } else {
-                showToast(err.message);
+                showToast(ArkDesk.message(err));
             }
         } finally {
             isSelecting = false;
+            dom.puzzleGrid.removeAttribute('aria-busy');
+            document.getElementById('list-summary').textContent = '';
         }
     }
 
@@ -185,12 +134,15 @@
         dom.surfaceText.innerHTML = state.soup_surface
             .map(p => `<p>${escapeHtml(p)}</p>`).join('');
         dom.surfaceText.classList.remove('collapsed');
+        dom.surfaceToggle.setAttribute('aria-expanded','true');
         dom.surfaceToggle.innerHTML = '<i class="bi bi-chevron-up"></i> 收起汤面';
 
         // 清空问答区 + 开场白
         dom.qaBody.innerHTML = '';
+        dom.qaBody.removeAttribute('aria-busy');
+        dom.hintBtn.textContent = '提示（影响评级）';
         appendHostBubble(
-            '我是本案主持人。你可以向我提出任何“是/否”问题，我会如实回答。',
+            '从一个细节开始，问我能用“是”或“否”回答的问题。每次只问一件事，不要输入真实个人信息。',
             'hint', '侦探事务所'
         );
 
@@ -201,93 +153,82 @@
         dom.askInput.disabled = false;
 
         switchView('game');
-        setTimeout(() => dom.askInput.focus(), 100);
+        if (matchMedia('(pointer:fine)').matches) dom.askInput.focus();
     }
 
-    async function handleAsk() {
+    // A previous session can return after the learner leaves. Check its identity
+    // before changing the new conversation, hint quota, results or local progress.
+    async function withSession(action, onError) {
         if (!currentSession || isAsking) return;
+        const session = currentSession;
+        isAsking = true;
+        setToolsEnabled(false);
+        dom.qaBody.setAttribute('aria-busy','true');
+        try {
+            await action(session.session_id, () => currentSession === session);
+        } catch (err) {
+            if (currentSession !== session) return;
+            if (err.status === 404) { handleExpiredSession(); return; }
+            onError?.();
+            if (err.isConnectionError?.()) showConnFail();
+            else showToast(ArkDesk.message(err));
+        } finally {
+            if (currentSession === session) {
+                isAsking = false;
+                setToolsEnabled(true);
+                dom.hintBtn.disabled = hintExhausted;
+                dom.qaBody.removeAttribute('aria-busy');
+                if (matchMedia('(pointer:fine)').matches && dom.connFailOverlay.classList.contains('d-none')) {
+                    dom.askInput.focus({preventScroll:true});
+                }
+            }
+        }
+    }
+
+    function handleAsk() {
+        if (isAsking || !currentSession) return;
         const text = dom.askInput.value.trim();
         if (!text) { showToast('请输入你的问题'); return; }
-
-        isAsking = true;
-        dom.askSendBtn.disabled = true;
         dom.askInput.value = '';
-
-        // 立即渲染玩家问题
-        appendPlayerBubble(text);
-
-        try {
-            const result = await SoupAPI.askQuestion(currentSession.session_id, text);
+        const row = appendPlayerBubble(text);
+        row.classList.add('pending');
+        return withSession(async (id, active) => {
+            const result = await SoupAPI.askQuestion(id, text);
+            if (!active()) return;
+            row.classList.remove('pending');
             appendHostBubble(result.reply, result.answer, '主持人');
             updateProgress(result);
-        } catch (err) {
-            if (err.isConnectionError && err.isConnectionError()) {
-                showConnFail();
-            } else if (err.status === 404) {
-                handleExpiredSession();
-            } else {
-                appendHostBubble('（出了点问题：' + err.message + '）', 'irrelevant', '系统');
-            }
-        } finally {
-            isAsking = false;
-            dom.askSendBtn.disabled = false;
-            dom.askInput.focus();
-        }
+        }, () => {
+            row.classList.remove('pending');
+            row.classList.add('failed');
+            if (!dom.askInput.value) dom.askInput.value = text;
+        });
     }
 
-    async function handleHint() {
-        if (!currentSession || isAsking || hintExhausted) return;
-        isAsking = true;
-        dom.hintBtn.disabled = true;
-        try {
-            const result = await SoupAPI.getHint(currentSession.session_id);
-            appendHostBubble('💡 提示：' + result.hint, 'hint', '侦探事务所');
-            if (dom.hintCountEl) dom.hintCountEl.textContent = result.hints_used;
-            if (result.exhausted || (Number(result.remaining) || 0) <= 0) {
-                hintExhausted = true;
-                showToast('方向提示已全部使用完毕');
-                dom.hintBtn.disabled = true;
-            } else {
-                showToast(`已发放提示（会影响最终评级），剩余 ${result.remaining} 条`);
-            }
-        } catch (err) {
-            if (err.isConnectionError && err.isConnectionError()) {
-                showConnFail();
-            } else if (err.status === 404) {
-                handleExpiredSession();
-            } else {
-                showToast(err.message);
-            }
-        } finally {
-            isAsking = false;
-            if (!hintExhausted) dom.hintBtn.disabled = false;
-            dom.askInput.focus();
-        }
+    function handleHint() {
+        if (hintExhausted) return;
+        return withSession(async (id, active) => {
+            const result = await SoupAPI.getHint(id);
+            if (!active()) return;
+            appendHostBubble(result.hint, 'hint', '侦探事务所');
+            dom.hintCountEl.textContent = result.hints_used;
+            hintExhausted = result.exhausted || Number(result.remaining) <= 0;
+            dom.hintBtn.textContent = hintExhausted ? '提示已用完' : '提示（剩余 ' + result.remaining + ' 条）';
+            showToast(hintExhausted ? '方向提示已全部使用完毕' : '已使用提示，会影响最终评级。');
+        });
     }
 
-    async function handleReveal() {
+    function handleReveal() {
         if (!currentSession || isAsking) return;
-        if (!confirm('确定要揭晓汤底吗？揭晓后将无法继续提问本局。')) return;
-
-        isAsking = true;
-        dom.revealBtn.disabled = true;
-        try {
-            const finalState = await SoupAPI.revealAnswer(currentSession.session_id);
-            if (finalState.result) window.ArkProgress?.record('soup', currentSession.session_id);
+        if (!confirm('确定揭晓汤底吗？揭晓后本局将不能继续提问。')) return;
+        return withSession(async (id, active) => {
+            const finalState = await SoupAPI.revealAnswer(id);
+            if (!active()) return;
+            if (!finalState.result) { showToast('还没拿到复盘，请稍后再试。'); return; }
+            window.ArkProgress?.record('soup', id);
             renderResult(finalState);
             switchView('result');
-        } catch (err) {
-            if (err.isConnectionError && err.isConnectionError()) {
-                showConnFail();
-            } else if (err.status === 404) {
-                handleExpiredSession();
-            } else {
-                showToast(err.message);
-            }
-        } finally {
-            isAsking = false;
-            dom.revealBtn.disabled = false;
-        }
+        });
     }
 
     // 会话已被服务端回收（TTL 过期/后端重启）：给出明确引导并退出到谜题列表
@@ -343,13 +284,14 @@
         const row = document.createElement('div');
         row.className = 'qa-row qa-player';
         row.innerHTML = `
-            <div class="qa-avatar"><i class="bi bi-person-fill" style="color:#34d399;"></i></div>
+            <div class="qa-avatar">${ArkDesk.icon("profile")}</div>
             <div class="qa-content">
                 <span class="qa-name">你</span>
                 <div class="qa-bubble">${escapeHtml(text)}</div>
             </div>`;
         dom.qaBody.appendChild(row);
         scrollToBottom();
+        return row;
     }
 
     function appendHostBubble(text, answerType, name) {
@@ -357,7 +299,7 @@
         row.className = 'qa-row qa-host' + (answerType === 'hint' ? ' qa-hint-tip' : '');
         const badge = ANSWER_BADGES[answerType] || '';
         row.innerHTML = `
-            <div class="qa-avatar">🕵️</div>
+            <div class="qa-avatar">${ArkDesk.icon("search")}</div>
             <div class="qa-content">
                 <span class="qa-name">${escapeHtml(name || '主持人')}</span>
                 <div class="qa-bubble">${escapeHtml(text)}</div>
@@ -420,14 +362,19 @@
                 ${lessonsHtml}
             </div>
             <div class="result-actions">
+                ${ArkDesk.nextLesson(state.puzzle_id)}
                 <button class="btn-play-again" id="playAgainBtn"><i class="bi bi-arrow-repeat"></i> 再来一局</button>
-                <a href="soup.html" class="btn-back-list"><i class="bi bi-grid"></i> 返回谜题列表</a>
+                <button id="backListBtn" class="btn-back-list" type="button">返回谜题列表</button>
             </div>`;
 
         document.getElementById('playAgainBtn').addEventListener('click', () => {
+            const puzzle = puzzlesCache.find(item => item.id === state.puzzle_id);
+            if (puzzle) selectPuzzle(puzzle);
+            else switchView('home');
+        });
+        document.getElementById('backListBtn').addEventListener('click', () => {
             currentSession = null;
             switchView('home');
-            // 谜题列表数据未变化，无需重新拉取重渲染
             if (!puzzlesCache.length) loadPuzzles();
         });
     }
@@ -460,12 +407,17 @@
     }
 
     async function handleRetryConn() {
+        dom.retryConnBtn.disabled = true;
+        dom.retryConnBtn.textContent = '重试中…';
         const alive = await SoupAPI.ping();
+        dom.retryConnBtn.disabled = false;
+        dom.retryConnBtn.textContent = '重试连接';
         if (alive) {
             dom.connFailOverlay.classList.add('d-none');
-            loadPuzzles();
+            if (!puzzlesCache.length) loadPuzzles();
+            else showToast('已恢复连接，请重新确认上一步。');
         } else {
-            showToast('仍未连接到服务器，请确认后端已启动');
+            showToast('仍然无法连接，请检查网络或稍后再试。');
         }
     }
 

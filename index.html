@@ -5,11 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>反诈方舟 - 沉浸式反诈教育平台</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="shared/home-base.css">
     <style>
         :root {
             --brand-dark: #0a0f1c;
@@ -155,24 +151,6 @@
         .welcome-section.resist{
             transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
         }
-        /* 顶部返回引导箭头 — 仅桌面端保留，手机端靠上滑 */
-        #backToWelcomeBtn{
-            position:fixed;top:70px;right:16px;
-            z-index:200;
-            width:34px;height:34px;
-            background:rgba(15,23,42,0.75);
-            border:1px solid rgba(56,189,248,0.25);
-            border-radius:50%;
-            display:none;
-            align-items:center;justify-content:center;
-            cursor:pointer;
-            backdrop-filter:blur(12px);
-            color:rgba(255,255,255,0.6);
-            transition:all 0.25s ease;
-            font-size:0.8rem;
-        }
-        #backToWelcomeBtn:hover{background:rgba(6,182,212,0.2);color:white;border-color:rgba(6,182,212,0.5);}
-        @media(max-width:768px){ #backToWelcomeBtn{ display:none!important; } }
         .project-badge{
             display:inline-flex;align-items:center;gap:10px;
             background:rgba(255,255,255,0.06);
@@ -384,7 +362,7 @@
         /* 虚化背景图层 */
         .hero-banner-bg{
             position:absolute;inset:0;
-            background-image:url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1400&q=80');
+            background-image:url('assets/campus-hero.webp');
             background-size:cover;
             background-position:center 30%;
             filter:blur(3px) brightness(0.45) saturate(0.8);
@@ -1541,7 +1519,6 @@
             :root{ --spacing-3xl:2rem; --spacing-2xl:1.5rem; }
             .section{ padding:1.8rem 0; }
             .deco-glow,.deco-dots,.deco-line{ display:none!important; }
-            #backToWelcomeBtn{ display:none!important; }
 
             /* 引导页 */
             .main-headline{ font-size:clamp(2.2rem,10vw,3.5rem); margin-bottom:1rem; }
@@ -1965,67 +1942,68 @@
     <link rel="stylesheet" href="shared/ark-campus-v9.css">
     <link rel="stylesheet" href="shared/ark-campus-v10.css">
     <link rel="stylesheet" href="shared/ark-campus-v11.css">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/ark-favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/ark-favicon-32.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/ark-favicon.svg">
+    <link rel="stylesheet" href="shared/home.css?v=folio2">
+    <noscript><style>
+        .animate-in { opacity: 1; transform: none; }
+        #welcomeScreen { touch-action: auto; }
+    </style></noscript>
 </head>
 <body>
-    <div class="transition-overlay" id="transOverlay"></div>
-    <canvas id="universeCanvas"></canvas>
+    <div class="transition-overlay" id="transOverlay" aria-hidden="true" hidden></div>
 
-    <!-- 顶部返回引导页按钮 -->
-    <div id="backToWelcomeBtn" title="返回引导页">
-        <i class="bi bi-chevron-up"></i>
-    </div>
+    <canvas id="starWake" aria-hidden="true" hidden></canvas>
 
     <!-- ===== 引导页 ===== -->
-    <section class="welcome-section" id="welcomeScreen">
+    <section class="welcome-section" id="welcomeScreen" tabindex="-1" aria-label="反诈方舟星空">
+        <canvas id="universeCanvas" aria-hidden="true"></canvas>
+        <div class="harbor-mist" aria-hidden="true"></div>
         <div class="welcome-content">
             <h1 class="main-headline">
-                欢迎来到<br>
+                <span class="welcome-eyebrow">欢迎来到</span>
                 <span class="brand-text">反诈方舟</span>
             </h1>
-            <p class="sub-headline" id="typewriter"></p>
+            <p class="sub-headline" id="typewriter" aria-live="off"></p>
         </div>
-        <!-- 下滑引导：文字 + 三叠箭头 -->
-        <div class="scroll-hint-arrow">
-            <span class="scroll-hint-label">开启旅程</span>
-            <div class="arrow-chevron"></div>
-            <div class="arrow-chevron"></div>
-            <div class="arrow-chevron"></div>
-        </div>
-        <div class="scroll-hint" id="scrollHint"></div>
+        <div class="star-tide" aria-hidden="true"></div>
+        <img class="voyage" src="assets/ark-voyage.svg" width="260" height="210" alt="" fetchpriority="high">
+        <a id="enterArk" class="scroll-hint-arrow" href="#home" aria-label="下滑或点击启航，进入校园首页">
+            <svg class="wayfinder" aria-hidden="true" viewBox="0 0 144 64" fill="none">
+                <defs>
+                    <linearGradient id="orbit-light"><stop stop-color="#62c5f5"/><stop offset=".48" stop-color="#dafcff"/><stop offset="1" stop-color="#a4a4ff"/></linearGradient>
+                </defs>
+                <ellipse cx="72" cy="32" rx="62" ry="11" stroke="url(#orbit-light)" stroke-opacity=".52" stroke-width=".8" transform="rotate(-12 72 32)"/>
+                <circle cx="72" cy="32" r="25" fill="#5dcaf8" fill-opacity=".06" stroke="#a9e6ff" stroke-opacity=".52"/>
+                <circle class="bearing" cx="72" cy="32" r="25" pathLength="100" stroke="url(#orbit-light)" stroke-width="2" stroke-linecap="round" transform="rotate(-90 72 32)"/>
+                <g class="guiding-star">
+                    <path d="M108 9l1.5 6.5L116 17l-6.5 1.5L108 25l-1.5-6.5L100 17l6.5-1.5Z" fill="#ffe4a7"/>
+                    <circle cx="30" cy="49" r="1.8" fill="#c6f7ff"/>
+                </g>
+                <path class="current" d="M62 28l10 10 10-10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
+            </svg>
+            <span class="scroll-hint-label">下滑启航</span>
+        </a>
     </section>
 
     <!-- ===== 导航栏 ===== -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top" id="mainNavbar">
+    <nav class="navbar navbar-expand-lg navbar-custom scrolled" id="mainNavbar" aria-label="主导航">
         <div class="container">
             <!-- Logo -->
-            <a class="nav-logo-wrap" href="#">
-                <div class="nav-logo-icon">
-                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="logoG" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#38bdf8"/>
-                                <stop offset="1" stop-color="#818cf8"/>
-                            </linearGradient>
-                        </defs>
-                        <!-- 船体 -->
-                        <path d="M5 21 Q16 28 27 21 L25 26 Q16 32 7 26 Z" fill="url(#logoG)" opacity="0.85"/>
-                        <!-- 船帆主（左） -->
-                        <path d="M15 4 L15 20 L4 20 Z" fill="url(#logoG)"/>
-                        <!-- 船帆副（右） -->
-                        <path d="M17 7 L17 20 L28 20 Z" fill="url(#logoG)" opacity="0.55"/>
-                        <!-- 桅杆 -->
-                        <line x1="16" y1="2" x2="16" y2="21" stroke="white" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
-                    </svg>
-                </div>
+            <a class="nav-logo-wrap" href="#" aria-label="反诈方舟，返回星空" title="返回星空">
+                <img class="nav-logo-icon" src="assets/ark-mark.svg" width="48" height="48" alt="">
                 <div class="nav-logo-text-wrap">
                     <span class="nav-logo-title">反诈方舟</span>
-                    <span class="nav-logo-sub" style="display:inline;">Anti-Fraud Ark</span>
+                    <svg class="nav-logotype" viewBox="0 0 468 100" fill="none" stroke="currentColor" stroke-width="10.7" stroke-linejoin="miter" stroke-linecap="butt" aria-hidden="true" focusable="false">
+                      <path d="M89 9Q57 16 21 17V43Q21 73 7 92M21 37H83Q67 77 26 92M36 38Q51 78 95 92"/>
+                      <path transform="translate(121)" d="M11 9L27 23M4 37H22V84L39 70M57 5Q48 29 35 42M49 24H96M60 24V97M60 47H90M60 71H93"/>
+                      <path transform="translate(242)" d="M42 5L55 19M4 26H96M43 26Q41 71 8 91M40 47H81L78 80Q77 92 67 92H52"/>
+                      <path transform="translate(363)" d="M51 5L40 20M8 92Q23 76 23 50V20H80V82Q80 92 70 92H56M4 55H97M43 31L59 43M43 65L59 77"/>
+                    </svg>
+                    <span class="nav-logo-sub">Anti-Fraud Ark</span>
                 </div>
             </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="菜单">
-                <i class="bi bi-list" style="font-size:1.2rem;"></i>
-            </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto">
                     <li class="nav-item"><a class="nav-link active" href="#home">首页</a></li>
@@ -2033,21 +2011,27 @@
                     <li class="nav-item"><a class="nav-link" href="#treehole">树洞</a></li>
                     <li class="nav-item"><a class="nav-link" href="#about">关于</a></li>
                 </ul>
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link nav-cta-btn" href="#training">
-                            <i class="bi bi-shield-check"></i> 开始训练
-                        </a>
-                    </li>
-                </ul>
             </div>
+            <a class="nav-cta-btn" href="#training">
+                开始训练
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h17M13 5l7 7-7 7"/>
+                </svg>
+            </a>
+            <button class="navbar-toggler" type="button" aria-controls="navbarNav" aria-expanded="false" aria-label="菜单">
+                <span class="nav-menu-lines" aria-hidden="true"></span>
+            </button>
             <div class="ark-user-area">
                 <button class="ark-user-button" id="ark-profile-open" type="button" aria-label="用户菜单" aria-expanded="false" aria-controls="ark-user-menu" title="用户菜单">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2"/><path d="M5.2 19c.4-3.3 3-5.1 6.8-5.1s6.4 1.8 6.8 5.1"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="16" cy="16" r="13.4"/>
+                        <circle cx="16" cy="12.4" r="4.35"/>
+                        <path d="M7.5 25.9a8.8 7.9 0 0 1 17 0"/>
+                    </svg>
                 </button>
                 <div id="ark-user-menu" class="ark-user-menu" hidden>
-                    <button type="button" data-ark-dialog="ark-profile-dialog"><i class="bi bi-person-badge" aria-hidden="true"></i><span>个人档案</span></button>
-                    <button type="button" data-ark-dialog="ark-tools-dialog"><i class="bi bi-tools" aria-hidden="true"></i><span>实用工具</span></button>
+                    <button type="button" data-ark-dialog="ark-profile-dialog"><i class="bi bi-person-badge" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#profile"/></svg></i><span>个人档案</span></button>
+                    <button type="button" data-ark-dialog="ark-tools-dialog"><i class="bi bi-tools" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#tools"/></svg></i><span>实用工具</span></button>
                 </div>
             </div>
         </div>
@@ -2068,56 +2052,48 @@
                     <div class="hero-banner-body">
                         <span class="hero-eyebrow">反诈方舟 · 大学生反诈平台</span>
                         <h2 class="hero-title">筑牢校园<em>反诈防线</em></h2>
-                        <p class="hero-desc">从兼职、二手交易到冒充辅导员，练习识别大学生活里的常见骗局。</p>
+                        <p class="hero-desc">从兼职、二手交易到冒充辅导员，<br>练习识别大学生活里的常见骗局。</p>
                     </div>
                 </div>
             </div>
             <div class="info-alert-custom animate-in">
                 <div class="ia-icon-wrap">
-                    <i class="bi bi-info-circle"></i>
+                    <i class="bi bi-info-circle"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#info"/></svg></i>
                 </div>
                 <div class="ia-content">
                     <span class="ia-label">校园情景练习</span>
                     <span class="ia-text">可以先体验闯关剧场，再试试话术推理和知识练习。</span>
                 </div>
             </div>
-            <!-- 核心特性四卡 -->
-            <div class="feature-strip">
-                <div class="fs-card fs-c1">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-controller fs-card-deco-icon"></i>
+            <!-- 平台概览 -->
+            <div class="feature-strip" role="list" aria-label="平台概览">
+                <div class="fs-card fs-c1" role="listitem">
                     <div>
-                        <div class="fs-icon"><i class="bi bi-controller"></i></div>
-                        <div class="fs-num">4</div>
+                        <div class="fs-icon"><i class="bi bi-controller"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#game"/></svg></i></div>
+                        <div class="fs-num">4 项</div>
                         <div class="fs-label">情景化学习</div>
                     </div>
                     <div class="fs-sub">沉浸剧场 · 推理训练 · 闯关解锁</div>
                 </div>
-                <div class="fs-card fs-c2">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-tree-fill fs-card-deco-icon"></i>
+                <div class="fs-card fs-c2" role="listitem">
                     <div>
-                        <div class="fs-icon"><i class="bi bi-tree-fill"></i></div>
+                        <div class="fs-icon"><i class="bi bi-tree-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#tree"/></svg></i></div>
                         <div class="fs-num">待开放</div>
                         <div class="fs-label">树洞社区</div>
                     </div>
                     <div class="fs-sub">交流与求助指引</div>
                 </div>
-                <div class="fs-card fs-c3">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-person-bounding-box fs-card-deco-icon"></i>
+                <div class="fs-card fs-c3" role="listitem">
                     <div>
-                        <div class="fs-icon"><i class="bi bi-person-bounding-box"></i></div>
+                        <div class="fs-icon"><i class="bi bi-person-bounding-box"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#profile"/></svg></i></div>
                         <div class="fs-num">6 题</div>
                         <div class="fs-label">心理测评</div>
                     </div>
                     <div class="fs-sub">情境答题 · 即时反馈</div>
                 </div>
-                <div class="fs-card fs-c4">
-                    <div class="fs-card-bg"></div>
-                    <i class="bi bi-shield-lock-fill fs-card-deco-icon"></i>
+                <div class="fs-card fs-c4" role="listitem">
                     <div>
-                        <div class="fs-icon"><i class="bi bi-mortarboard"></i></div>
+                        <div class="fs-icon"><i class="bi bi-mortarboard"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#campus"/></svg></i></div>
                         <div class="fs-num">校园</div>
                         <div class="fs-label">日常反诈</div>
                     </div>
@@ -2129,13 +2105,12 @@
                     <a class="feature-card fc-theme-1" href="#training" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&q=75" alt="情景剧场" loading="lazy">
+                            <img src="assets/ark-theater.svg" alt="情景剧场" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M14 15l28-5 5 23-29 5Z M13 15l31-5-4-6-29 6Z M17 9l5 5m8-8 5 6"/><path d="m27 20 1 10 9-7z"/><path d="m52 12 3-5m0 15 6-1"/></svg>
-                            <div class="feature-icon"><i class="bi bi-film"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">情景剧场</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">沉浸式闯关，玩中学防诈</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;"><span class="ark-phrase">沉浸式闯关，</span><span class="ark-phrase">玩中学防诈</span></p>
                             <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
                         </div>
                     </a>
@@ -2144,13 +2119,12 @@
                     <a class="feature-card fc-theme-2" href="#assessment" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=75" alt="心理测评" loading="lazy">
+                            <img src="assets/ark-assessment.svg" alt="心理测评" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M15 16q-4-10 4-11 8-2 11 5 4-7 11-3 6 4 1 11L29 31Z"/><path d="M8 38c7-4 17-3 21 0 6-4 17-3 25 0M51 10l4 1m-9-6 2-4"/></svg>
-                            <div class="feature-icon"><i class="bi bi-clipboard2-pulse"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">心理测评</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">完成六道校园情境题，查看建议</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;"><span class="ark-phrase">完成六道</span><span class="ark-phrase">校园</span><span class="ark-phrase">情境题，</span><span class="ark-phrase">查看建议</span></p>
                             <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
                         </div>
                     </a>
@@ -2159,13 +2133,12 @@
                     <a class="feature-card fc-theme-3" href="#treehole" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=400&q=75" alt="反诈树洞" loading="lazy">
+                            <img src="assets/ark-treehole.svg" alt="反诈树洞" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M15 28q-8-2-8-10c0-8 10-12 19-11s16 5 16 12-8 10-17 10l-9 5Z"/><path d="M43 12c9 1 14 5 13 10s-6 7-10 7l1 6-7-5m-26-12h18m-13 4h11"/></svg>
-                            <div class="feature-icon"><i class="bi bi-tree"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈树洞</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">交流与校园求助指引</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;"><span class="ark-phrase">交流与</span><span class="ark-phrase">校园求助指引</span></p>
                             <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
                         </div>
                     </a>
@@ -2174,13 +2147,12 @@
                     <a class="feature-card fc-theme-4" href="knowledge.html" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&q=75" alt="知识速查" loading="lazy">
+                            <img src="assets/ark-knowledge.svg" alt="知识速查" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M10 13q11-2 20 5 9-7 24-5l-3 23q-12-3-21 5-10-7-22-4Z M30 18v22M15 22q6 0 9 3m12 0q4-4 11-4"/><path d="M49 6l1-4m5 6 5-2"/></svg>
-                            <div class="feature-icon"><i class="bi bi-journal-bookmark"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">知识速查</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;">核对常见骗局与风险信号</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:1rem;flex:1;"><span class="ark-phrase">核对常见骗局</span><span class="ark-phrase">与风险信号</span></p>
                             <span class="btn btn-outline-primary btn-sm" style="border-radius:var(--radius-full);padding:0.35rem 1.2rem;">进入</span>
                         </div>
                     </a>
@@ -2258,10 +2230,10 @@
  </svg>
                 </div>
                 <div class="pc-content">
-                    <div class="pc-tag"><i class="bi bi-stars" aria-hidden="true"></i> 6 道情境题</div>
+                    <div class="pc-tag"><i class="bi bi-stars" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#spark"/></svg></i> 6 道情境题</div>
                     <h3 class="pc-title">心理测评</h3>
                     <p class="pc-desc">当催促、求助或意外来临，看看你的第一反应。答完即可查看结果与建议。</p>
-                    <button id="ark-check-open" type="button" class="pc-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> 开始测评</button>
+                    <button id="ark-check-open" type="button" class="pc-btn"><i class="bi bi-play-fill" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#play"/></svg></i> 开始测评</button>
                 </div>
             </div>
         </div>
@@ -2283,13 +2255,12 @@
                     <a href="theater.html" class="feature-card fc-theme-5 animate-in stagger-1" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&q=75" alt="闯关剧场" loading="lazy">
+                            <img src="assets/ark-theater.svg" alt="闯关剧场" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M17 33q15 7 29-1l1-19-30-1z M17 12l29 1-1-8-27 1z"/><path d="m27 19 10 5-10 6z M8 18l-4-1m7 10-5 3m45-12 8-4"/></svg>
-                            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">闯关剧场</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">沉浸式体验，双视角识破诈骗套路</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;"><span class="ark-phrase">沉浸式体验，</span><span class="ark-phrase">双视角识破诈骗套路</span></p>
                             <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#1e40af,#3b82f6);border:none;padding:6px 18px;">进入剧场</span>
                         </div>
                     </a>
@@ -2298,13 +2269,12 @@
                     <a href="battle.html" class="feature-card fc-theme-6 animate-in stagger-2" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1577563908411-5077b6dc7624?w=400&q=75" alt="话术实战营" loading="lazy">
+                            <img src="assets/ark-battle.svg" alt="话术实战营" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M20 28c-7 0-11-5-11-10 0-7 9-11 19-11s17 5 17 12-7 12-17 12h-4l-6 6z"/><path d="m24 14-5 8h7l-2 5 8-8h-7l3-5m22 3 7-3m-6 9 7 2"/></svg>
-                            <div class="feature-icon"><i class="bi bi-chat-square-text"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">话术实战营</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">自由对话攻防，实时拆解诈骗话术</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;"><span class="ark-phrase">自由对话攻防，</span><span class="ark-phrase">实时拆解诈骗话术</span></p>
                             <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#8b5cf6,#a78bfa);border:none;padding:6px 18px;">进入实战</span>
                         </div>
                     </a>
@@ -2313,13 +2283,12 @@
                     <a href="soup.html" class="feature-card fc-theme-7 animate-in stagger-3" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1509228627152-72ae9ae6848d?w=400&q=75" alt="反诈海龟汤" loading="lazy">
+                            <img src="assets/ark-soup.svg" alt="反诈海龟汤" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M19 17c0-8 6-13 14-12 7 1 12 8 10 15-1 5-6 6-7 13H26c0-7-7-8-7-16Zm7 20h11m-9 4h6"/><path d="M11 15l-6-2m42-6 7-5m-4 25 7 4M29 23l3-5 3 5"/></svg>
-                            <div class="feature-icon"><i class="bi bi-lightbulb"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈海龟汤</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">推理还原，识破诈骗逻辑</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;"><span class="ark-phrase">推理还原，</span><span class="ark-phrase">识破诈骗逻辑</span></p>
                             <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:6px 18px;">进入推理</span>
                         </div>
                     </a>
@@ -2328,13 +2297,12 @@
                     <a href="knowledge.html" class="feature-card fc-theme-8 animate-in stagger-4" style="text-decoration:none;color:inherit;">
                         <div class="fc-bg-gradient"></div>
                         <div class="feature-card-img">
-                            <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&q=75" alt="反诈知识库" loading="lazy">
+                            <img src="assets/ark-knowledge.svg" alt="反诈知识库" loading="lazy">
                             <div class="feature-card-img-overlay"></div>
                         </div>
                         <div class="feature-card-body"><svg class="ark-card-doodle" viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false"><path d="M16 12v23q11-2 17 5 7-7 16-6V11q-10-1-16 6-6-7-17-5ZM33 17v22m5-14 6-3m-23 0 7 3"/><path d="M49 6l4-1m1 6 5 1"/></svg>
-                            <div class="feature-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
                             <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem;">反诈知识库</h3>
-                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;">诈骗类型详解，真实案例剖析</p>
+                            <p style="color:var(--gray-500);font-size:0.9rem;flex:1;margin-bottom:1rem;"><span class="ark-phrase">诈骗类型详解，</span><span class="ark-phrase">真实案例剖析</span></p>
                             <span class="btn btn-primary btn-sm" style="border-radius:var(--radius-full);background:linear-gradient(135deg,#047857,#10b981);border:none;padding:6px 18px;">进入知识库</span>
                         </div>
                     </a>
@@ -2357,7 +2325,7 @@
             <div class="treehole-banner animate-in">
                 <img src="assets/treehole-sketch.svg" alt="" loading="lazy">
                 <div class="treehole-banner-overlay">
-                    <i class="bi bi-tree-fill"></i>
+                    <i class="bi bi-tree-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#tree"/></svg></i>
                     <div class="treehole-banner-text">
                         <h4>反诈树洞</h4>
                         <p>遇到骗局或觉得不安，可以先找人聊聊。</p>
@@ -2379,12 +2347,12 @@
                     <circle cx="104" cy="104" r="2.4" fill="#8bb5a5"/><circle cx="202" cy="25" r="2.4" fill="#a1c5b8"/>
                 </svg>
                 <div class="treehole-card-head">
-                    <h5><i class="bi bi-chat-dots" aria-hidden="true"></i> 匿名倾诉 <span class="treehole-state">暂未开放</span></h5>
+                    <h5><i class="bi bi-chat-dots" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#chat"/></svg></i> 匿名倾诉 <span class="treehole-state">暂未开放</span></h5>
                     <p>给难说出口的感受，留一点空间。</p>
                 </div>
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <select class="form-select" disabled>
+                        <select class="form-select" aria-label="选择诈骗类型" disabled>
                             <option>选择诈骗类型</option>
                             <option>冒充老师诈骗</option>
                             <option>兼职刷单诈骗</option>
@@ -2392,7 +2360,7 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <select class="form-select" disabled>
+                        <select class="form-select" aria-label="选择心情" disabled>
                             <option>选择心情</option>
                             <option>愤怒</option>
                             <option>后悔</option>
@@ -2401,7 +2369,7 @@
                         </select>
                     </div>
                     <div class="col-md-12">
-                        <textarea class="form-control" rows="3" disabled placeholder="想说的话…"></textarea>
+                        <textarea class="form-control" rows="3" disabled aria-label="想说的话" placeholder="想说的话…"></textarea>
                     </div>
                     <div class="col-md-12 text-end">
                         <button class="btn btn-primary" disabled>发布</button>
@@ -2409,7 +2377,7 @@
                 </div>
             </div>
             <div class="alert alert-light border animate-in">
-                <i class="bi bi-heart"></i> <strong>想找人聊聊？</strong> 可以联系所在学校的心理咨询中心。
+                <i class="bi bi-heart"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#love"/></svg></i> <strong>想找人聊聊？</strong> 可以联系所在学校的心理咨询中心。
             </div>
         </div>
     </section>
@@ -2428,7 +2396,7 @@
                 <div class="ark-about-cover-text"><span class="ark-about-label">ANTI-FRAUD ARK</span><h3>把校园里的风险，变成可以练习的情景</h3></div>
             </div>
             <div class="about-card ark-mission-card animate-in">
-                <div class="ark-about-heading"><i class="bi bi-compass" aria-hidden="true"></i><h5>项目初衷</h5></div>
+                <div class="ark-about-heading"><i class="bi bi-compass" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#compass"/></svg></i><h5>项目初衷</h5></div>
                 <p class="mt-3">反诈方舟面向大学生，用兼职、二手交易和熟人求助等校园场景，练习判断风险和核实信息。</p>
                 <div class="ark-mission-steps">
                     <div><span>01</span><strong>辨别风险</strong><small>找出不自然的话术</small></div>
@@ -2437,7 +2405,7 @@
                 </div>
             </div>
             <div class="about-card ark-team-card animate-in">
-                <div class="ark-about-heading"><i class="bi bi-people" aria-hidden="true"></i><h5>团队介绍</h5></div>
+                <div class="ark-about-heading"><i class="bi bi-people" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#people"/></svg></i><h5>团队介绍</h5></div>
                 <p class="mt-3">由大学生团队自主设计开发，从界面、后端到内容各有分工。</p>
                 <div class="ark-team-grid">
                     <article class="ark-team-role ark-team-front">
@@ -2455,11 +2423,11 @@
                 </div>
             </div>
             <div class="about-card ark-data-card animate-in">
-                <div class="ark-about-heading"><i class="bi bi-folder2-open" aria-hidden="true"></i><h5>数据与资料</h5></div>
+                <div class="ark-about-heading"><i class="bi bi-folder2-open" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#folder"/></svg></i><h5>数据与资料</h5></div>
                 <div class="compliance-grid">
                     <div class="compliance-item">
                         <div class="compliance-item-icon ci-blue">
-                            <i class="bi bi-person-lock"></i>
+                            <i class="bi bi-person-lock"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#privacy"/></svg></i>
                         </div>
                         <div class="compliance-item-body">
                             <h6>隐私保护</h6>
@@ -2468,16 +2436,13 @@
                     </div>
                     <div class="compliance-item">
                         <div class="compliance-item-icon ci-green">
-                            <i class="bi bi-journal-check"></i>
+                            <i class="bi bi-journal-check"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#book"/></svg></i>
                         </div>
                         <div class="compliance-item-body">
                             <h6>内容来源</h6>
                             <p>案例与学习资料的引用来源随内容标注。</p>
                         </div>
                     </div>
-                </div>
-                <div class="compliance-footer">
-                    <p class="text-muted small mb-0">© 2026 反诈方舟项目组 &nbsp;·&nbsp; 沉浸式反诈教育平台 V3.0</p>
                 </div>
             </div>
         </div>
@@ -2488,11 +2453,11 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header" style="background:linear-gradient(135deg,var(--brand-dark),var(--brand-blue));color:white;border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl);">
-                    <h5 class="modal-title"><i class="bi bi-tools me-2"></i>功能开发中</h5>
+                    <h5 class="modal-title"><i class="bi bi-tools me-2"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#tools"/></svg></i>功能开发中</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body text-center py-4">
-                    <i class="bi bi-clock-history" style="font-size:4rem;color:var(--gray-400);margin-bottom:1rem;"></i>
+                    <i class="bi bi-clock-history" style="font-size:4rem;color:var(--gray-400);margin-bottom:1rem;"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#clock"/></svg></i>
                     <p class="mb-0">该功能正在紧张开发中，敬请期待！</p>
                     <p class="text-muted small mt-2">感谢您对反诈方舟项目的支持</p>
                 </div>
@@ -2509,7 +2474,7 @@
             <form method="dialog"><button class="ark-profile-close" type="submit" aria-label="关闭实用工具" autofocus>×</button></form>
         </div>
             <div class="tool-card tools-response">
-                <h5><i class="bi bi-clipboard-check" aria-hidden="true"></i> 遇到诈骗怎么办</h5>
+                <h5><i class="bi bi-clipboard-check" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#quiz"/></svg></i> 遇到诈骗怎么办</h5>
                 <ol>
                     <li><span class="ark-response-no" aria-hidden="true">01</span><div><strong>立即止损</strong><p>联系银行或支付平台，按指引挂失或冻结有关账户。</p></div></li>
                     <li><span class="ark-response-no" aria-hidden="true">02</span><div><strong>保存证据</strong><p>保留聊天、转账和交易记录，以及对方账号、链接等信息。</p></div></li>
@@ -2519,17 +2484,17 @@
                 </ol>
             </div>
             <div class="tool-card">
-                <h5><i class="bi bi-list-check"></i> 防诈自查清单</h5>
+                <h5><i class="bi bi-list-check"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#quiz"/></svg></i> 防诈自查清单</h5>
                 <div class="row mt-3">
                     <div class="col-md-6">
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>兼职刷单：任何要求先垫付的都是诈骗</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>网购退款：只走官方渠道，不点陌生链接</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>校园贷：注销校园贷是诈骗，不用理会</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#check"/></svg></i> <span>兼职刷单：任何要求先垫付的都是诈骗</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#check"/></svg></i> <span>网购退款：只走官方渠道，不点陌生链接</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#check"/></svg></i> <span>校园贷：注销校园贷是诈骗，不用理会</span></div>
                     </div>
                     <div class="col-md-6">
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>冒充身份：转账前一定要电话/当面核实</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>游戏交易：走正规平台，不私下交易</span></div>
-                        <div class="checklist-item"><i class="bi bi-check-circle-fill"></i> <span>验证码：任何人索要验证码都是诈骗</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#check"/></svg></i> <span>冒充身份：转账前一定要电话/当面核实</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#check"/></svg></i> <span>游戏交易：走正规平台，不私下交易</span></div>
+                        <div class="checklist-item"><i class="bi bi-check-circle-fill"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/ark-icons.svg#check"/></svg></i> <span>验证码：任何人索要验证码都是诈骗</span></div>
                     </div>
                 </div>
             </div>
@@ -2566,27 +2531,13 @@
     <footer>
         <div class="container">
             <div class="text-center mb-3" style="display:flex;align-items:center;justify-content:center;gap:8px;">
-                <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.55;flex-shrink:0;">
-                    <defs>
-                        <linearGradient id="fLG" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/>
-                        </linearGradient>
-                        <linearGradient id="fLG2" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#0ea5e9"/><stop offset="1" stop-color="#6366f1"/>
-                        </linearGradient>
-                    </defs>
-                    <path d="M5 21 Q16 28 27 21 L25 26 Q16 32 7 26 Z" fill="url(#fLG)" opacity="0.85"/>
-                    <path d="M15 4 L15 20 L4 20 Z" fill="url(#fLG)"/>
-                    <path d="M17 7 L17 20 L28 20 Z" fill="url(#fLG)" opacity="0.55"/>
-                    <line x1="16" y1="2" x2="16" y2="21" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
-                </svg>
+                <img src="assets/ark-mark.svg" width="30" height="30" alt="" class="footer-ark">
                 <span style="font-size:0.9rem;font-weight:600;color:rgba(255,255,255,0.4);font-family:'Noto Serif SC',serif;letter-spacing:0.05em;">反诈方舟</span>
             </div>
-            <p class="text-center">&copy; 2026 反诈方舟项目组 &nbsp;|&nbsp; 面向大学生 &nbsp;|&nbsp; 沉浸式反诈教育平台 V3.0</p>
+            <p class="text-center"><span class="ark-phrase">&copy; 2026 反诈方舟项目组</span><span class="ark-separator" aria-hidden="true"> &nbsp;|&nbsp; </span><span class="ark-phrase">面向大学生</span><span class="ark-separator" aria-hidden="true"> &nbsp;|&nbsp; </span><span class="ark-phrase">沉浸式反诈教育平台 V3.0</span></p>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
     /* ========================================
        深空星尘Canvas系统
@@ -2595,20 +2546,26 @@
         var canvas=document.getElementById('universeCanvas');
         if(!canvas)return;
         var ctx=canvas.getContext('2d');
+        if(!ctx)return;
         var W,H,mouseX=-9999,mouseY=-9999,mouseActive=false,time=0;
-        var universeRunning=true;
+        var universeRunning=true, frame=0, lastFrame=0;
+        var motion=window.matchMedia('(prefers-reduced-motion: reduce)'), quiet=motion.matches;
         var isMobile = window.innerWidth < 768;
-        var CFG={
-            farStars: isMobile ? 600 : 1400,
-            midStars: isMobile ? 280 : 650,
-            nearDust: isMobile ? 70 : 160,
-            glowParticles: isMobile ? 28 : 56,
-            nebulae: isMobile ? 3 : 5,
-            milkyWay: isMobile ? 250 : 550,
-            meteorMax: 3
-        };
+        var CFG={ meteorMax:2 }, nextMeteor=.65;
         var farStars=[],midStars=[],nearDust=[],glowParticles=[],nebulae=[],meteors=[],milkyWay=[];
-        function resize(){W=window.innerWidth;H=window.innerHeight;canvas.width=W;canvas.height=H;initAll();}
+        function resize(){
+            W=canvas.clientWidth;H=canvas.clientHeight;
+            isMobile = W < 768;
+            CFG.farStars = isMobile ? 600 : 1400;
+            CFG.midStars = isMobile ? 280 : 650;
+            CFG.nearDust = isMobile ? 70 : 160;
+            CFG.glowParticles = isMobile ? 28 : 56;
+            CFG.milkyWay = isMobile ? 250 : 550;
+            // Sharpen the fine stars without rendering a full high-DPI laptop canvas.
+            var scale=Math.min(window.devicePixelRatio||1,1.75,Math.sqrt(2250000/Math.max(1,W*H)));
+            canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+            ctx.setTransform(scale,0,0,scale,0,0);initAll();
+        }
         function initAll(){initFarStars();initMidStars();initNearDust();initGlowParticles();initNebulae();initMilkyWay();}
         function starColor(){
             var r=Math.random();
@@ -2618,10 +2575,10 @@
             return{r:180+Math.random()*30,g:232+Math.random()*23,b:240+Math.random()*15};
         }
         function gaussRand(){var u1=Math.max(1e-6,Math.random()),u2=Math.random();return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);}
-        function initFarStars(){farStars=[];for(var i=0;i<CFG.farStars;i++)farStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*0.7+0.15,alpha:Math.random()*0.25+0.04,spd:Math.random()*0.25+0.04,ph:Math.random()*Math.PI*2,c:starColor()});}
-        function initMidStars(){midStars=[];for(var i=0;i<CFG.midStars;i++){var b=Math.random();midStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+0.45,alpha:Math.random()*0.45+0.12,spd:Math.random()*0.45+0.08,ph:Math.random()*Math.PI*2,c:starColor(),cross:b>0.88,crossLen:b>0.88?Math.random()*7+4:0,crossA:b>0.88?Math.random()*0.25+0.08:0});}}
-        function initNearDust(){nearDust=[];for(var i=0;i<CFG.nearDust;i++)nearDust.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+0.8,vx:(Math.random()-0.5)*0.12,vy:(Math.random()-0.5)*0.08,hue:190+Math.random()*75,alpha:Math.random()*0.2+0.04,ph:Math.random()*Math.PI*2,spd:0.25+Math.random()*0.5});}
-        function initGlowParticles(){glowParticles=[];for(var i=0;i<CFG.glowParticles;i++){var h=190+Math.random()*85,br=Math.random()*2.2+1.4;glowParticles.push({x:Math.random()*W,y:Math.random()*H,r:br,baseR:br,vx:(Math.random()-0.5)*0.28,vy:(Math.random()-0.5)*0.18,hue:h,sat:68+Math.random()*22,alpha:Math.random()*0.55+0.22,ph:Math.random()*Math.PI*2,spd:0.4+Math.random()*0.9,glowR:Math.random()*14+10});}}
+        function initFarStars(){farStars=[];for(var i=0;i<CFG.farStars;i++)farStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*0.7+0.15,alpha:Math.random()*0.29+0.06,spd:Math.random()*.52+.13,ph:Math.random()*Math.PI*2,c:starColor()});}
+        function initMidStars(){midStars=[];for(var i=0;i<CFG.midStars;i++){var b=Math.random();midStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+0.45,alpha:Math.random()*.49+.16,spd:Math.random()*.88+.22,ph:Math.random()*Math.PI*2,c:starColor(),cross:b>0.88,crossLen:b>0.88?Math.random()*7+4:0,crossA:b>0.88?Math.random()*0.25+0.08:0});}}
+        function initNearDust(){nearDust=[];for(var i=0;i<CFG.nearDust;i++)nearDust.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+0.8,vx:(Math.random()-.5)*.27,vy:(Math.random()-.5)*.18,hue:190+Math.random()*75,alpha:Math.random()*0.2+0.04,ph:Math.random()*Math.PI*2,spd:0.25+Math.random()*0.5});}
+        function initGlowParticles(){glowParticles=[];for(var i=0;i<CFG.glowParticles;i++){var h=190+Math.random()*85,br=Math.random()*2.2+1.4;glowParticles.push({x:Math.random()*W,y:Math.random()*H,r:br,baseR:br,vx:(Math.random()-.5)*.55,vy:(Math.random()-.5)*.43,hue:h,sat:68+Math.random()*22,alpha:Math.random()*0.55+0.22,ph:Math.random()*Math.PI*2,spd:0.4+Math.random()*0.9,glowR:Math.random()*14+10});}}
         function initNebulae(){nebulae=[];var p=[{hue:215,sat:55,px:.28,py:.28,sz:.38,a:.04,dr:.018},{hue:265,sat:45,px:.72,py:.58,sz:.32,a:.03,dr:.014},{hue:198,sat:65,px:.52,py:.18,sz:.26,a:.035,dr:.022},{hue:285,sat:38,px:.13,py:.72,sz:.28,a:.022,dr:.016},{hue:192,sat:60,px:.88,py:.32,sz:.22,a:.028,dr:.02}];for(var i=0;i<p.length;i++){var q=p[i];nebulae.push({bx:q.px*W,by:q.py*H,x:q.px*W,y:q.py*H,sz:q.sz*Math.min(W,H),hue:q.hue,sat:q.sat,a:q.a,dr:q.dr,ph:Math.random()*Math.PI*2});}}
         function initMilkyWay(){milkyWay=[];var P=[{x:-W*.12,y:H*.08},{x:W*.32,y:H*.32},{x:W*.65,y:H*.52},{x:W*1.12,y:H*.88}];var band=Math.min(W,H)*.11;for(var i=0;i<CFG.milkyWay;i++){var t=Math.random(),mt=1-t;var bx=mt*mt*mt*P[0].x+3*mt*mt*t*P[1].x+3*mt*t*t*P[2].x+t*t*t*P[3].x;var by=mt*mt*mt*P[0].y+3*mt*mt*t*P[1].y+3*mt*t*t*P[2].y+t*t*t*P[3].y;var tx=3*mt*mt*(P[1].x-P[0].x)+6*mt*t*(P[2].x-P[1].x)+3*t*t*(P[3].x-P[2].x);var ty=3*mt*mt*(P[1].y-P[0].y)+6*mt*t*(P[2].y-P[1].y)+3*t*t*(P[3].y-P[2].y);var tL=Math.hypot(tx,ty)||1;var nx=-ty/tL,ny=tx/tL;var off=gaussRand()*band*.42;var px=bx+nx*off,py=by+ny*off;if(px<-60||px>W+60||py<-60||py>H+60)continue;var df=Math.exp(-Math.abs(off)/(band*.48));milkyWay.push({x:px,y:py,r:Math.random()*.75+.15,alpha:(Math.random()*.16+.025)*df,spd:Math.random()*.18+.04,ph:Math.random()*Math.PI*2,c:starColor()});}}
         function drawBg(){var g=ctx.createLinearGradient(0,0,W*.55,H);g.addColorStop(0,'#010318');g.addColorStop(0.3,'#020617');g.addColorStop(0.65,'#030a1c');g.addColorStop(1,'#000006');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
@@ -2632,303 +2589,107 @@
         function drawNearDust(){for(var i=0;i<nearDust.length;i++){var d=nearDust[i];d.x+=d.vx;d.y+=d.vy;if(d.x<-25)d.x=W+25;if(d.x>W+25)d.x=-25;if(d.y<-25)d.y=H+25;if(d.y>H+25)d.y=-25;var p=Math.sin(time*d.spd+d.ph)*.08,a=Math.max(.015,d.alpha+p),r=Math.max(.4,d.r);var gr=ctx.createRadialGradient(d.x,d.y,0,d.x,d.y,r*5);gr.addColorStop(0,'hsla('+d.hue+',65%,72%,'+a+')');gr.addColorStop(0.35,'hsla('+d.hue+',55%,60%,'+(a*.28)+')');gr.addColorStop(1,'hsla('+d.hue+',45%,50%,0)');ctx.fillStyle=gr;ctx.fillRect(d.x-r*5,d.y-r*5,r*10,r*10);}}
         function drawMouseGlow(){if(!mouseActive)return;var r=180;var g=ctx.createRadialGradient(mouseX,mouseY,0,mouseX,mouseY,r);g.addColorStop(0,'hsla(210,80%,72%,0.06)');g.addColorStop(0.35,'hsla(220,65%,60%,0.025)');g.addColorStop(1,'hsla(200,55%,50%,0)');ctx.fillStyle=g;ctx.fillRect(mouseX-r,mouseY-r,r*2,r*2);}
         function drawGlowParticles(){var CONN=135;for(var i=0;i<glowParticles.length;i++){var p=glowParticles[i];if(mouseActive){var dx=p.x-mouseX,dy=p.y-mouseY,d=Math.hypot(dx,dy);if(d<170){var f=(170-d)/170,a=Math.atan2(dy,dx);p.x+=Math.cos(a)*f*2.8;p.y+=Math.sin(a)*f*2.8;p.r=Math.min(p.baseR+f*3.5,6.5);}else{p.r+=(p.baseR-p.r)*.06;}}else{p.r+=(p.baseR-p.r)*.06;}p.x+=p.vx;p.y+=p.vy;if(p.x<-50)p.x=W+50;if(p.x>W+50)p.x=-50;if(p.y<-50)p.y=H+50;if(p.y>H+50)p.y=-50;var pulse=Math.sin(time*p.spd+p.ph)*.1,alpha=Math.max(.08,p.alpha+pulse),r=Math.max(.4,p.r),glR=Math.max(1,p.glowR+pulse*3);var og=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,glR);og.addColorStop(0,'hsla('+p.hue+','+p.sat+'%,68%,'+(alpha*.32)+')');og.addColorStop(0.28,'hsla('+p.hue+','+p.sat+'%,58%,'+(alpha*.1)+')');og.addColorStop(1,'hsla('+p.hue+','+p.sat+'%,48%,0)');ctx.fillStyle=og;ctx.fillRect(p.x-glR,p.y-glR,glR*2,glR*2);var cg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.8);cg.addColorStop(0,'hsla('+p.hue+',75%,92%,'+alpha+')');cg.addColorStop(0.25,'hsla('+p.hue+','+p.sat+'%,72%,'+(alpha*.75)+')');cg.addColorStop(1,'hsla('+p.hue+','+p.sat+'%,58%,0)');ctx.fillStyle=cg;ctx.beginPath();ctx.arc(p.x,p.y,r*2.8,0,Math.PI*2);ctx.fill();}ctx.save();ctx.lineCap='round';for(var i=0;i<glowParticles.length;i++){for(var j=i+1;j<glowParticles.length;j++){var a=glowParticles[i],b=glowParticles[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<CONN){var op=.075*(1-d/CONN),mh=(a.hue+b.hue)/2;var lg=ctx.createLinearGradient(a.x,a.y,b.x,b.y);lg.addColorStop(0,'hsla('+a.hue+',72%,65%,'+op+')');lg.addColorStop(0.5,'hsla('+mh+',68%,62%,'+(op*1.4)+')');lg.addColorStop(1,'hsla('+b.hue+',72%,65%,'+op+')');ctx.strokeStyle=lg;ctx.lineWidth=.5+(1-d/CONN)*.7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}if(mouseActive){for(var i=0;i<glowParticles.length;i++){var p=glowParticles[i],d=Math.hypot(p.x-mouseX,p.y-mouseY);if(d<190){var op=.1*(1-d/190);var lg=ctx.createLinearGradient(mouseX,mouseY,p.x,p.y);lg.addColorStop(0,'hsla(205,88%,82%,'+(op*1.6)+')');lg.addColorStop(1,'hsla('+p.hue+',78%,72%,0)');ctx.strokeStyle=lg;ctx.lineWidth=.4+(1-d/190)*.55;ctx.beginPath();ctx.moveTo(mouseX,mouseY);ctx.lineTo(p.x,p.y);ctx.stroke();}}}ctx.restore();}
-        function updateMeteors(){if(Math.random()>.995&&meteors.length<CFG.meteorMax){var sx=Math.random()*W*.35+W*.55,sy=Math.random()*H*.12,ang=Math.PI*.58+Math.random()*.35,spd=7+Math.random()*5;meteors.push({x:sx,y:sy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,tail:110+Math.random()*70,alpha:1,w:1.4+Math.random()*1.2,hue:Math.random()>.72?38+Math.random()*15:200+Math.random()*25});}ctx.lineCap='round';for(var i=meteors.length-1;i>=0;i--){var m=meteors[i],tx=m.x-m.vx*m.tail*.15,ty=m.y-m.vy*m.tail*.15;var og=ctx.createLinearGradient(m.x,m.y,tx,ty);og.addColorStop(0,'hsla('+m.hue+',55%,88%,'+(m.alpha*.12)+')');og.addColorStop(1,'hsla('+m.hue+',55%,88%,0)');ctx.strokeStyle=og;ctx.lineWidth=m.w*7;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();var mg=ctx.createLinearGradient(m.x,m.y,tx,ty);mg.addColorStop(0,'hsla('+m.hue+',45%,96%,'+(m.alpha*.92)+')');mg.addColorStop(0.12,'hsla('+m.hue+',55%,86%,'+(m.alpha*.6)+')');mg.addColorStop(0.45,'hsla('+m.hue+',65%,76%,'+(m.alpha*.18)+')');mg.addColorStop(1,'hsla('+m.hue+',65%,70%,0)');ctx.strokeStyle=mg;ctx.lineWidth=m.w;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();var hr=m.w*3.5,hg=ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,hr);hg.addColorStop(0,'hsla('+m.hue+',25%,98%,'+m.alpha+')');hg.addColorStop(0.25,'hsla('+m.hue+',48%,86%,'+(m.alpha*.45)+')');hg.addColorStop(1,'hsla('+m.hue+',58%,76%,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(m.x,m.y,hr,0,Math.PI*2);ctx.fill();for(var k=0;k<2;k++){if(Math.random()>.45){var sx2=m.x+(Math.random()-.5)*5,sy2=m.y+(Math.random()-.5)*5;ctx.beginPath();ctx.arc(sx2,sy2,Math.random()*.8+.2,0,Math.PI*2);ctx.fillStyle='hsla('+m.hue+',35%,92%,'+(m.alpha*.35)+')';ctx.fill();}}m.x+=m.vx;m.y+=m.vy;m.alpha-=.011;if(m.x<-160||m.y>H+160||m.alpha<=0)meteors.splice(i,1);}}
+        function updateMeteors(){if(!quiet && time>=nextMeteor && meteors.length<CFG.meteorMax){
+            nextMeteor=time+3.2+Math.random()*3.3;
+            var sx=W*(Math.random()>.5 ? .16+Math.random()*.17 : .81+Math.random()*.18);
+            var sy=Math.random()*H*.12,ang=Math.PI*.65+Math.random()*.26,spd=(isMobile ? 5 : 8)+Math.random()*3;
+            meteors.push({x:sx,y:sy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,tail:110+Math.random()*70,alpha:1,w:1.4+Math.random()*1.2,hue:Math.random()>.72?38+Math.random()*15:200+Math.random()*25});}ctx.lineCap='round';for(var i=meteors.length-1;i>=0;i--){var m=meteors[i],tx=m.x-m.vx*m.tail*.15,ty=m.y-m.vy*m.tail*.15;var og=ctx.createLinearGradient(m.x,m.y,tx,ty);og.addColorStop(0,'hsla('+m.hue+',55%,88%,'+(m.alpha*.12)+')');og.addColorStop(1,'hsla('+m.hue+',55%,88%,0)');ctx.strokeStyle=og;ctx.lineWidth=m.w*7;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();var mg=ctx.createLinearGradient(m.x,m.y,tx,ty);mg.addColorStop(0,'hsla('+m.hue+',45%,96%,'+(m.alpha*.92)+')');mg.addColorStop(0.12,'hsla('+m.hue+',55%,86%,'+(m.alpha*.6)+')');mg.addColorStop(0.45,'hsla('+m.hue+',65%,76%,'+(m.alpha*.18)+')');mg.addColorStop(1,'hsla('+m.hue+',65%,70%,0)');ctx.strokeStyle=mg;ctx.lineWidth=m.w;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();var hr=m.w*3.5,hg=ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,hr);hg.addColorStop(0,'hsla('+m.hue+',25%,98%,'+m.alpha+')');hg.addColorStop(0.25,'hsla('+m.hue+',48%,86%,'+(m.alpha*.45)+')');hg.addColorStop(1,'hsla('+m.hue+',58%,76%,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(m.x,m.y,hr,0,Math.PI*2);ctx.fill();for(var k=0;k<2;k++){if(Math.random()>.45){var sx2=m.x+(Math.random()-.5)*5,sy2=m.y+(Math.random()-.5)*5;ctx.beginPath();ctx.arc(sx2,sy2,Math.random()*.8+.2,0,Math.PI*2);ctx.fillStyle='hsla('+m.hue+',35%,92%,'+(m.alpha*.35)+')';ctx.fill();}}m.x+=m.vx;m.y+=m.vy;m.alpha-=.011;if(m.x<-160||m.y>H+160||m.alpha<=0)meteors.splice(i,1);}}
+        // A moving current of pinprick lights over the water. The stars follow
+        // three broad arcs, rather than moving uniformly across the title.
+        function drawTideStars(){
+            var count=isMobile ? 108 : 240;
+            var coast=H*.62;
+            ctx.save();
+            for(var i=0;i<count;i++){
+                var arc=i%3, phase=i*2.39996;
+                var u=(i*.618034+time*(.014+.004*arc))%1;
+                var x=u*W;
+                var y=coast+H*(.072*Math.sin(u*6.4+time*.29+arc*.7)
+                     -.09*u+.03*Math.cos(phase)+.011*Math.sin(phase*1.7+time*.67));
+                var pulse=.5+.5*Math.sin(phase+time*(1.4+.26*arc));
+                var r=(isMobile ? .44 : .54)+.56*pulse+(i%13===0 ? .54 : 0);
+                ctx.globalAlpha=(.15+.65*pulse*pulse)*Math.sin(u*Math.PI);
+                ctx.fillStyle=i%8===0 ? '#ffe2a7' : arc===0 ? '#bfaeff' : '#c0f9ff';
+                if(i%13===0) {
+                    ctx.globalAlpha*=.19;
+                    ctx.beginPath();ctx.arc(x,y,r*3,0,Math.PI*2);ctx.fill();
+                    ctx.globalAlpha*=5;
+                }
+                ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+            }
+            ctx.restore();
+        }
+        var beacons=[[.143,.62,.82],[.455,.08,.58],[.753,.57,.82],[.083,.36,1.2],[.218,.16,.82],[.293,.5,.84],[.64,.096,.72],[.803,.445,1.15],[.892,.225,.88],[.94,.55,.65]];
+        function drawBeacons(){
+            ctx.save();
+            for(var i=0;i<beacons.length;i++){
+                var point=beacons[i],x=point[0]*W,y=point[1]*H;
+                if(isMobile && y>H*.2 && y<H*.42)continue;
+                x+=Math.sin(time*.32+i)*4;y+=Math.cos(time*.36+i)*3;
+                var r=point[2]*(isMobile ? .87 : 1.08)*(1+.25*Math.sin(time*1.9+i*7));
+                var glow=ctx.createRadialGradient(x,y,0,x,y,17*r);
+                glow.addColorStop(0,'rgba(219,247,255,.94)');
+                glow.addColorStop(.11,'rgba(151,223,255,.39)');
+                glow.addColorStop(.45,'rgba(109,174,255,.11)');
+                glow.addColorStop(1,'rgba(98,151,246,0)');
+                ctx.fillStyle=glow;ctx.fillRect(x-17*r,y-17*r,34*r,34*r);
+                ctx.fillStyle='rgba(222,247,255,.9)';ctx.beginPath();
+                ctx.moveTo(x,y-9*r);ctx.lineTo(x+.9*r,y-r);ctx.lineTo(x+7*r,y);
+                ctx.lineTo(x+.9*r,y+r);ctx.lineTo(x,y+9*r);ctx.lineTo(x-.9*r,y+r);
+                ctx.lineTo(x-7*r,y);ctx.lineTo(x-.9*r,y-r);ctx.closePath();ctx.fill();
+            }
+            ctx.restore();
+        }
         function drawVignette(){var g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.28,W/2,H/2,Math.max(W,H)*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,6,0.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
-        function animate(){if(!universeRunning){requestAnimationFrame(animate);return;}time+=.016;drawBg();drawNebulae();drawMilkyWay();drawFarStars();drawMidStars();drawNearDust();drawMouseGlow();drawGlowParticles();updateMeteors();drawVignette();requestAnimationFrame(animate);}
-        window.setUniverseRunning=function(v){universeRunning=v;};
+        function animate(now){
+            frame=0;
+            if(!universeRunning || document.hidden) return;
+            if(now && now-lastFrame<31){frame=requestAnimationFrame(animate);return;}
+            lastFrame=now || 0;
+            time+=.031;drawBg();drawNebulae();drawMilkyWay();drawFarStars();drawMidStars();drawNearDust();drawMouseGlow();drawGlowParticles();updateMeteors();drawVignette();drawTideStars();drawBeacons();
+            if(!quiet)frame=requestAnimationFrame(animate);
+        }
+        function resumeSky(){
+            if(frame)cancelAnimationFrame(frame);
+            frame=0;
+            if(universeRunning && !document.hidden){
+                if(canvas.clientWidth!==W || canvas.clientHeight!==H)resize();
+                animate();
+            }
+        }
+        window.setUniverseRunning=function(v){universeRunning=v;resumeSky();resumeText();};
+        motion.addEventListener('change',function(){quiet=motion.matches;resumeSky();resumeText();});
+        document.addEventListener('visibilitychange',resumeSky);
         window.addEventListener('resize',function(){
-            isMobile = window.innerWidth < 768;
-            CFG.farStars = isMobile ? 600 : 1400;
-            CFG.midStars = isMobile ? 280 : 650;
-            CFG.nearDust = isMobile ? 70 : 160;
-            CFG.glowParticles = isMobile ? 28 : 56;
-            CFG.nebulae = isMobile ? 3 : 5;
-            CFG.milkyWay = isMobile ? 250 : 550;
-            resize();
+            // Mobile browser chrome changes the visual viewport, not the artboard.
+            if (!universeRunning || (canvas.clientWidth === W && canvas.clientHeight === H)) return;
+            resumeSky();
         });
         var mTimer=null;
-        window.addEventListener('mousemove',function(e){mouseX=e.clientX;mouseY=e.clientY;mouseActive=true;clearTimeout(mTimer);mTimer=setTimeout(function(){mouseActive=false;},180);});
-        window.addEventListener('touchmove',function(e){if(e.touches.length){mouseX=e.touches[0].clientX;mouseY=e.touches[0].clientY;mouseActive=true;clearTimeout(mTimer);mTimer=setTimeout(function(){mouseActive=false;},180);}},{passive:true});
-        window.addEventListener('touchend',function(){mouseActive=false;});
+        canvas.parentElement.addEventListener('mousemove',function(e){mouseX=e.clientX;mouseY=e.clientY;mouseActive=true;clearTimeout(mTimer);mTimer=setTimeout(function(){mouseActive=false;},180);});
+        canvas.parentElement.addEventListener('touchmove',function(e){if(e.touches.length){mouseX=e.touches[0].clientX;mouseY=e.touches[0].clientY;mouseActive=true;clearTimeout(mTimer);mTimer=setTimeout(function(){mouseActive=false;},180);}},{passive:true});
+        canvas.parentElement.addEventListener('touchend',function(){mouseActive=false;});
         resize();animate();
         /* 打字机 */
         var texts=["沉浸式反诈学习 · 推理训练 · 防诈习惯自查","面向大学生的校园反诈练习","在银河深处，点亮防骗的灯塔"];
         var tIdx=0,cIdx=0,isDel=false,twEl=document.getElementById('typewriter');
-        function typeEff(){if(!twEl)return;var ct=texts[tIdx];if(isDel){twEl.innerHTML=ct.substring(0,cIdx-1)+'<span class="cursor-blink">|</span>';cIdx--;}else{twEl.innerHTML=ct.substring(0,cIdx+1)+'<span class="cursor-blink">|</span>';cIdx++;}var dl=isDel?40:60;if(!isDel&&cIdx===ct.length){dl=2800;isDel=true;}else if(isDel&&cIdx===0){isDel=false;tIdx=(tIdx+1)%texts.length;dl=500;}setTimeout(typeEff,dl);}
-        setTimeout(typeEff,1000);
-    })();
-
-    /* ========================================
-       页面交互逻辑
-       ======================================== */
-    (function(){
-        var welcomeSection  = document.getElementById('welcomeScreen');
-        var mainNavbar      = document.getElementById('mainNavbar');
-        var homeSection     = document.getElementById('home');
-        var navLinks        = document.querySelectorAll('.navbar-nav .nav-link');
-        var sections        = document.querySelectorAll('section[id]');
-        var animateElements = document.querySelectorAll('.animate-in');
-        var universeCanvas  = document.getElementById('universeCanvas');
-        var backBtn         = document.getElementById('backToWelcomeBtn');
-        var hasEntered      = false;
-        var enterLock       = false; // 防抖，避免重复触发
-
-        /* ── 初始锁定 body 滚动，防止滚轮穿透（带有效锚点如 #training 时直进主页，不锁定）── */
-        var initialHash = window.location.hash, hashTarget = null;
-        if (initialHash && initialHash.length > 1) {
-            try { hashTarget = document.querySelector(initialHash); } catch (e) { hashTarget = null; }
+        var typeTimer;
+        function typeEff(){if(!twEl||!universeRunning||document.hidden)return;var ct=texts[tIdx];if(isDel){twEl.innerHTML=ct.substring(0,cIdx-1)+'<span class="cursor-blink">|</span>';cIdx--;}else{twEl.innerHTML=ct.substring(0,cIdx+1)+'<span class="cursor-blink">|</span>';cIdx++;}var dl=isDel?40:60;if(!isDel&&cIdx===ct.length){dl=2800;isDel=true;}else if(isDel&&cIdx===0){isDel=false;tIdx=(tIdx+1)%texts.length;dl=500;}typeTimer=setTimeout(typeEff,dl);}
+        function resumeText(){
+            clearTimeout(typeTimer);
+            if(quiet){twEl.textContent=texts[0];return;}
+            if(universeRunning && !document.hidden)typeTimer=setTimeout(typeEff,400);
         }
-        if (!hashTarget) hashTarget = homeSection;
-
-        /* ── 涟漪 ── */
-        function createRipple(e){
-            var btn = e.currentTarget, rip = document.createElement('span');
-            var rect = btn.getBoundingClientRect(), sz = Math.max(rect.width, rect.height);
-            rip.style.width = rip.style.height = sz + 'px';
-            rip.style.left  = (e.clientX - rect.left - sz/2) + 'px';
-            rip.style.top   = (e.clientY - rect.top  - sz/2) + 'px';
-            rip.classList.add('ripple');
-            btn.appendChild(rip);
-            setTimeout(function(){ rip.remove(); }, 700);
-        }
-        document.querySelectorAll('.btn,.emergency-btn').forEach(function(b){
-            b.addEventListener('click', createRipple);
-        });
-
-        /* ── 进入主页（无白屏丝滑版）── */
-        function enterMainPage(){
-            if (hasEntered || enterLock) return;
-            hasEntered = true;
-            enterLock = true;
-
-            // 1. 引导页滑走
-            welcomeSection.classList.add('exited');
-
-            // 2. canvas 在过渡期间保持可见，平滑淡出（避免瞬间白屏）
-            universeCanvas.style.transition = 'opacity 0.55s ease 0.1s';
-            universeCanvas.style.opacity = '0.12';
-
-            // 3. 600ms 后（引导页动画完成）：body 背景切换、canvas 彻底隐藏
-            setTimeout(function(){
-                document.body.classList.add('main-entered');
-                /* 恢复 body 滚动 */
-                document.body.style.overflow = '';
-                window.scrollTo({ top: 0, behavior: 'auto' });
-                mainNavbar.classList.add('scrolled');
-                if (backBtn) backBtn.style.display = 'flex';
-                universeCanvas.style.opacity = '0';
-                universeCanvas.style.transition = 'none';
-                universeCanvas.style.pointerEvents = 'none';
-                if (window.setUniverseRunning) window.setUniverseRunning(false);
-                animateElements.forEach(function(el){
-                    var r = el.getBoundingClientRect();
-                    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('visible');
-                });
-                enterLock = false;
-            }, 650);
-        }
-
-        /* ── 带锚点直进主页（从游戏返回 index.html#training 等场景）：跳过欢迎页，直接进入目标区块 ── */
-        if (hashTarget) {
-            hasEntered = true;
-            welcomeSection.classList.add('exited');
-            welcomeSection.style.display = 'none';          // 立即移除欢迎页，避免 .exited 延迟归零高度导致定位偏移（backToWelcome 会恢复 display）
-            document.body.classList.add('main-entered');
-            mainNavbar.classList.add('scrolled');
-            if (backBtn) backBtn.style.display = 'flex';
-            universeCanvas.style.opacity = '0';
-            universeCanvas.style.pointerEvents = 'none';
-            if (window.setUniverseRunning) window.setUniverseRunning(false);
-            function snapToHash(){
-                // 精致定位：优先对齐区块内的卡片网格（#training 的 4 张卡片），回退到区块本身
-                var grid = hashTarget.querySelector('.row.g-4');
-                if (grid) {
-                    // 卡片区顶部 = 网格位置 - 导航栏高度 - 呼吸间隙（瞬时，不受 html{scroll-behavior:smooth} 影响）
-                    var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navbar-height')) || 76;
-                    var top = grid.getBoundingClientRect().top + window.scrollY - navH - 20;
-                    window.scrollTo({ top: Math.max(top, 0), behavior: 'instant' });
-                } else {
-                    hashTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
-                }
-                handleScroll();                                                     // 更新导航高亮
-            }
-            requestAnimationFrame(snapToHash);
-            // 关键：移除 URL hash，阻止浏览器在 DOMContentLoaded 后执行原生锚点定位
-            // （原生定位会按 scroll-margin-top 平滑滚到区块顶部，覆盖上面的精致定位）
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-            // 图片懒加载会改变布局高度，等全部加载后校正一次定位
-            if (document.readyState === 'complete') snapToHash();
-            else window.addEventListener('load', snapToHash);
-        }
-
-        /* ── 返回引导页（丝滑版）── */
-        function backToWelcome(){
-            if (!hasEntered || enterLock) return;
-            hasEntered = false;
-            enterLock = true;
-
-            // 1. body 背景先回暗 + 锁定滚动
-            document.body.classList.remove('main-entered');
-            document.body.style.overflow = 'hidden';
-
-            // 2. canvas 立即恢复渲染
-            if (window.setUniverseRunning) window.setUniverseRunning(true);
-            universeCanvas.style.transition = 'opacity 0.35s ease';
-            universeCanvas.style.opacity = '1';
-            universeCanvas.style.pointerEvents = 'none';
-
-            // 3. 恢复引导页高度（display 恢复：带锚点直进主页时被隐藏）
-            welcomeSection.style.display = '';
-            welcomeSection.style.height = '100vh';
-            welcomeSection.style.overflow = '';
-            window.scrollTo({ top: 0, behavior: 'auto' });
-
-            // 4. 动画滑回
-            welcomeSection.classList.remove('exited');
-            welcomeSection.classList.add('returning');
-            if (backBtn) backBtn.style.display = 'none';
-            mainNavbar.classList.remove('scrolled');
-
-            setTimeout(function(){
-                welcomeSection.classList.remove('returning');
-                welcomeSection.style.height = '';
-                welcomeSection.style.overflow = '';
-                enterLock = false;
-            }, 680);
-        }
-
-        if (backBtn) backBtn.addEventListener('click', backToWelcome);
-
-        /* ── 滚轮阻滞 ── */
-        var wheelAccum = 0, ENTER_THRESH = 220, resistTimer = null;
-
-        window.addEventListener('wheel', function(e){
-            if (hasEntered) {
-                if (window.scrollY === 0 && e.deltaY < 0) {
-                    wheelAccum += e.deltaY;
-                    clearTimeout(resistTimer);
-                    if (wheelAccum <= -140) { wheelAccum = 0; backToWelcome(); }
-                    else { resistTimer = setTimeout(function(){ wheelAccum = 0; }, 500); }
-                } else { wheelAccum = 0; }
-                return;
-            }
-            
-            // 在欢迎页上，直接处理向下滚动
-            if (e.deltaY <= 0) { wheelAccum = 0; return; }
-            e.preventDefault();
-            wheelAccum += e.deltaY;
-            var wc = welcomeSection.querySelector('.welcome-content');
-            if (wc) {
-                wc.style.transform = 'translateY(' + Math.min(wheelAccum * 0.05, 26) + 'px)';
-                wc.style.transition = 'none';
-            }
-            clearTimeout(resistTimer);
-            if (wheelAccum >= ENTER_THRESH) {
-                if (wc) { wc.style.transform = ''; wc.style.transition = ''; }
-                enterMainPage();
-            } else {
-                resistTimer = setTimeout(function(){
-                    if (wc) {
-                        wc.style.transition = 'transform 0.4s cubic-bezier(0.34,1.56,0.64,1)';
-                        wc.style.transform = '';
-                        setTimeout(function(){ wc.style.transition = ''; }, 420);
-                    }
-                    wheelAccum = 0;
-                }, 180);
-            }
-        }, { passive: false });
-
-        /* ── 触摸手势：进入 + 顶部上滑返回（手机无按钮，纯手势）── */
-        var touchStartY = 0, touchDelta = 0, touchStartScrollY = 0;
-        window.addEventListener('touchstart', function(e){
-            touchStartY = e.touches[0].clientY;
-            touchStartScrollY = window.scrollY;
-            touchDelta = 0;
-        }, { passive: true });
-
-        window.addEventListener('touchmove', function(e){
-            touchDelta = touchStartY - e.touches[0].clientY; // 正=下滑
-
-            if (!hasEntered) {
-                // 在引导页：直接下滑处理
-                var wc = welcomeSection.querySelector('.welcome-content');
-                if (wc && touchDelta > 0) {
-                    wc.style.transition = 'none';
-                    wc.style.transform = 'translateY(' + Math.min(touchDelta * 0.26, 22) + 'px)';
-                }
-            }
-            // 已进入主页：顶部上滑反馈（纯视觉，touchend处理跳转）
-        }, { passive: true });
-
-        window.addEventListener('touchend', function(){
-            var wc = welcomeSection.querySelector('.welcome-content');
-
-            if (!hasEntered) {
-                if (touchDelta >= 65) {
-                    if (wc) { wc.style.transform = ''; wc.style.transition = ''; }
-                    enterMainPage();
-                } else if (wc) {
-                    wc.style.transition = 'transform 0.38s cubic-bezier(0.34,1.56,0.64,1)';
-                    wc.style.transform = '';
-                }
-            } else {
-                // 在主页顶部向上滑足够距离 → 返回引导页
-                if (touchStartScrollY === 0 && touchDelta <= -60) {
-                    backToWelcome();
-                }
-            }
-            touchDelta = 0;
-        }, { passive: true });
-
-        /* ── 滚动高亮导航 ── */
-        function handleScroll(){
-            if (hasEntered) mainNavbar.classList.add('scrolled');
-            var sy = window.scrollY, cur = '';
-            sections.forEach(function(s){
-                var st = s.offsetTop - 80;
-                if (sy >= st && sy < st + s.offsetHeight) cur = s.getAttribute('id');
-            });
-            navLinks.forEach(function(l){
-                l.classList.remove('active');
-                if (l.getAttribute('href').slice(1) === cur) l.classList.add('active');
-            });
-        }
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
-
-        /* IntersectionObserver */
-        var obs = new IntersectionObserver(function(entries){
-            entries.forEach(function(e){
-                if (e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
-            });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-        animateElements.forEach(function(el){ obs.observe(el); });
-
-        /* 锚点跳转 */
-        document.querySelectorAll('a[href^="#"]').forEach(function(a){
-            a.addEventListener('click', function(e){
-                e.preventDefault();
-                var te = document.querySelector(this.getAttribute('href'));
-                if (!te) return;
-                if (!hasEntered) enterMainPage();
-                setTimeout(function(){
-                    te.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    var nc = document.querySelector('.navbar-collapse');
-                    if (nc && nc.classList.contains('show')) new bootstrap.Collapse(nc).hide();
-                }, hasEntered ? 0 : 720);
-            });
-        });
-
-        /* 淡入 */
-        document.body.style.opacity = '0';
-        document.body.style.transition = 'opacity 0.45s ease';
-        setTimeout(function(){ document.body.style.opacity = '1'; }, 60);
+        document.addEventListener('visibilitychange',resumeText);
+        resumeText();
     })();
 
     </script>
 
+    <script src="api-config.js"></script>
     <script src="shared/ark-progress.js"></script>
     <script src="shared/ark-midterm.js"></script>
     <script src="shared/ark-profile-dialog.js"></script>
+    <script src="shared/home.js?v=tide1"></script>
 </body>
 </html>
