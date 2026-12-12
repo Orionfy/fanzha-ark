@@ -1,114 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="反诈方舟知识库：十大诈骗类型套路拆解、典型话术、识别信号与真实案例剖析，附知识自测挑战。">
-    <title>反诈知识库 - 反诈方舟</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#faf9f4">
+    <meta name="description" content="从一句可疑的话追溯整套骗局。读完档案，可以只练这个主题。">
+    <title>反诈知识库 · 反诈方舟</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/ark-favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/ark-favicon-32.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/ark-favicon.svg">
+    <link rel="stylesheet" href="shared/ark.css">
+    <link rel="stylesheet" href="shared/training.css">
     <link rel="stylesheet" href="knowledge-module/css/knowledge.css">
 </head>
-<body class="kb-body">
-
-<!-- ===== 顶部导航栏 ===== -->
-<nav class="kb-nav">
-    <div class="container-fluid d-flex align-items-center justify-content-between">
-        <a href="index.html#training" class="nav-back-link">
-            <i class="bi bi-arrow-left"></i>
-            <span>返回首页</span>
-        </a>
-        <div class="nav-title">
-            <i class="bi bi-journal-bookmark-fill"></i>
-            <span>反诈知识库</span>
+<body class="kb-body training-page" data-module="knowledge">
+<a class="skip" href="#trainingMain">跳到当前内容</a>
+<header class="masthead">
+    <nav class="wrap header-line kb-nav" aria-label="训练导航">
+        <a class="nav-back-link" href="index.html#training" aria-label="返回首页训练营"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#back"/></svg><span>返回首页</span></a>
+        <div class="module-links">
+            <a href="theater.html">闯关剧场</a>
+            <a href="battle.html">话术实战营</a>
+            <a href="soup.html">反诈海龟汤</a>
+            <a href="knowledge.html" aria-current="page">反诈知识库</a>
         </div>
-        <button id="navExitBtn" class="nav-exit-btn d-none" type="button">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>退出自测</span>
-        </button>
-    </div>
-</nav>
-
-<!-- ===== 主容器：5 视图同屏切换 ===== -->
-<main class="kb-main">
-
-    <!-- 视图 A：知识主页 -->
-    <section id="view-home" class="view active">
-        <div class="view-home-hero">
-            <div class="container">
-                <div class="hero-content animate-in visible">
-                    <div class="hero-badge">
-                        <i class="bi bi-book-half"></i>
-                        <span>知识武装 · 防骗于未然</span>
-                    </div>
-                    <h1 class="hero-title">反诈知识库</h1>
-                    <p class="hero-subtitle">十大诈骗类型的完整档案：套路如何步步设局、话术如何攻心、<br>信号在哪里露出马脚。读懂骗局，是最好的疫苗。</p>
-                    <div class="hero-stats">
-                        <div class="hero-stat">
-                            <div class="stat-num" id="statTopicCount">10</div>
-                            <div class="stat-label">诈骗类型全解析</div>
-                        </div>
-                        <div class="stat-divider"></div>
-                        <div class="hero-stat">
-                            <div class="stat-num">4</div>
-                            <div class="stat-label">级防诈称号</div>
-                        </div>
-                        <div class="stat-divider"></div>
-                        <div class="hero-stat">
-                            <div class="stat-num">1v1</div>
-                            <div class="stat-label">逐题复盘讲解</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="nav-title"><img src="assets/ark-mark.svg" width="28" height="28" alt="">反诈知识库</div>
+        <div class="nav-controls">
+            <button type="button" id="module-menu-button" aria-controls="module-menu" aria-expanded="false">换模块 <svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#down"/></svg></button>
+            <button type="button" id="navExitBtn" class="nav-stop d-none">退出自测</button>
+            <a class="help-link" href="index.html#emergency"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#help"/></svg>遇到诈骗</a>
         </div>
-
-        <div class="container" style="padding-bottom: 56px;">
-            <div class="section-header animate-in visible">
-                <h2 class="section-title">选择诈骗类型</h2>
-                <p class="section-subtitle">支持按名称 / 摘要搜索，或按类别筛选</p>
-            </div>
-
-            <!-- 搜索 + 分类筛选 -->
-            <div class="kb-toolbar animate-in visible">
-                <div class="search-box">
-                    <i class="bi bi-search"></i>
-                    <input type="text" id="searchInput" class="search-input"
-                           placeholder="搜索诈骗类型，例如：刷单、AI 换脸…" autocomplete="off">
-                </div>
-                <div class="chip-row" id="chipRow" role="group" aria-label="分类筛选">
-                    <button class="filter-chip active" data-group="all" type="button"><i class="bi bi-grid-3x3-gap"></i> 全部</button>
-                    <button class="filter-chip" data-group="hot" type="button"><i class="bi bi-fire"></i> 高发类型</button>
-                    <button class="filter-chip" data-group="new" type="button"><i class="bi bi-cpu"></i> 新型手段</button>
-                </div>
-            </div>
-
-            <!-- 知识卡片网格 -->
-            <div id="topicGrid" class="row g-4" aria-live="polite">
-                <div class="col-12 loading-state">
-                    <div class="spinner-border" role="status"><span class="visually-hidden">加载中</span></div>
-                    <p>正在加载知识主题...</p>
+        <div id="module-menu" hidden>
+            <a href="theater.html">闯关剧场</a>
+            <a href="battle.html">话术实战营</a>
+            <a href="soup.html">反诈海龟汤</a>
+            <a href="knowledge.html" aria-current="page">反诈知识库</a>
+            <a href="index.html#emergency"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#help"/></svg>遇到诈骗</a>
+        </div>
+    </nav>
+</header>
+<main class="kb-main" id="trainingMain" tabindex="-1">
+    <section id="view-home" class="view active" aria-labelledby="homeTitle">
+        <div class="wrap module-lead">
+            <div class="module-intro">
+                <div class="overline hero-badge">知识武装 · 防骗于未然</div>
+                <h1 class="hero-title" id="homeTitle">反诈知识库</h1>
+                <p class="hero-subtitle">从套路、话术到可疑信号，读懂骗局。查阅完整档案后，可以只练这个主题。</p>
+                <div class="hero-stats">
+                    <div class="hero-stat"><strong id="statTopicCount">…</strong><span>诈骗类型全解析</span></div>
+                    <div class="hero-stat"><strong>4</strong><span>级防诈称号</span></div>
+                    <div class="hero-stat"><strong>1v1</strong><span>逐题复盘讲解</span></div>
                 </div>
             </div>
-
-            <!-- 底部 CTA：知识自测挑战 -->
-            <div class="quiz-cta animate-in visible">
-                <div class="quiz-cta-icon"><i class="bi bi-mortarboard-fill"></i></div>
-                <div class="quiz-cta-text">
+            <img src="assets/ark-knowledge.svg" width="190" height="130" alt="">
+        </div>
+        <div class="wrap roster">
+            <div class="roster-head">
+                <div><h2 class="section-title">选择诈骗类型</h2><p class="section-subtitle">支持按名称 / 摘要搜索，或按类别筛选</p></div>
+                <a class="quiz-jump" href="#quiz-cta">知识自测挑战 ↓</a>
+            </div>
+            <div class="filter-bar kb-toolbar">
+                <label class="roster-search"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#search"/></svg><input type="search" id="searchInput" aria-label="搜索类型或关键词，如“刷单”“换脸”" maxlength="60" placeholder="搜索类型或关键词，如“刷单”“换脸”" autocomplete="off"></label>
+                <div id="chipRow" class="chip-row" role="group" aria-label="分类筛选">
+                    <button type="button" class="filter-chip active" data-group="all" aria-pressed="true">全部</button>
+                    <button type="button" class="filter-chip" data-group="hot" aria-pressed="false">高发类型</button>
+                    <button type="button" class="filter-chip" data-group="new" aria-pressed="false">新型手段</button>
+                </div>
+            </div>
+            <span class="list-summary" id="list-summary" role="status"></span>
+            <div id="topicGrid" class="roster-grid" aria-label="主题列表">
+                <div class="loading-state" role="status"><span class="spinner-border"></span><p>正在加载主题…</p></div>
+            </div>
+            <div class="quiz-cta" id="quiz-cta">
+                <div>
                     <h3>知识自测挑战</h3>
                     <p>学完就练：随机出题，即时判分，逐题解析你的薄弱环节，冲击「反诈专家」称号。</p>
                 </div>
-                <button id="quizCtaBtn" class="btn-quiz-start" type="button">
-                    <i class="bi bi-play-fill"></i> 开始挑战
-                </button>
+                <button class="primary" id="quizCtaBtn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#quiz"/></svg>开始挑战</button>
             </div>
         </div>
     </section>
 
-    <!-- 视图 B：主题详情 -->
     <section id="view-detail" class="view">
         <div class="detail-shell">
             <div id="detailBody">
@@ -120,18 +92,19 @@
     <!-- 视图 C：自测设置 -->
     <section id="view-quiz-setup" class="view">
         <div class="quiz-setup-shell">
+            <button type="button" id="quizBackBtn" class="text-link"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#back"/></svg>返回知识库</button>
             <div class="quiz-setup-card animate-in visible">
                 <div class="quiz-setup-kicker">
-                    <i class="bi bi-mortarboard-fill"></i> KNOWLEDGE QUIZ
+                    <i class="bi bi-mortarboard-fill"></i> 选择题量与范围
                 </div>
                 <h2>知识自测挑战</h2>
-                <p class="quiz-setup-desc">选择题量与出题范围，答完即时判分并生成逐题解析。</p>
+                <p class="quiz-setup-desc">选中答案后会自动进入下一题。最后一题答完提交判分，支持逐题复盘。</p>
 
                 <div class="setup-field">
                     <label class="setup-label" id="countLabel">题量</label>
                     <div class="count-chips" id="countChips" role="group" aria-labelledby="countLabel">
-                        <button class="count-chip active" data-count="5" type="button">5 题<small>快速过一遍</small></button>
-                        <button class="count-chip" data-count="10" type="button">10 题<small>完整挑战</small></button>
+                        <button class="count-chip active" data-count="5" aria-pressed="true" type="button">5 题<small>快速过一遍</small></button>
+                        <button class="count-chip" data-count="10" aria-pressed="false" type="button">10 题<small>完整挑战</small></button>
                     </div>
                 </div>
 
@@ -142,6 +115,7 @@
                     </select>
                 </div>
 
+                <p id="quizAvailability" role="status" class="fine"></p>
                 <button id="quizStartBtn" class="btn-quiz-go" type="button">
                     <i class="bi bi-play-fill"></i> 开始挑战
                 </button>
@@ -154,14 +128,14 @@
         <div class="quiz-play-shell">
             <div class="quiz-progress">
                 <div class="quiz-progress-meta">
-                    <span id="quizProgressLabel">第 <strong>1</strong> / 5 题</span>
+                    <span id="quizProgressLabel" role="status">第 <strong>1</strong> / 5 题</span>
                     <i class="bi bi-patch-check-fill" style="color:var(--kb-emerald-400);"></i>
                 </div>
                 <div class="quiz-progress-bar">
                     <div id="quizProgressFill" class="quiz-progress-fill"></div>
                 </div>
             </div>
-            <div id="quizStage">
+            <div id="quizStage" aria-live="polite">
                 <!-- 题目由 JS 动态生成 -->
             </div>
         </div>
@@ -175,39 +149,25 @@
             </div>
         </div>
     </section>
-
 </main>
 
-<!-- ===== 连接失败遮罩 ===== -->
-<div id="connFailOverlay" class="conn-fail-overlay d-none">
+<div id="connFailOverlay" class="conn-fail-overlay d-none" role="dialog" aria-modal="true" aria-labelledby="connFailTitle" aria-describedby="connFailDesc">
     <div class="conn-fail-card">
-        <div class="conn-fail-icon">
-            <i class="bi bi-plug"></i>
-        </div>
-        <h2>无法连接服务</h2>
-        <p class="conn-fail-desc">反诈知识库需要后端服务支持，请确认后端已启动：</p>
-        <div class="conn-fail-cmd">
-            <code>cd theater-module/anti-fraud-game &amp;&amp; python -m uvicorn api:app --port 8000 --reload</code>
-        </div>
+        <img src="assets/ark-mark.svg" width="44" height="44" alt="">
+        <h2 id="connFailTitle">暂时连不上训练服务</h2>
+        <p id="connFailDesc">请检查网络后重试。服务启动可能需要一点时间，你也可以先做首页的六题自测。</p>
         <div class="conn-fail-actions">
-            <button id="retryConnBtn" class="btn-retry" type="button">
-                <i class="bi bi-arrow-clockwise"></i> 重试连接
-            </button>
-            <a href="index.html#training" class="btn-back-home">
-                <i class="bi bi-house"></i> 返回首页
-            </a>
+            <button id="retryConnBtn" class="primary btn-retry" type="button">重试连接</button>
+            <a class="secondary btn-back-home" href="index.html#training">返回首页</a>
         </div>
+        <a class="text-link" href="index.html#self-check">先做六题自测 <svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#arrow"/></svg></a>
     </div>
 </div>
-
-<!-- ===== Toast 提示 ===== -->
-<div id="toast" class="toast-container"></div>
-
-<!-- ===== Scripts ===== -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<div id="toast" class="toast-container" role="status" aria-live="polite"></div>
 <script src="shared/ark-progress.js"></script>
 <script src="api-config.js"></script>
-    <script src="knowledge-module/js/api.js"></script>
+<script src="shared/training.js"></script>
+<script src="knowledge-module/js/api.js"></script>
 <script src="knowledge-module/js/kb-main.js"></script>
 </body>
 </html>

@@ -25,6 +25,11 @@
 
     // ------------------ 状态 ------------------
     let topicsCache = [];
+    let detailOrigin = 'home';
+    let detailTrigger;
+    let detailScroll = 0;
+    let setupOrigin = 'home';
+    let setupScroll = 0;
     let filters = { query: '', group: GROUP_ALL };
     let quizConfig = { count: 5, topicId: '' };
     let quizQuestions = [];
@@ -56,6 +61,8 @@
         dom.detailBody = document.getElementById('detailBody');
         dom.countChips = document.getElementById('countChips');
         dom.topicSelect = document.getElementById('topicSelect');
+        dom.quizBackBtn = document.getElementById('quizBackBtn');
+        dom.quizAvailability = document.getElementById('quizAvailability');
         dom.quizStartBtn = document.getElementById('quizStartBtn');
         dom.quizProgressLabel = document.getElementById('quizProgressLabel');
         dom.quizProgressFill = document.getElementById('quizProgressFill');
@@ -79,6 +86,7 @@
             filters.group = chip.dataset.group || GROUP_ALL;
             dom.chipRow.querySelectorAll('.filter-chip').forEach(el => {
                 el.classList.toggle('active', el === chip);
+                el.setAttribute('aria-pressed', String(el === chip));
             });
             renderTopicGrid();
         });
@@ -90,17 +98,41 @@
                 filters.group = GROUP_ALL;
                 dom.chipRow.querySelectorAll('.filter-chip').forEach(el => {
                     el.classList.toggle('active', el.dataset.group === GROUP_ALL);
+                    el.setAttribute('aria-pressed', String(el.dataset.group === GROUP_ALL));
                 });
                 renderTopicGrid();
+                dom.searchInput.focus();
                 return;
             }
             const card = event.target.closest('.topic-card');
-            if (card) openTopic(card.dataset.id);
+            if (card) openTopic(card.dataset.id, card);
         });
-        dom.quizCtaBtn.addEventListener('click', () => switchView('quizSetup'));
+        dom.quizCtaBtn.addEventListener('click', () => setupQuiz());
+        dom.topicSelect.addEventListener('change', updateAvailability);
+        dom.quizBackBtn.addEventListener('click', () => {
+            switchView(setupOrigin);
+            requestAnimationFrame(() => {
+                window.scrollTo(0, setupScroll);
+                const back = setupOrigin === 'detail' ? document.getElementById('topicQuizBtn') : dom.quizCtaBtn;
+                back?.focus({preventScroll:true});
+            });
+        });
+        dom.quizResultCard.addEventListener('click', event => {
+            const review = event.target.closest('[data-review-topic]');
+            if (review) openTopic(review.dataset.reviewTopic, review);
+        });
         dom.detailBody.addEventListener('click', event => {
             const backBtn = event.target.closest('#detailBackBtn');
-            if (backBtn) { switchView('home'); return; }
+            if (backBtn) {
+                switchView(detailOrigin);
+                requestAnimationFrame(() => {
+                    window.scrollTo(0,detailScroll);
+                    detailTrigger?.focus({preventScroll:true});
+                });
+                return;
+            }
+            const quiz = event.target.closest('#topicQuizBtn');
+            if (quiz) { setupQuiz(quiz.dataset.topicId); return; }
             const caseToggle = event.target.closest('.case-toggle');
             if (caseToggle) {
                 const panel = caseToggle.closest('.case-panel');
@@ -117,7 +149,9 @@
             quizConfig.count = Number(chip.dataset.count) || 5;
             dom.countChips.querySelectorAll('.count-chip').forEach(el => {
                 el.classList.toggle('active', el === chip);
+                el.setAttribute('aria-pressed', String(el === chip));
             });
+            updateAvailability();
         });
         dom.quizStartBtn.addEventListener('click', startQuiz);
         dom.quizStage.addEventListener('click', event => {
@@ -134,6 +168,7 @@
     let homeScrollY = 0;
 
     function switchView(name) {
+        ArkDesk.view(name);
         if (dom.views.home && dom.views.home.classList.contains('active')) {
             homeScrollY = window.scrollY;
         }
@@ -158,9 +193,12 @@
     async function loadTopics() {
         try {
             topicsCache = await KnowledgeAPI.getTopics();
-            if (dom.statTopicCount) dom.statTopicCount.textContent = String(topicsCache.length || 10);
+            dom.statTopicCount.textContent = String(topicsCache.length);
+            dom.quizCtaBtn.disabled = !topicsCache.length;
+            if (!topicsCache.length) { ArkDesk.listError(null,loadTopics); return; }
             populateTopicSelect();
             renderTopicGrid();
+            ArkDesk.deepLink('topic',topicsCache,t => openTopic(t.id));
         } catch (err) {
             handleApiError(err, true);
         }
@@ -179,69 +217,58 @@
     }
 
     function applyFilters() {
-        const query = filters.query.trim().toLowerCase();
+        const query = ArkDesk.normalize(filters.query);
+        const aliases = {
+            brushing_rebate:'兼职 垫付 返现', fake_customer_service:'快递 理赔 屏幕共享 退费',
+            pig_butchering:'网恋 投资 交友', ai_face_voice:'变声 深度伪造 视频通话',
+            impersonating_police:'公安 警察 安全账户', flight_ticket_change:'飞机 航班 延误'
+        };
         return topicsCache.filter(topic => {
             if (filters.group !== GROUP_ALL && resolveGroup(topic) !== filters.group) return false;
             if (!query) return true;
-            return [topic.name, topic.tagline, topic.summary]
-                .some(field => String(field || '').toLowerCase().includes(query));
+            return [topic.name, topic.tagline, topic.summary, aliases[topic.id]]
+                .some(field => ArkDesk.normalize(field).includes(query));
         });
     }
 
     function renderTopicGrid() {
         const list = applyFilters();
+        document.getElementById('list-summary').textContent =
+            list.length === topicsCache.length ? '' : '找到 ' + list.length + ' 个档案';
 
         if (!topicsCache.length) return; // 加载失败/未加载时保留原占位或错误态
 
         if (!list.length) {
             dom.topicGrid.innerHTML = `
                 <div class="col-12 empty-state">
-                    <i class="bi bi-search" aria-hidden="true"></i>
+
                     <p>没有找到与「${escapeHtml(filters.query.trim())}」相关的知识主题</p>
                     <button class="empty-reset-btn" id="resetFilterBtn" type="button">
-                        <i class="bi bi-x-circle"></i> 清除筛选条件
+                        清除筛选条件
                     </button>
                 </div>`;
             return;
         }
 
-        dom.topicGrid.innerHTML = list.map((topic, idx) => `
-            <div class="col-md-6 col-lg-4 animate-in stagger-${(idx % 4) + 1}">
-                <article class="topic-card" data-id="${escapeHtml(String(topic.id))}" tabindex="0"
-                         role="button" aria-label="查看${escapeHtml(topic.name)}详解">
-                    <div class="topic-icon"><i class="bi ${safeIcon(topic.icon)}" aria-hidden="true"></i></div>
-                    <div class="topic-info">
-                        <h3>${escapeHtml(topic.name)}</h3>
-                        <p class="topic-tagline">${escapeHtml(topic.tagline || '')}</p>
-                        ${renderStars(topic.difficulty)}
-                    </div>
-                    <i class="bi bi-chevron-right topic-arrow" aria-hidden="true"></i>
-                </article>
-            </div>`).join('');
-
-        requestAnimationFrame(() => {
-            dom.topicGrid.querySelectorAll('.animate-in').forEach(el => el.classList.add('visible'));
-        });
-
-        dom.topicGrid.querySelectorAll('.topic-card').forEach(card => {
-            card.addEventListener('keydown', event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openTopic(card.dataset.id);
-                }
-            });
-        });
+        dom.topicGrid.innerHTML = list.map(topic => `
+            <button class="topic-card" type="button" data-id="${escapeHtml(String(topic.id))}">
+                <span class="topic-icon">${ArkDesk.glyph(topic.icon)}</span>
+                <span class="topic-info">
+                    <strong>${escapeHtml(topic.name)}</strong>
+                    <span class="topic-tagline">${escapeHtml(topic.tagline || '')}</span>
+                    <span class="topic-meta">${renderStars(topic.difficulty)}
+                        ${Number.isInteger(topic.quiz_count) ? '<span>自测 ' + topic.quiz_count + ' 题</span>' : ''}
+                    </span>
+                </span>
+                ${ArkDesk.icon('arrow')}
+            </button>`).join('');
     }
 
     /** 难度展示：数字按 5 星渲染；含 ★/☆ 的字符串直接展示 */
     function renderStars(difficulty) {
         if (typeof difficulty === 'number' && Number.isFinite(difficulty)) {
             const level = Math.min(Math.max(Math.round(difficulty), 1), 5);
-            let html = '';
-            for (let i = 1; i <= 5; i++) {
-                html += `<i class="bi ${i <= level ? 'bi-star-fill' : 'bi-star'}" aria-hidden="true"></i>`;
-            }
-            return `<span class="stars" aria-label="难度 ${level} / 5">${html}</span>`;
+            return `<span class="stars" aria-label="难度 ${level} / 5">${'★'.repeat(level)}${'☆'.repeat(5-level)}</span>`;
         }
         const text = String(difficulty ?? '').trim();
         if (!text) return '';
@@ -254,7 +281,12 @@
     }
 
     // ------------------ 主题详情 ------------------
-    async function openTopic(topicId) {
+    async function openTopic(topicId, trigger) {
+        if (!dom.views.detail.classList.contains('active')) {
+            detailOrigin = dom.views.quizResult.classList.contains('active') ? 'quizResult' : 'home';
+            detailScroll = window.scrollY;
+            detailTrigger = trigger;
+        }
         if (topicId === undefined || topicId === null || topicId === '') return;
         dom.detailBody.innerHTML = `
             <div class="detail-loading">
@@ -265,19 +297,22 @@
         try {
             const topic = await KnowledgeAPI.getTopic(topicId);
             renderDetail(topic);
+            const title = dom.detailBody.querySelector('h2');
+            title.tabIndex = -1;
+            title.focus({preventScroll:true});
         } catch (err) {
             // 连接错误同样先渲染带出口的错误态（返回知识库 / 重新加载），
             // 再叠加断连遮罩；重连成功关闭遮罩后用户有页内出口
             const isConnFail = Boolean(err?.isConnectionError?.());
             dom.detailBody.innerHTML = `
                 <button class="detail-back-btn" id="detailBackBtn" type="button">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i> 返回知识库
+                    ${ArkDesk.icon('back')} ${detailOrigin === 'home' ? '返回知识库' : '返回答题复盘'}
                 </button>
                 <div class="detail-error">
-                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-                    <p>${escapeHtml(err?.message || '档案调取失败，请稍后重试')}</p>
+
+                    <p>${escapeHtml(ArkDesk.message(err))}</p>
                     <button class="btn-secondary-pill" id="detailRetryBtn" type="button">
-                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 重新加载
+                        重新加载
                     </button>
                 </div>`;
             const retryBtn = document.getElementById('detailRetryBtn');
@@ -311,23 +346,26 @@
 
         dom.detailBody.innerHTML = `
             <button class="detail-back-btn" id="detailBackBtn" type="button">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> 返回知识库
+                ${ArkDesk.icon('back')} ${detailOrigin === 'home' ? '返回知识库' : '返回答题复盘'}
             </button>
 
             <header class="detail-header animate-in visible">
-                <div class="detail-header-icon"><i class="bi ${safeIcon(topic.icon)}" aria-hidden="true"></i></div>
+                <div class="detail-header-icon">${ArkDesk.glyph(topic.icon)}</div>
                 <div class="detail-header-info">
                     <h2>${escapeHtml(topic.name)}</h2>
                     ${renderStars(topic.difficulty)}
                     <p class="detail-tagline">${escapeHtml(topic.tagline || '')}</p>
                 </div>
+                <button class="primary" type="button" id="topicQuizBtn" data-topic-id="${escapeHtml(String(topic.id))}">
+                    ${ArkDesk.icon('quiz')}只练此主题
+                </button>
             </header>
 
             ${topic.summary ? `<p class="detail-summary animate-in visible">${escapeHtml(topic.summary)}</p>` : ''}
 
             ${tactics.length ? `
             <section class="detail-section animate-in visible">
-                <h3 class="detail-heading"><i class="bi bi-diagram-3" aria-hidden="true"></i> 套路拆解</h3>
+                <h3 class="detail-heading">套路拆解</h3>
                 <ol class="kb-timeline">
                     ${tactics.map((step, i) => `
                         <li class="timeline-step">
@@ -339,21 +377,21 @@
 
             ${scripts.length ? `
             <section class="detail-section animate-in visible">
-                <h3 class="detail-heading"><i class="bi bi-chat-quote" aria-hidden="true"></i> 典型话术</h3>
+                <h3 class="detail-heading">典型话术</h3>
                 ${scripts.map(script => `
                     <blockquote class="script-quote">
-                        <i class="bi bi-quote quote-mark" aria-hidden="true"></i>
+
                         <span>${escapeHtml(script)}</span>
                     </blockquote>`).join('')}
             </section>` : ''}
 
             ${signals.length ? `
             <section class="detail-section animate-in visible">
-                <h3 class="detail-heading"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> 识别信号</h3>
+                <h3 class="detail-heading">识别信号</h3>
                 <ul class="signal-checklist">
                     ${signals.map(signal => `
                         <li class="signal-item">
-                            <i class="bi bi-check2-square" aria-hidden="true"></i>
+
                             <span>${escapeHtml(signal)}</span>
                         </li>`).join('')}
                 </ul>
@@ -361,7 +399,7 @@
 
             ${rules.length ? `
             <section class="detail-section animate-in visible">
-                <h3 class="detail-heading"><i class="bi bi-journal-check" aria-hidden="true"></i> 防骗法则</h3>
+                <h3 class="detail-heading">防骗法则</h3>
                 <div class="rule-grid">
                     ${rules.map((rule, i) => `
                         <div class="rule-card">
@@ -373,21 +411,21 @@
 
             ${(caseStudy.story || caseStudy.analysis) ? `
             <section class="detail-section animate-in visible">
-                <h3 class="detail-heading"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> 真实案例剖析</h3>
+                <h3 class="detail-heading">案例剖析</h3>
                 <div class="case-panel">
                     <button class="case-toggle" type="button" aria-expanded="false">
                         <span class="case-toggle-label">
-                            <i class="bi bi-book" aria-hidden="true"></i>
+
                             ${escapeHtml(caseStudy.title || '展开案例')}
                         </span>
-                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        ${ArkDesk.icon('down')}
                     </button>
                     <div class="case-body">
                         ${caseStudy.story ? `<p class="case-story">${escapeHtml(caseStudy.story)}</p>` : ''}
                         ${caseStudy.analysis ? `
                         <div class="case-analysis">
                             <div class="case-analysis-label">
-                                <i class="bi bi-lightbulb" aria-hidden="true"></i> 案例分析
+                                案例分析
                             </div>
                             <p>${escapeHtml(caseStudy.analysis)}</p>
                         </div>` : ''}
@@ -397,13 +435,13 @@
 
             ${related.length ? `
             <section class="detail-section animate-in visible">
-                <h3 class="detail-heading"><i class="bi bi-collection" aria-hidden="true"></i> 相关推荐</h3>
+                <h3 class="detail-heading">相关推荐</h3>
                 <div class="related-grid">
                     ${related.map(t => `
                         <button class="related-card" type="button" data-related-id="${escapeHtml(String(t.id))}">
-                            <i class="bi ${safeIcon(t.icon)}" aria-hidden="true"></i>
+                            ${ArkDesk.glyph(t.icon)}
                             <span>${escapeHtml(t.name)}</span>
-                            <i class="bi bi-arrow-right related-go" aria-hidden="true"></i>
+                            ${ArkDesk.icon('arrow')}
                         </button>`).join('')}
                 </div>
             </section>` : ''}
@@ -411,6 +449,27 @@
     }
 
     // ------------------ 自测：开始 ------------------
+    function setupQuiz(id = '') {
+        setupOrigin = id ? 'detail' : 'home';
+        setupScroll = window.scrollY;
+        dom.quizBackBtn.innerHTML = ArkDesk.icon('back') + (id ? '返回主题档案' : '返回知识库');
+        dom.topicSelect.value = id;
+        updateAvailability();
+        switchView('quizSetup');
+    }
+
+    function updateAvailability() {
+        // The API accepts the existing 5/10 counts, then caps the draw at the size of the pool.
+        const topic = topicsCache.find(t => String(t.id) === dom.topicSelect.value);
+        const limit = Number.isInteger(topic?.quiz_count) ? topic.quiz_count : null;
+        const short = limit !== null && limit <= 5;
+        dom.countChips.closest('.setup-field').hidden = short;
+        dom.quizStartBtn.disabled = limit === 0 || isBusy;
+        dom.quizAvailability.textContent = short
+            ? '本主题共 ' + limit + ' 题，全部出题。'
+            : '本次将随机抽取 ' + Math.min(quizConfig.count,limit ?? quizConfig.count) + ' 题，不重复出题。';
+    }
+
     async function startQuiz() {
         if (isBusy) return;
         quizFlowToken += 1; // 使旧流程的在途定时器 / 判分回调失效
@@ -435,10 +494,11 @@
 
     function setStartBusy(busy) {
         isBusy = busy;
-        dom.quizStartBtn.disabled = busy;
+        dom.quizBackBtn.disabled = dom.topicSelect.disabled = dom.quizStartBtn.disabled = busy;
+        for (const choice of dom.countChips.children) choice.disabled = busy;
         dom.quizStartBtn.innerHTML = busy
             ? '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> 正在出题…'
-            : '<i class="bi bi-play-fill" aria-hidden="true"></i> 开始挑战';
+            : '开始挑战';
     }
 
     // ------------------ 自测：答题（纯前端流转） ------------------
@@ -454,7 +514,7 @@
             <div class="quiz-question-card animate-in visible">
                 ${topic ? `
                 <div class="quiz-topic-tag">
-                    <i class="bi ${safeIcon(topic.icon)}" aria-hidden="true"></i> ${escapeHtml(topic.name)}
+                    ${ArkDesk.glyph(topic.icon)} ${escapeHtml(topic.name)}
                 </div>` : ''}
                 <h2 class="quiz-question">${escapeHtml(question.question)}</h2>
                 <div class="quiz-options">
@@ -465,6 +525,10 @@
                         </button>`).join('')}
                 </div>
             </div>`;
+        const current = dom.quizStage.querySelector('h2');
+        current.tabIndex = -1;
+        current.focus({preventScroll:true});
+        window.scrollTo(0,0);
     }
 
     function chooseOption(choiceIndex) {
@@ -514,13 +578,14 @@
             renderQuizResult(result);
             switchView('quizResult');
         } catch (err) {
+            if (myToken !== quizFlowToken) return;
             if (err?.isConnectionError?.()) showConnFail();
             dom.quizStage.innerHTML = `
                 <div class="quiz-submit-error">
-                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-                    <p>${escapeHtml(err?.message || '判分失败，请稍后重试')}</p>
+
+                    <p>${escapeHtml(ArkDesk.message(err))}</p>
                     <button class="btn-retry-submit" id="retrySubmitBtn" type="button">
-                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 重试交卷
+                        重试交卷
                     </button>
                 </div>`;
         }
@@ -543,7 +608,8 @@
         const RING_RADIUS = 52;
         const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-        const reviewHtml = (result.review || []).map(item => {
+        const wrongCount = (result.review || []).filter(item => !item.correct).length;
+        const reviewHtml = (result.review || []).map((item,index) => {
             const isCorrect = Boolean(item.correct);
             const yourChoice = Number(item.your_choice);
             const correctIndex = Number(item.correct_index);
@@ -566,16 +632,15 @@
                 <article class="review-item ${isCorrect ? 'right' : 'wrong'}">
                     <div class="review-head">
                         <span class="review-verdict ${isCorrect ? 'ok' : 'bad'}">
-                            <i class="bi ${isCorrect ? 'bi-check-circle-fill' : 'bi-x-circle-fill'}" aria-hidden="true"></i>
-                            ${isCorrect ? '回答正确' : '回答错误'}
+                            第 ${index + 1} 题 · ${isCorrect ? '回答正确' : '回答错误'}
                         </span>
-                        ${topic ? `<span class="review-topic">${escapeHtml(topic.name)}</span>` : ''}
+                        ${topic ? `<button type="button" class="review-topic text-link" data-review-topic="${escapeHtml(String(topic.id))}">${escapeHtml(topic.name)} ${ArkDesk.icon('arrow')}</button>` : ''}
                     </div>
                     <h4>${escapeHtml(item.question)}</h4>
                     <ul class="review-options">${optionsHtml}</ul>
                     ${item.explanation ? `
                     <div class="review-explain">
-                        <i class="bi bi-lightbulb" aria-hidden="true"></i>
+
                         <span>${escapeHtml(item.explanation)}</span>
                     </div>` : ''}
                 </article>`;
@@ -583,7 +648,7 @@
 
         dom.quizResultCard.innerHTML = `
             <div class="result-hero">
-                <div class="quiz-rating-badge ${ratingClass}">${escapeHtml(ratingText)}</div>
+                <h2 class="quiz-rating-badge ${ratingClass}">${escapeHtml(ratingText)}</h2>
                 <div class="accuracy-ring-wrap">
                     <svg class="accuracy-ring" viewBox="0 0 120 120" aria-hidden="true">
                         <defs>
@@ -609,20 +674,34 @@
                 </div>
             </div>
             <div class="result-review">
-                <h3><i class="bi bi-list-check" aria-hidden="true"></i> 逐题回顾</h3>
+                <div class="review-heading">
+                    <h3>逐题回顾</h3>
+                    ${wrongCount ? `<button type="button" id="wrongOnly" aria-pressed="false" class="secondary">只看错题（${wrongCount}）</button>` : ''}
+                </div>
                 ${reviewHtml || '<p style="color:var(--gray-400);font-size:0.9rem;">暂无回顾数据</p>'}
             </div>
             <div class="result-actions">
                 <button class="btn-primary-pill" id="quizAgainBtn" type="button">
-                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> 再来一组
+                    再来一组
                 </button>
                 <button class="btn-secondary-pill" id="quizHomeBtn" type="button">
-                    <i class="bi bi-journal-bookmark" aria-hidden="true"></i> 回知识库
+                    回知识库
                 </button>
             </div>`;
 
+        document.getElementById('wrongOnly')?.addEventListener('click', event => {
+            const button = event.currentTarget;
+            const wrongOnly = button.getAttribute('aria-pressed') !== 'true';
+            button.setAttribute('aria-pressed',String(wrongOnly));
+            button.textContent = wrongOnly ? '查看全部（' + total + '）' : '只看错题（' + wrongCount + '）';
+            dom.quizResultCard.querySelectorAll('.review-item.right').forEach(item => item.hidden = wrongOnly);
+        });
         document.getElementById('quizAgainBtn').addEventListener('click', () => {
             resetQuizState();
+            setupOrigin = 'home';
+            setupScroll = homeScrollY;
+            dom.quizBackBtn.innerHTML = ArkDesk.icon('back') + '返回知识库';
+            updateAvailability();
             switchView('quizSetup');
         });
         document.getElementById('quizHomeBtn').addEventListener('click', () => {
@@ -667,31 +746,8 @@
             showConnFail();
             return;
         }
-        if (error?.status === 404 && loadingTopics) {
-            // 后端已连接但版本过旧：运行中的后端进程未加载知识库模块
-            dom.topicGrid.innerHTML = `
-                <div class="col-12 empty-state">
-                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-                    <p style="color:#fbbf24;font-weight:700;">后端服务版本过旧，未加载知识库模块</p>
-                    <p style="font-size:0.88rem;">请重启后端服务：在运行 uvicorn 的终端按 Ctrl+C 停止，<br>再重新执行启动命令后刷新本页</p>
-                </div>`;
-            return;
-        }
-        const message = error?.message || '请求失败，请稍后重试';
-        if (loadingTopics) {
-            dom.topicGrid.innerHTML = `
-                <div class="col-12 empty-state">
-                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-                    <p>${escapeHtml(message)}</p>
-                    <button class="empty-reset-btn" id="reloadTopicsBtn" type="button">
-                        <i class="bi bi-arrow-clockwise"></i> 重新加载
-                    </button>
-                </div>`;
-            const reloadBtn = document.getElementById('reloadTopicsBtn');
-            if (reloadBtn) reloadBtn.addEventListener('click', loadTopics);
-        } else {
-            showToast(message, 'error');
-        }
+        if (loadingTopics) ArkDesk.listError(error,loadTopics);
+        else showToast(ArkDesk.message(error),'error');
     }
 
     function showConnFail() {
@@ -703,13 +759,13 @@
         dom.retryConnBtn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> 重试中…';
         const alive = await KnowledgeAPI.ping();
         dom.retryConnBtn.disabled = false;
-        dom.retryConnBtn.innerHTML = '<i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 重试连接';
+        dom.retryConnBtn.innerHTML = '重试连接';
         if (!alive) {
-            showToast('仍无法连接服务，请确认后端已启动', 'error');
+            showToast('暂时无法连接，请检查网络后再试。', 'error');
             return;
         }
         dom.connFailOverlay.classList.add('d-none');
-        await loadTopics();
+        if (!topicsCache.length) await loadTopics();
         showToast('服务已连接', 'success');
     }
 
@@ -727,11 +783,6 @@
         item.innerHTML = `<i class="bi ${icons[safeType]}" aria-hidden="true"></i> ${escapeHtml(message)}`;
         dom.toast.appendChild(item);
         setTimeout(() => item.remove(), 3200);
-    }
-
-    function safeIcon(icon) {
-        const value = String(icon || 'bi-journal-bookmark-fill');
-        return /^bi-[a-z0-9-]+$/i.test(value) ? value : 'bi-journal-bookmark-fill';
     }
 
     function prefersReducedMotion() {

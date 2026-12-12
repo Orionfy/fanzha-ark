@@ -1,0 +1,103 @@
+/* The same shell works on GitHub Pages, a local classroom server and Azure. */
+:root {
+    color-scheme: light;
+    --ink: #153a37;
+    --muted: #526763;
+    --green: #095e52;
+    --green-dark: #084e45;
+    --mint: #e4f1e9;
+    --line: #d9e1db;
+    --canvas: #faf9f4;
+    --paper: #fffefa;
+    --warning: #a03b22;
+    --serif: 'Noto Serif CJK SC','Noto Serif SC','Songti SC','STSong','SimSun',serif;
+    --sans: -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+    --nav-height: 70px;
+    --gutter: clamp(22px, 5vw, 76px);
+    --site-width: 1180px;
+    --shade: 0 8px 24px rgb(18 56 48 / 7%);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-block-start: calc(var(--nav-height) + 12px); }
+body { margin: 0; background: var(--canvas); font: 16px/1.65 var(--sans); color: var(--ink); }
+h1,h2,h3,h4,p,fieldset,ol,ul,blockquote,figure { margin: 0; }
+h1,h2,h3,h4 { line-height: 1.35; text-wrap: pretty; }
+h1,h2,.ark-brand { font-family: var(--serif); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 2.45vw, 2rem); }
+h3 { font-size: 1.15rem; }
+p, li { overflow-wrap: anywhere; }
+ol, ul { padding-inline-start: 1.45em; }
+button,select,input,textarea { color: inherit; font: inherit; }
+button,a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { appearance: none; border: 0; margin: 0; background: none; padding: 0; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .57; }
+a { color: inherit; text-decoration: none; }
+button, a, [role=button] { transition: color .18s, background .18s, border-color .18s, box-shadow .18s, transform .18s; }
+:focus-visible { outline: 3px solid #096bc1; outline-offset: 3px; }
+input[type=radio] { accent-color: var(--green); width: 18px; height: 18px; flex: none; margin: 0; }
+[hidden], .d-none { display: none !important; }
+.visually-hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; top: 6px; left: 12px; z-index: 12000; background: var(--ink); color: white; padding: 10px; }
+.icon { display: inline-block; flex: none; width: 1.24em; height: 1.24em; vertical-align: middle; }
+.wrap, .container { width: min(calc(100% - 2 * var(--gutter)), var(--site-width)); margin-inline: auto; }
+.masthead { position: sticky; top: 0; z-index: 90; background: rgb(255 254 250 / 97%); border-bottom: 1px solid var(--line); }
+.header-line { display: flex; gap: 24px; align-items: center; justify-content: space-between; min-height: calc(var(--nav-height) - 1px); }
+.ark-brand { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 1.42rem; letter-spacing: .045em; line-height: 1; color: #0e453f; }
+.ark-brand img { width: 38px; height: 38px; }
+.overline { display: inline-flex; align-items: center; gap: 10px; font-size: .84rem; font-weight: 650; letter-spacing: .12em; color: var(--green); }
+.overline > span:first-child:empty { display: block; height: 2px; width: 28px; background: var(--green); }
+.primary,.secondary,.text-link,.help-link { display: inline-flex; align-items: center; justify-content: center; gap: 9px; line-height: 1.4; font-weight: 650; }
+.primary,.secondary { border-radius: 9px; padding: 13px 23px; min-height: 48px; border: 1px solid transparent; }
+.primary { background: var(--green); color: #fff; box-shadow: 0 3px 0 #073f37; }
+.primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+.primary:active { transform: translateY(2px); box-shadow: none; }
+.secondary { border-color: #9eb6ad; color: #104a42; background: var(--paper); }
+.secondary:hover { background: var(--mint); }
+.text-link { color: var(--green); min-height: 44px; }
+.text-link:hover, .help-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+.help-link, .danger { color: var(--warning); }
+.help-link { min-height: 44px; font-size: .9rem; gap: 6px; }
+.danger { border-color: #d7aca3; }
+.fine { font-size: .86rem; color: var(--muted); }
+.practicing, .alert-note { background: #fdf0de; color: #813b21; border-radius: 9px; padding: 12px 16px; font-size: .92rem; }
+dialog { margin: auto; border: 0; padding: 0; border-radius: 16px; color: var(--ink); background: var(--paper); width: min(620px, calc(100% - 24px)); max-width: none; max-height: 87vh; max-height: 87dvh; overscroll-behavior: contain; box-shadow: 0 24px 84px #10282344; }
+dialog::backdrop { background: #0c2826a8; }
+html:has(dialog[open]) { overflow: hidden; }
+.dialog-head { display: flex; align-items: center; gap: 12px; justify-content: space-between; position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 12px 18px 12px 26px; border-bottom: 1px solid var(--line); }
+.dialog-head h2 { font-size: 1.38rem; }
+.close { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.7rem; line-height: 1; border-radius: 50%; }
+.close:hover { background: var(--mint); }
+.dialog-content { padding: 24px 26px; }
+@media (max-width: 840px) {
+    :root { --nav-height: 60px; --gutter: 22px; }
+    .ark-brand { font-size: 1.25rem; gap: 5px; }
+    .ark-brand img { width: 32px; height: 32px; }
+    .header-line { gap: 12px; }
+}
+@media (max-width: 480px) {
+    :root { --gutter: 16px; }
+    .primary,.secondary { padding: 11px 17px; font-size: .94rem; min-height: 45px; }
+    .help-link { font-size: .86rem; }
+    .dialog-head { padding: 6px 8px 6px 16px; gap: 6px; }
+    .dialog-head h2 { font-size: 1.16rem; }
+    .dialog-content { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,*::before,*::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+@media (forced-colors: active) {
+    button, a { border: 1px solid ButtonText; }
+    [aria-pressed=true] { outline: 3px solid Highlight; }
+}
+
+/* Azure's existing opt-in control is mounted directly into body. Give it its own row.
+   The adapter continues to own the notice, opt-in, refusal and withdrawal. */
+body > details:has(>summary + p + button) {
+    position: static !important; max-width: none !important; margin: 0;
+    color: #274b45 !important; background: #eef2ec !important;
+    border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important;
+    padding: 0 max(var(--gutter),calc((100vw - var(--site-width))/2)) env(safe-area-inset-bottom) !important;
+}
+body > details > summary { cursor: pointer; line-height: 40px; font-weight: 600; }
+body > details > button { background: var(--paper); padding: 9px; border: 1px solid var(--line); margin: 10px 8px 10px 0; border-radius: 6px; }
+body > details > p:last-child { padding-block-end: 12px; }

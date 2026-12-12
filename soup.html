@@ -1,85 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>反诈海龟汤 - 反诈方舟</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#faf9f4">
+    <meta name="description" content="围绕案情提出能用“是”或“否”回答的问题，收集线索后再揭晓真相。">
+    <title>反诈海龟汤 · 反诈方舟</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/ark-favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/ark-favicon-32.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/ark-favicon.svg">
+    <link rel="stylesheet" href="shared/ark.css">
+    <link rel="stylesheet" href="shared/training.css">
     <link rel="stylesheet" href="soup-module/css/soup.css">
 </head>
-<body class="soup-body">
-
-<!-- ===== 顶部导航栏 ===== -->
-<nav class="soup-nav">
-    <div class="container-fluid d-flex align-items-center justify-content-between">
-        <a href="index.html#training" class="nav-back-link">
-            <i class="bi bi-arrow-left"></i>
-            <span>返回首页</span>
-        </a>
-        <div class="nav-title">
-            <i class="bi bi-lightbulb"></i>
-            <span>反诈海龟汤</span>
+<body class="soup-body training-page" data-module="soup">
+<a class="skip" href="#trainingMain">跳到当前内容</a>
+<header class="masthead">
+    <nav class="wrap header-line soup-nav" aria-label="训练导航">
+        <a class="nav-back-link" href="index.html#training" aria-label="返回首页训练营"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#back"/></svg><span>返回首页</span></a>
+        <div class="module-links">
+            <a href="theater.html">闯关剧场</a>
+            <a href="battle.html">话术实战营</a>
+            <a href="soup.html" aria-current="page">反诈海龟汤</a>
+            <a href="knowledge.html">反诈知识库</a>
         </div>
-        <button id="navExitBtn" class="nav-exit-btn d-none">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>退出解谜</span>
-        </button>
-    </div>
-</nav>
-
-<!-- ===== 主容器：3 视图同屏切换 ===== -->
-<main class="soup-main">
-
-    <!-- 视图 A：谜题列表 -->
-    <section id="view-home" class="view active">
-        <div class="view-home-hero">
-            <div class="container">
-                <div class="hero-content animate-in visible">
-                    <div class="hero-badge">
-                        <i class="bi bi-search"></i>
-                        <span>沉浸式推理训练</span>
-                    </div>
-                    <h1 class="hero-title">反诈海龟汤</h1>
-                    <p class="hero-subtitle">一段离奇的案情「汤面」，藏在深处的真相「汤底」。<br>提出你的问题，主持人只回答「是 / 否 / 无关」——像侦探一样，把骗局一层层剥开。</p>
-                    <div class="hero-stats">
-                        <div class="hero-stat">
-                            <div class="stat-num">6</div>
-                            <div class="stat-label">推理谜题</div>
-                        </div>
-                        <div class="stat-divider"></div>
-                        <div class="hero-stat">
-                            <div class="stat-num">60</div>
-                            <div class="stat-label">关键线索</div>
-                        </div>
-                        <div class="stat-divider"></div>
-                        <div class="hero-stat">
-                            <div class="stat-num">5</div>
-                            <div class="stat-label">侦探评级</div>
-                        </div>
-                    </div>
+        <div class="nav-title"><img src="assets/ark-mark.svg" width="28" height="28" alt="">反诈海龟汤</div>
+        <div class="nav-controls">
+            <button type="button" id="module-menu-button" aria-controls="module-menu" aria-expanded="false">换模块 <svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#down"/></svg></button>
+            <button type="button" id="navExitBtn" class="nav-stop d-none">退出解谜</button>
+            <a class="help-link" href="index.html#emergency"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#help"/></svg>遇到诈骗</a>
+        </div>
+        <div id="module-menu" hidden>
+            <a href="theater.html">闯关剧场</a>
+            <a href="battle.html">话术实战营</a>
+            <a href="soup.html" aria-current="page">反诈海龟汤</a>
+            <a href="knowledge.html">反诈知识库</a>
+            <a href="index.html#emergency"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#help"/></svg>遇到诈骗</a>
+        </div>
+    </nav>
+</header>
+<main class="soup-main" id="trainingMain" tabindex="-1">
+    <section id="view-home" class="view active" aria-labelledby="homeTitle">
+        <div class="wrap module-lead">
+            <div class="module-intro">
+                <div class="overline hero-badge">沉浸式推理训练</div>
+                <h1 class="hero-title" id="homeTitle">反诈海龟汤</h1>
+                <p class="hero-subtitle">从案情「汤面」推理真相「汤底」。向主持人提问，在「是 / 否 / 无关」中寻找线索。</p>
+                <div class="hero-stats">
+                    <div class="hero-stat"><strong id="statPuzzles">…</strong><span>推理谜题</span></div>
+                    <div class="hero-stat"><strong id="statClues">…</strong><span>关键线索</span></div>
+                    <div class="hero-stat"><strong>5</strong><span>侦探评级</span></div>
                 </div>
             </div>
+            <img src="assets/ark-soup.svg" width="190" height="130" alt="">
         </div>
-
-        <div class="container">
-            <div class="section-header text-center">
-                <h2 class="section-title">选择你的案件</h2>
-                <p class="section-subtitle">每个谜题都改编自真实诈骗手法，推理的过程就是识破骗局的过程</p>
+        <div class="wrap roster">
+            <div class="roster-head">
+                <div><h2 class="section-title">选择你的案件</h2><p class="section-subtitle">每个谜题都改编自真实诈骗手法，推理的过程就是识破骗局的过程</p></div>
+                <span class="list-summary" id="list-summary" role="status"></span>
             </div>
-            <div id="puzzleGrid" class="row g-4">
-                <div class="col-12 text-center py-5">
-                    <div class="spinner-border text-primary" role="status"></div>
-                    <p class="mt-3 text-muted">正在加载谜题...</p>
+            <div class="filter-bar">
+                <label class="roster-search"><svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#search"/></svg><input type="search" id="sceneSearch" aria-label="搜索谜题、案情或关键词" maxlength="60" placeholder="搜索谜题、案情或关键词" autocomplete="off"></label>
+                <div id="levelFilters" class="chip-row" role="group" aria-label="难度筛选">
+                    <button type="button" class="filter-chip active" data-group="all" aria-pressed="true">全部</button>
                 </div>
+            </div>
+
+            <div id="puzzleGrid" class="roster-grid" aria-label="谜题列表">
+                <div class="loading-state" role="status"><span class="spinner-border"></span><p>正在加载谜题…</p></div>
             </div>
         </div>
     </section>
 
-    <!-- 视图 B：解谜界面 -->
     <section id="view-game" class="view view-game-dark">
         <div class="soup-shell">
 
@@ -89,7 +81,7 @@
                     <div class="surface-card-title" id="surfaceTitle">
                         <i class="bi bi-file-earmark-text"></i> 汤面
                     </div>
-                    <button id="surfaceToggle" class="surface-toggle">
+                    <button id="surfaceToggle" aria-expanded="true" aria-controls="surfaceText" class="surface-toggle">
                         <i class="bi bi-chevron-up"></i> 收起汤面
                     </button>
                 </div>
@@ -102,7 +94,7 @@
             <div class="clue-progress">
                 <div class="clue-progress-label">
                     <i class="bi bi-fingerprint"></i>
-                    线索 <span class="clue-progress-num"><span id="clueNum">0</span>/<span id="clueTotal">0</span></span>
+                    线索 <span class="clue-progress-num"><span id="clueNum" aria-live="polite">0</span>/<span id="clueTotal">0</span></span>
                 </div>
                 <div class="clue-progress-bar">
                     <div id="clueFill" class="clue-progress-fill"></div>
@@ -113,14 +105,14 @@
             </div>
 
             <!-- 问答对话区 -->
-            <div id="qaBody" class="qa-body">
+            <div id="qaBody" role="log" tabindex="0" aria-label="提问记录" class="qa-body">
                 <!-- 问答由 JS 动态生成 -->
             </div>
 
             <!-- 输入区 -->
             <div class="ask-bar">
-                <input type="text" id="askInput" class="ask-input" maxlength="200"
-                       placeholder="向主持人提问，例如：骗子是怎么知道他信息的？">
+                <input type="text" id="askInput" autocomplete="off" aria-label="向主持人提问" class="ask-input" maxlength="200"
+                       placeholder="例如：对方是客服吗？">
                 <button id="askSendBtn" class="ask-send-btn">
                     <i class="bi bi-send"></i> 提问
                 </button>
@@ -128,7 +120,7 @@
 
             <div class="ask-tools">
                 <button id="hintBtn" class="tool-btn">
-                    <i class="bi bi-lightbulb"></i> 要个提示
+                    <i class="bi bi-lightbulb"></i> 提示（影响评级）
                 </button>
                 <button id="revealBtn" class="tool-btn">
                     <i class="bi bi-eye"></i> 揭晓汤底
@@ -146,39 +138,25 @@
             </div>
         </div>
     </section>
-
 </main>
 
-<!-- ===== 连接失败遮罩 ===== -->
-<div id="connFailOverlay" class="conn-fail-overlay d-none">
+<div id="connFailOverlay" class="conn-fail-overlay d-none" role="dialog" aria-modal="true" aria-labelledby="connFailTitle" aria-describedby="connFailDesc">
     <div class="conn-fail-card">
-        <div class="conn-fail-icon">
-            <i class="bi bi-plug"></i>
-        </div>
-        <h2>未连接游戏服务器</h2>
-        <p class="conn-fail-desc">反诈海龟汤需要后端服务支持，请先启动反诈游戏后端：</p>
-        <div class="conn-fail-cmd">
-            <code>cd theater-module/anti-fraud-game &amp;&amp; .conda/bin/python -m uvicorn api:app --port 8000 --reload</code>
-        </div>
+        <img src="assets/ark-mark.svg" width="44" height="44" alt="">
+        <h2 id="connFailTitle">暂时连不上训练服务</h2>
+        <p id="connFailDesc">请检查网络后重试。服务启动可能需要一点时间，你也可以先做首页的六题自测。</p>
         <div class="conn-fail-actions">
-            <button id="retryConnBtn" class="btn-retry">
-                <i class="bi bi-arrow-clockwise"></i> 重试连接
-            </button>
-            <a href="index.html#training" class="btn-back-home">
-                <i class="bi bi-house"></i> 返回首页
-            </a>
+            <button id="retryConnBtn" class="primary btn-retry" type="button">重试连接</button>
+            <a class="secondary btn-back-home" href="index.html#training">返回首页</a>
         </div>
+        <a class="text-link" href="index.html#self-check">先做六题自测 <svg class="icon" aria-hidden="true"><use href="assets/ark-icons.svg#arrow"/></svg></a>
     </div>
 </div>
-
-<!-- ===== Toast 提示 ===== -->
-<div id="toast" class="toast-container"></div>
-
-<!-- ===== Scripts ===== -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<div id="toast" class="toast-container" role="status" aria-live="polite"></div>
 <script src="shared/ark-progress.js"></script>
 <script src="api-config.js"></script>
-    <script src="soup-module/js/api.js"></script>
+<script src="shared/training.js"></script>
+<script src="soup-module/js/api.js"></script>
 <script src="soup-module/js/soup-main.js"></script>
 </body>
 </html>

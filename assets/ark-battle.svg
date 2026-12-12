@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 130" fill="none">
+  <defs><pattern id="tone" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#1b4743"/></pattern></defs>
+  <ellipse cx="96" cy="114" rx="70" ry="5" fill="#164f43" opacity=".12"/>
+  <circle cx="99" cy="64" r="53" fill="#9cd2d3"/>
+  <circle cx="77" cy="61" r="47" fill="url(#tone)" opacity=".4"/>
+  <g stroke="#164540" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-9 89 61)"><rect x="51" y="12" width="65" height="103" rx="12" fill="#154740"/>
+<rect x="56" y="18" width="55" height="91" rx="8" fill="#fff9e7" />
+<path d="M73 23h17M79 103h8" stroke-width="3"/>
+<path d="M74 35H42q-8 0-8 8v17q0 7 8 7h4v11l14-11h21q8 0 8-7V43q0-8-15-8Z" fill="#f5b447"/>
+<path d="M59 43v9m0 6v1" stroke-width="4"/></g>
+<path d="M96 52h50q8 0 8 8v22q0 8-8 8h-5v11l-17-11H96q-8 0-8-8V60q0-8 8-8Z" fill="#fbf8ee"/>
+<path d="M101 65h37m-37 10h21" stroke-width="3.5"/>
+    <path d="M32 37 21 26m12 22-17-2m28-18-5-13m118 62 13 4m-6 6 8 7"/>
+  </g>
+  <path d="m156 15 3.8 12 12 4-12 4-3.8 12-4-12-12-4 12-4zM23 77l2 7 8 3-8 2-2 8-3-8-8-2 8-3z" fill="#417995"/>
+</svg>
