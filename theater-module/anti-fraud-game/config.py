@@ -69,7 +69,11 @@ def _origins(name: str, default: str) -> tuple[str, ...]:
 
 APP_ENV: Final[str] = _str("APP_ENV", "development").lower()
 IS_PRODUCTION: Final[bool] = APP_ENV in ("production", "prod")
-APP_VERSION: Final[str] = "1.0.0"
+APP_VERSION: Final[str] = "1.1.0"
+_revision = os.getenv("ARK_BUILD_REVISION", "").lower()
+BUILD_REVISION = _revision if 7 <= len(_revision) <= 40 and all(
+    c in "0123456789abcdef" for c in _revision
+) else None
 
 HOST: Final[str] = _str("HOST", "0.0.0.0")
 PORT: Final[int] = _int("PORT", 8000, minimum=1, maximum=65535)

@@ -1,9 +1,10 @@
 """反诈知识库 · API 路由（/api/knowledge/*）。"""
 
 from fastapi import APIRouter, HTTPException, Query, Header
+import hashlib
 from time import monotonic
 from uuid import uuid4
-from research import track_training
+from research import track_async
 from pydantic import BaseModel, ConfigDict, Field
 
 from .engine import (
@@ -30,7 +31,7 @@ class QuizListResponse(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     questions: list
-    quiz_id: str | None = None
+    quiz_id: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 class SubmitRequest(BaseModel):
@@ -38,7 +39,7 @@ class SubmitRequest(BaseModel):
 
     # 上限 20 与抽题上限对齐：防止提交超长列表造成判分响应放大（资源滥用）
     answers: list[AnswerInput] = Field(min_length=1, max_length=20)
-    quiz_id: str | None = None
+    quiz_id: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 router = APIRouter(prefix="/api/knowledge", tags=["反诈知识库"])
@@ -47,6 +48,14 @@ router = APIRouter(prefix="/api/knowledge", tags=["反诈知识库"])
 _quizzes = {}
 QUIZ_TTL = 1800
 MAX_QUIZZES = 2000
+# Only a fingerprint is retained. Re-grade identical requests against the immutable question bank.
+_receipts = {}
+RETRY_TTL = 600
+
+
+def fingerprint(request, anonymous_id):
+    payload = [anonymous_id, [a.model_dump() for a in request.answers]]
+    return hashlib.sha256(repr(payload).encode()).digest()
 
 
 def clean_quizzes():
@@ -54,8 +63,9 @@ def clean_quizzes():
     for key, (expires, _) in list(_quizzes.items()):
         if expires <= now:
             _quizzes.pop(key, None)
-    while len(_quizzes) >= MAX_QUIZZES:
-        _quizzes.pop(next(iter(_quizzes)))
+    for key, (expires, _) in list(_receipts.items()):
+        if expires <= now:
+            _receipts.pop(key, None)
 
 
 @router.get("/topics", response_model=TopicListResponse)
@@ -85,9 +95,11 @@ async def get_quiz(
     except TopicNotFoundError as error:
         raise HTTPException(status_code=404, detail="该主题不存在") from error
     clean_quizzes()
+    if len(_quizzes) >= MAX_QUIZZES or len(_quizzes) + len(_receipts) >= 2 * MAX_QUIZZES:
+        raise HTTPException(503, "测验人数较多，请稍后再试")
     quiz_id = str(uuid4())
     _quizzes[quiz_id] = (monotonic() + QUIZ_TTL, {q.qid: len(q.options) for q in questions})
-    track_training('knowledge', quiz_id, 'started', x_anonymous_id)
+    await track_async('knowledge', quiz_id, 'started', x_anonymous_id)
     return QuizListResponse(questions=[question.model_dump() for question in questions], quiz_id=quiz_id)
 
 
@@ -95,10 +107,16 @@ async def get_quiz(
 async def submit_quiz(request: SubmitRequest, x_anonymous_id: str | None = Header(default=None)) -> GradeResult:
     """交卷判分。旧客户端可练习，但没有真实抽题会话不计研究记录。"""
     if request.quiz_id:
+        digest = fingerprint(request, x_anonymous_id)
+        receipt = _receipts.get(request.quiz_id)
+        if receipt and receipt[0] > monotonic():
+            if receipt[1] != digest:
+                raise HTTPException(409, "QUIZ_SUBMITTED")
+            return grade_quiz(request.answers)
         challenge = _quizzes.get(request.quiz_id)
         if not challenge or challenge[0] <= monotonic():
             _quizzes.pop(request.quiz_id, None)
-            raise HTTPException(409, '测验已过期或已交卷，请重新抽题')
+            raise HTTPException(409, "QUIZ_EXPIRED")
         expected = challenge[1]
         ids = [a.qid for a in request.answers]
         if len(ids) != len(expected) or set(ids) != set(expected) or any(a.choice is not None and not 0 <= a.choice < expected[a.qid] for a in request.answers):
@@ -109,12 +127,13 @@ async def submit_quiz(request: SubmitRequest, x_anonymous_id: str | None = Heade
         raise HTTPException(status_code=400, detail=f"题目不存在: {error.qid}") from error
     if request.quiz_id:
         _quizzes.pop(request.quiz_id, None)
-        track_training('knowledge', request.quiz_id, 'completed', x_anonymous_id, correct=result.correct_count, total=result.total)
+        _receipts[request.quiz_id] = (monotonic() + RETRY_TTL, digest)
+        await track_async('knowledge', request.quiz_id, 'completed', x_anonymous_id, correct=result.correct_count, total=result.total)
     return result
 
 
 @router.delete('/quiz/{quiz_id}')
 async def abort_quiz(quiz_id: str, x_anonymous_id: str | None = Header(default=None)):
     if _quizzes.pop(quiz_id, None) is not None:
-        track_training('knowledge', quiz_id, 'aborted', x_anonymous_id)
+        await track_async('knowledge', quiz_id, 'aborted', x_anonymous_id)
     return {'message': '测验已退出'}

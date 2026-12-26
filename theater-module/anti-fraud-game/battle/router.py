@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Header
-from research import track_training
+from research import track_async
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from text_validation import ensure_safe_text
@@ -89,7 +89,7 @@ async def get_battle_scenarios() -> ScenarioListResponse:
 async def start(request: StartRequest, x_anonymous_id: str | None = Header(default=None)) -> BattleState:
     try:
         result = start_battle(request.scenario_id, request.player_name)
-        track_training('battle', result.battle_id, 'started', x_anonymous_id)
+        await track_async('battle', result.battle_id, 'started', x_anonymous_id)
         return result
     except ScenarioNotFoundError as error:
         raise HTTPException(status_code=400, detail="对战场景不存在") from error
@@ -100,7 +100,7 @@ async def reply(battle_id: str, request: ReplyRequest, x_anonymous_id: str | Non
     try:
         result = reply_to_battle(battle_id, request.text)
         if result.is_over:
-            track_training('battle', battle_id, 'completed', x_anonymous_id)
+            await track_async('battle', battle_id, 'completed', x_anonymous_id)
         return result
     except BattleNotFoundError as error:
         raise HTTPException(status_code=404, detail="对战不存在") from error
@@ -112,7 +112,7 @@ async def reply(battle_id: str, request: ReplyRequest, x_anonymous_id: str | Non
 async def abort(battle_id: str, x_anonymous_id: str | None = Header(default=None)) -> BattleState:
     try:
         result = abort_battle(battle_id)
-        track_training('battle', battle_id, 'aborted', x_anonymous_id)
+        await track_async('battle', battle_id, 'aborted', x_anonymous_id)
         return result
     except BattleNotFoundError as error:
         raise HTTPException(status_code=404, detail="对战不存在") from error
@@ -122,7 +122,7 @@ async def abort(battle_id: str, x_anonymous_id: str | None = Header(default=None
 async def remove(battle_id: str, x_anonymous_id: str | None = Header(default=None)) -> MessageResponse:
     try:
         delete_battle(battle_id)
-        track_training('battle', battle_id, 'aborted', x_anonymous_id)
+        await track_async('battle', battle_id, 'aborted', x_anonymous_id)
     except BattleNotFoundError as error:
         raise HTTPException(status_code=404, detail="对战不存在") from error
     return MessageResponse(message="对战已结束")

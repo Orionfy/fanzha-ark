@@ -10,8 +10,8 @@ from battle.router import router as battle_router
 from battle.engine import battles as battle_sessions, cleanup_expired_battles
 from soup.router import router as soup_router
 from soup.engine import sessions as soup_sessions, cleanup_expired_soup_sessions
-from knowledge.router import router as knowledge_router
-from research import router as research_router, track_training
+from knowledge.router import clean_quizzes, router as knowledge_router
+from research import router as research_router, track_async
 from text_validation import ensure_safe_text
 import asyncio
 import time
@@ -38,6 +38,7 @@ async def _cleanup_expired_sessions():
     """后台任务：定期回收 theater / battle / soup 的过期会话"""
     while True:
         await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
+        clean_quizzes()
         now = time.time()
         expired = [
             gid for gid, gs in games.items()
@@ -138,6 +139,7 @@ def replace_placeholders(text, user_info):
 
 # ------------------ 数据模型 ------------------
 class UserInfo(BaseModel):
+    versioned: bool = False
     name: str
     gender: str
     identity: str
@@ -159,6 +161,7 @@ class Choice(BaseModel):
 
 
 class GameState(BaseModel):
+    revision: int = 0
     game_id: str
     node_id: str
     content: list
@@ -216,6 +219,7 @@ def build_node_response(game_id):
     return GameState(
         game_id=game_id,
         node_id=current_node,
+        revision=game_state["revision"],
         content=content,
         type=node["type"],
         choices=choices,
@@ -241,6 +245,7 @@ async def health():
         "service": "fanzha-ark-api",
         "version": config.APP_VERSION,
         "env": config.APP_ENV,
+        "revision": config.BUILD_REVISION,
         "uptime_seconds": int(time.time() - APP_STARTED_AT),
         "sessions": {
             "theater": len(games),
@@ -260,7 +265,7 @@ async def health_ready():
     """
     from research import check_ready
 
-    ready, detail = check_ready()
+    ready, detail = await asyncio.to_thread(check_ready)
     return JSONResponse(
         status_code=200 if ready else 503,
         content={
@@ -297,8 +302,8 @@ async def get_scenarios():
 @app.post("/api/game/start", response_model=GameState)
 async def start_game(user_info: UserInfo, x_anonymous_id: str | None = Header(default=None)):
     """开始游戏：提交用户信息 + 场景选择，返回初始节点"""
-    if not user_info.name or len(user_info.name) < 2 or len(user_info.name) > 4:
-        raise HTTPException(status_code=400, detail="姓名必须是2-4个汉字")
+    if any(c.isspace() for c in user_info.name) or len(user_info.name) < 2 or len(user_info.name) > 4:
+        raise HTTPException(status_code=400, detail="昵称需为 2 至 4 个非空白字符")
     if user_info.gender not in ["1", "2", "3"]:
         raise HTTPException(status_code=400, detail="性别选择无效")
     if user_info.identity not in ["1", "2", "3", "4", "5"]:
@@ -314,9 +319,11 @@ async def start_game(user_info: UserInfo, x_anonymous_id: str | None = Header(de
         "user_info": user_info.model_dump(),
         "last_active": time.time(),
         "processing": False,
+        "revision": 0,
+        "versioned": user_info.versioned,
     }
     result = build_node_response(game_id)
-    track_training('theater', game_id, 'started', x_anonymous_id)
+    await track_async('theater', game_id, 'started', x_anonymous_id)
     return result
 
 
@@ -328,17 +335,16 @@ async def get_node(game_id: str):
     return build_node_response(game_id)
 
 
-# processing 标志的并发安全性说明：
-# 临界区内（置 True 到 finally 复位）不得加入任何 await——一旦有 await，
-# check-then-act 就会成为真正的竞态窗口；当前无 await，async handler 在
-# 事件循环中原子执行，processing 检查+置位不会被打断，因此 409 分支
-# 实际不可达，仅作为未来引入 IO 时的防护保留。
+# 版本检查和状态更新之间不挂起。研究写入仅在状态提交后执行。
 @app.post("/api/game/{game_id}/advance", response_model=GameState)
-async def advance_node(game_id: str, x_anonymous_id: str | None = Header(default=None)):
+async def advance_node(game_id: str, revision: int | None = None, x_anonymous_id: str | None = Header(default=None)):
     """推进 auto 节点到 next，返回新节点"""
     if game_id not in games:
         raise HTTPException(status_code=404, detail="游戏不存在")
     game_state = games[game_id]
+    if (revision is not None or game_state["versioned"]) and revision != game_state["revision"]:
+        # A retry receives the authoritative state, never a second transition.
+        return build_node_response(game_id)
     if game_state.get("processing"):
         raise HTTPException(status_code=409, detail="请求处理中，请勿重复提交")
     game_state["processing"] = True
@@ -348,20 +354,24 @@ async def advance_node(game_id: str, x_anonymous_id: str | None = Header(default
         if not node or node["type"] != "auto" or "next" not in node:
             raise HTTPException(status_code=400, detail="当前节点不支持自动推进")
         game_state["current_node"] = node["next"]
+        game_state["revision"] += 1
         result = build_node_response(game_id)
         if result.is_ending:
-            track_training('theater', game_id, 'completed', x_anonymous_id)
+            await track_async('theater', game_id, 'completed', x_anonymous_id)
         return result
     finally:
         game_state["processing"] = False
 
 
 @app.post("/api/game/{game_id}/choice", response_model=GameState)
-async def make_choice(game_id: str, choice: Choice, x_anonymous_id: str | None = Header(default=None)):
+async def make_choice(game_id: str, choice: Choice, revision: int | None = None, x_anonymous_id: str | None = Header(default=None)):
     """提交选择（choice 节点）：选项数字或"报警" """
     if game_id not in games:
         raise HTTPException(status_code=404, detail="游戏不存在")
     game_state = games[game_id]
+    if (revision is not None or game_state["versioned"]) and revision != game_state["revision"]:
+        # A retry receives the authoritative state, never a second transition.
+        return build_node_response(game_id)
     if game_state.get("processing"):
         raise HTTPException(status_code=409, detail="请求处理中，请勿重复提交")
     game_state["processing"] = True
@@ -391,9 +401,10 @@ async def make_choice(game_id: str, choice: Choice, x_anonymous_id: str | None =
             except ValueError:
                 raise HTTPException(status_code=400, detail="选择必须是数字")
 
+        game_state["revision"] += 1
         result = build_node_response(game_id)
         if result.is_ending:
-            track_training('theater', game_id, 'completed', x_anonymous_id)
+            await track_async('theater', game_id, 'completed', x_anonymous_id)
         return result
     finally:
         game_state["processing"] = False
@@ -420,7 +431,7 @@ async def end_game(game_id: str, x_anonymous_id: str | None = Header(default=Non
     if game_id not in games:
         raise HTTPException(status_code=404, detail="游戏不存在")
     del games[game_id]
-    track_training('theater', game_id, 'aborted', x_anonymous_id)
+    await track_async('theater', game_id, 'aborted', x_anonymous_id)
     return {"message": "游戏已结束"}
 
 

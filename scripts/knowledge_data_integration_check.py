@@ -237,7 +237,7 @@ def run(ck: Checker) -> dict:
 
         # ---------- D. 重复交卷与旧接口防护 ----------
         dup = submit(client, quiz_a, user_a)
-        ck.record("异常处理", "同一 quiz_id 重复交卷被拒绝（409）", dup.status_code == 409, f"status={dup.status_code}")
+        ck.record("异常处理", "同一答卷重试恢复成绩（200）", dup.status_code == 200, f"status={dup.status_code}")
         legacy_event = client.post("/api/research/events", headers={"X-Anonymous-ID": user_a}, json={
             "event_id": str(uuid4()), "run_id": str(uuid4()), "module": "knowledge",
             "event_type": "completed", "correct": 5, "total": 5,

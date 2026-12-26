@@ -1,4 +1,5 @@
 """Consent-gated, minimal research storage. No dialogue or personal details."""
+import asyncio
 import csv
 import io
 import hashlib
@@ -32,10 +33,10 @@ def dataset():
 
 
 @contextmanager
-def db():
+def db(timeout=5):
     path = Path(os.getenv("ARK_RESEARCH_DB", str(Path.home() / ".local" / "share" / "fanzha-ark" / (dataset() + ".sqlite3"))))
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    con = sqlite3.connect(path, timeout=5)
+    con = sqlite3.connect(path, timeout=timeout)
     os.chmod(path, 0o600)
     con.row_factory = sqlite3.Row
     try:
@@ -89,7 +90,7 @@ class Event(BaseModel):
     event_id: UUID4
     run_id: UUID4
     module: Literal["theater", "battle", "soup", "knowledge", "assessment"]
-    event_type: Literal["started", "completed", "aborted"]
+    event_type: Literal["started", "completed", "aborted", "reviewed"]
     correct: Optional[int] = Field(default=None, ge=0, le=1000)
     total: Optional[int] = Field(default=None, ge=1, le=1000)
     score: Optional[float] = Field(default=None, ge=0, le=100)
@@ -162,7 +163,7 @@ def store_event(con, pid, body):
         if not started:
             raise HTTPException(409, "缺少训练开始事件")
         ended = con.execute("""SELECT 1 FROM events WHERE participant_id=? AND dataset=?
-            AND module=? AND run_id=? AND event_type IN ('completed','aborted')""", (pid,mode,body.module,str(body.run_id))).fetchone()
+            AND module=? AND run_id=? AND event_type IN ('completed','aborted','reviewed')""", (pid,mode,body.module,str(body.run_id))).fetchone()
         if ended:
             return {"recorded": False, "reason": "duplicate"}
     cur = con.execute("""INSERT OR IGNORE INTO events
@@ -170,6 +171,12 @@ def store_event(con, pid, body):
         VALUES(?,?,?,?,?,?,?,?,?,?)""", (pid,str(body.event_id),str(body.run_id),body.module,
         body.event_type,now(),mode,body.correct,body.total,body.score))
     return {"recorded": cur.rowcount == 1, "reason": None if cur.rowcount == 1 else "duplicate"}
+
+
+async def track_async(module, source_id, event_type, anonymous_id=None, **fields):
+    if not anonymous_id:
+        return False
+    return await asyncio.to_thread(track_training, module, source_id, event_type, anonymous_id, **fields)
 
 
 def track_training(module, source_id, event_type, anonymous_id=None, **fields):
@@ -180,7 +187,7 @@ def track_training(module, source_id, event_type, anonymous_id=None, **fields):
         pid = participant_id(anonymous_id)
         key = hashlib.sha256(str(source_id).encode()).hexdigest()
         mode = dataset()
-        with db() as con:
+        with db(timeout=0.2) as con:
             con.execute('BEGIN IMMEDIATE')
             allowed = con.execute('SELECT 1 FROM participants WHERE id=? AND consent=1 AND version=? AND consent_dataset=?', (pid, VERSION, mode)).fetchone()
             if not allowed:
@@ -241,12 +248,12 @@ def profile(x_anonymous_id: str = Header(...)):
         rows = con.execute("""SELECT e.module, e.event_type, COUNT(*) n, SUM(e.correct) correct,
             SUM(e.total) total FROM events e JOIN participants p ON e.participant_id=p.id
             WHERE p.id=? AND e.dataset=? AND p.consent=1 AND p.version=? AND p.consent_dataset=?
-            GROUP BY e.module,e.event_type""", (pid,dataset(),VERSION,dataset())).fetchall()
+            AND (e.dataset!='formal' OR e.module!='assessment') GROUP BY e.module,e.event_type""", (pid,dataset(),VERSION,dataset())).fetchall()
         latest = con.execute("""SELECT e.score,e.occurred_at FROM events e JOIN participants p ON e.participant_id=p.id
             WHERE p.id=? AND e.dataset=? AND p.consent=1 AND p.version=? AND p.consent_dataset=?
-            AND e.module='assessment' AND e.event_type='completed' AND e.score IS NOT NULL
+            AND e.dataset='development' AND e.module='assessment' AND e.event_type='completed' AND e.score IS NOT NULL
             ORDER BY e.occurred_at DESC,e.rowid DESC LIMIT 1""", (pid,dataset(),VERSION,dataset())).fetchone()
-    modules = {m: {"started":0,"completed":0,"aborted":0,"correct":0,"total":0,"accuracy":None} for m in MODULES}
+    modules = {m: {"started":0,"completed":0,"aborted":0,"reviewed":0,"correct":0,"total":0,"accuracy":None} for m in MODULES}
     for row in rows:
         item = modules[row["module"]]
         item[row["event_type"]] = row["n"]
@@ -271,7 +278,7 @@ def export_csv(dataset_name: Literal["formal","development"] = "formal", authori
         rows = con.execute("""SELECT p.export_id AS participant_id,e.run_id,e.module,e.event_type,
             substr(e.occurred_at,1,10) AS date_utc,e.dataset,e.correct,e.total,e.score
             FROM events e JOIN participants p ON e.participant_id=p.id
-            WHERE e.dataset=? AND p.consent=1 AND p.version=? ORDER BY e.occurred_at,e.rowid""",
+            WHERE e.dataset=? AND p.consent_dataset=e.dataset AND p.consent=1 AND p.version=? AND (e.dataset!='formal' OR e.module!='assessment') ORDER BY e.occurred_at,e.rowid""",
             (dataset_name,VERSION)).fetchall()
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator='\n')

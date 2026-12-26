@@ -26,6 +26,8 @@ RUN mkdir -p /data \
     && addgroup --system app \
     && adduser --system --ingroup app --home /app app \
     && chown -R app:app /app /data
+ARG ARK_BUILD_REVISION
+ENV ARK_BUILD_REVISION=$ARK_BUILD_REVISION
 USER app
 
 EXPOSE 8000

@@ -21,6 +21,7 @@ def _run_import(extra_env: dict[str, str]) -> subprocess.CompletedProcess:
     env.pop("TRUST_PROXY_HEADERS", None)
     env.pop("PORT", None)
     env.update(extra_env)
+    env["PYTHONIOENCODING"] = "utf-8"
     return subprocess.run([PYTHON, "-c", "import config; print('imported')"],
                           cwd=str(APP_DIR), env=env, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=60)
