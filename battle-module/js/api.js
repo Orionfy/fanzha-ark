@@ -23,7 +23,6 @@ const BattleAPI = (function () {
                     ...(options.headers || {})
                 }
             });
-            clearTimeout(timer);
 
             if (!resp.ok) {
                 let detail = `HTTP ${resp.status}`;
@@ -37,7 +36,6 @@ const BattleAPI = (function () {
             if (resp.status === 204) return null;
             return await resp.json();
         } catch (err) {
-            clearTimeout(timer);
             if (err instanceof APIError) throw err;
             if (err.name === 'AbortError') {
                 throw new APIError('请求超时，请检查后端服务是否正常运行', 0);
@@ -46,6 +44,8 @@ const BattleAPI = (function () {
                 throw new APIError('无法连接游戏服务器', -1);
             }
             throw new APIError(err.message || '网络请求失败', -2);
+        } finally {
+            clearTimeout(timer);
         }
     }
 

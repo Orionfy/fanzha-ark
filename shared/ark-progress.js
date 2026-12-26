@@ -11,7 +11,7 @@
     const key = 'fanzha-ark.local-practice.v1';
     const activities = Object.freeze({
         assessment: '防诈习惯自查', theater: '闯关剧场', battle: '话术实战营',
-        soup: '反诈海龟汤', knowledge: '知识库自测'
+        soupReview: '海龟汤复盘', soup: '反诈海龟汤', knowledge: '知识库自测'
     });
     const moduleIds = ['theater', 'battle', 'soup', 'knowledge'];
     function scoreValid(a, b) {

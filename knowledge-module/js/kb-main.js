@@ -32,6 +32,7 @@
     let setupScroll = 0;
     let filters = { query: '', group: GROUP_ALL };
     let quizConfig = { count: 5, topicId: '' };
+    let quizId = null;
     let quizQuestions = [];
     let quizAnswers = [];
     let quizIndex = 0;
@@ -476,7 +477,9 @@
         quizConfig.topicId = dom.topicSelect.value || '';
         setStartBusy(true);
         try {
-            quizQuestions = await KnowledgeAPI.getQuiz(quizConfig.count, quizConfig.topicId);
+            const sheet = await KnowledgeAPI.getQuiz(quizConfig.count, quizConfig.topicId);
+            quizId = sheet.quiz_id;
+            quizQuestions = sheet.questions || [];
             if (!quizQuestions.length) {
                 showToast('未获取到题目，请稍后再试', 'warning');
                 return;
@@ -570,15 +573,29 @@
                 <p>正在生成你的防诈成绩单…</p>
             </div>`;
         try {
-            const result = await KnowledgeAPI.submitQuiz(quizAnswers);
+            const result = await KnowledgeAPI.submitQuiz(quizAnswers, quizId);
             if (myToken !== quizFlowToken) return; // 判分期间流程已被退出/重开，放弃渲染
             if (result && Number.isInteger(result.correct_count) && Number.isInteger(result.total) && result.total > 0 && result.correct_count >= 0 && result.correct_count <= result.total && window.ArkProgress) {
-                ArkProgress.record('knowledge', ArkProgress.sessionId(), {correct:result.correct_count,total:result.total});
+                ArkProgress.record('knowledge', quizId || ArkProgress.sessionId(), {correct:result.correct_count,total:result.total});
             }
+            quizId = null;
             renderQuizResult(result);
             switchView('quizResult');
         } catch (err) {
             if (myToken !== quizFlowToken) return;
+            if (['QUIZ_EXPIRED','QUIZ_SUBMITTED'].includes(err.message) ||
+                (err.status === 409 && err.message.includes('过期'))) {
+                const expired = err.message !== 'QUIZ_SUBMITTED';
+                dom.quizStage.innerHTML = '<div class="quiz-submit-error"><p>' +
+                    (expired ? '测验已过期，请重新抽题。' : '本次已交卷，无法用不同的答案覆盖原成绩。') +
+                    '</p><button class="btn-retry-submit" type="button">重新抽题</button></div>';
+                dom.quizStage.querySelector('button').onclick = () => {
+                    resetQuizState();
+                    switchView('quizSetup');
+                    updateAvailability();
+                };
+                return;
+            }
             if (err?.isConnectionError?.()) showConnFail();
             dom.quizStage.innerHTML = `
                 <div class="quiz-submit-error">
@@ -720,6 +737,8 @@
     }
 
     function resetQuizState() {
+        if (quizId) void KnowledgeAPI.abortQuiz(quizId);
+        quizId = null;
         quizFlowToken += 1; // 作废在途的答题定时器与判分回调
         if (answerTimer) {
             clearTimeout(answerTimer);

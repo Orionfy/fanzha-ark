@@ -34,7 +34,6 @@ const SoupAPI = (function () {
                     ...(options.headers || {})
                 }
             });
-            clearTimeout(timer);
 
             if (!resp.ok) {
                 let detail = `HTTP ${resp.status}`;
@@ -48,7 +47,6 @@ const SoupAPI = (function () {
             if (resp.status === 204) return null;
             return await resp.json();
         } catch (err) {
-            clearTimeout(timer);
             if (err instanceof APIError) throw err;
             if (err.name === 'AbortError') {
                 throw new APIError('请求超时，请检查后端服务是否正常运行', 0);
@@ -57,6 +55,8 @@ const SoupAPI = (function () {
                 throw new APIError('无法连接游戏服务器', -1);
             }
             throw new APIError(err.message || '网络请求失败', -2);
+        } finally {
+            clearTimeout(timer);
         }
     }
 
@@ -108,8 +108,8 @@ const SoupAPI = (function () {
         },
 
         /** 揭晓汤底（含评级与复盘） */
-        async revealAnswer(sessionId) {
-            return await request(`/api/soup/${sessionId}/reveal`, {
+        async revealAnswer(sessionId, submitted = false) {
+            return await request(`/api/soup/${sessionId}/reveal` + "?submitted=" + submitted, {
                 method: 'POST'
             });
         },

@@ -190,7 +190,7 @@ const GameState = (function () {
         const gid = state.gameId;
         try {
             dom.choiceBar.classList.add('d-none');
-            const node = await TheaterAPI.makeChoice(gid, choiceId);
+            const node = await TheaterAPI.makeChoice(gid, choiceId, state.currentNode.revision);
             if (token !== renderToken || state.gameId !== gid) return;
             await renderNode(node);
         } catch (err) {
@@ -216,7 +216,7 @@ const GameState = (function () {
         // 乐观气泡：先展示"报警"，请求失败时回滚移除
         const optimisticEl = ChatRenderer.appendMessage(dom.chatBody, { role: 'user', text: '我要报警！' });
         try {
-            const node = await TheaterAPI.makeChoice(gid, '报警');
+            const node = await TheaterAPI.makeChoice(gid, '报警', state.currentNode.revision);
             if (token !== renderToken || state.gameId !== gid) return;
             await renderNode(node);
         } catch (err) {
@@ -240,7 +240,7 @@ const GameState = (function () {
         const token = renderToken;
         const gid = state.gameId;
         try {
-            const node = await TheaterAPI.advanceNode(gid);
+            const node = await TheaterAPI.advanceNode(gid, state.currentNode.revision);
             if (token !== renderToken || state.gameId !== gid) return;
             await renderNode(node);
         } catch (err) {

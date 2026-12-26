@@ -46,7 +46,9 @@
             if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) handleAsk();
         });
         dom.hintBtn.addEventListener('click', handleHint);
-        dom.revealBtn.addEventListener('click', handleReveal);
+        dom.solveBtn = document.getElementById('solveBtn');
+        dom.solveBtn.addEventListener('click', () => handleReveal(true));
+        dom.revealBtn.addEventListener('click', () => handleReveal(false));
         dom.surfaceToggle.addEventListener('click', () => {
             const collapsed = dom.surfaceText.classList.toggle('collapsed');
             dom.surfaceToggle.setAttribute('aria-expanded', String(!collapsed));
@@ -218,15 +220,25 @@
         });
     }
 
-    function handleReveal() {
+    function handleReveal(submitted) {
         if (!currentSession || isAsking) return;
-        if (!confirm('确定揭晓汤底吗？揭晓后本局将不能继续提问。')) return;
+        let guess;
+        if (submitted) {
+            guess = window.prompt('你认为骗局的关键是什么？写下判断后对照复盘。文字不会上传或保存。');
+            if (!guess?.trim()) return;
+        } else if (!confirm('直接查看复盘将结束本局，不计入完成训练。继续吗？')) return;
         return withSession(async (id, active) => {
-            const finalState = await SoupAPI.revealAnswer(id);
+            const finalState = await SoupAPI.revealAnswer(id, submitted);
             if (!active()) return;
             if (!finalState.result) { showToast('还没拿到复盘，请稍后再试。'); return; }
-            window.ArkProgress?.record('soup', id);
+            window.ArkProgress?.record(submitted ? 'soup' : 'soupReview', id);
             renderResult(finalState);
+            if (submitted) {
+                const note = document.createElement('p');
+                note.className = 'result-section';
+                note.textContent = '我的推理（仅本页显示） · ' + guess.trim();
+                dom.resultCard.prepend(note);
+            }
             switchView('result');
         });
     }
@@ -269,7 +281,7 @@
     function setToolsEnabled(enabled) {
         dom.askSendBtn.disabled = !enabled;
         dom.hintBtn.disabled = !enabled;
-        dom.revealBtn.disabled = !enabled;
+        dom.revealBtn.disabled = dom.solveBtn.disabled = !enabled;
     }
 
     const ANSWER_BADGES = {

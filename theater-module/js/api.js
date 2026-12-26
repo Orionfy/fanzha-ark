@@ -38,7 +38,6 @@ const TheaterAPI = (function () {
                     ...(options.headers || {})
                 }
             });
-            clearTimeout(timer);
 
             if (!resp.ok) {
                 let detail = `HTTP ${resp.status}`;
@@ -53,7 +52,6 @@ const TheaterAPI = (function () {
             if (resp.status === 204) return null;
             return await resp.json();
         } catch (err) {
-            clearTimeout(timer);
             if (err instanceof APIError) throw err;
             if (err.name === 'AbortError') {
                 throw new APIError('请求超时，请检查后端服务是否正常运行', 0);
@@ -63,6 +61,8 @@ const TheaterAPI = (function () {
                 throw new APIError('无法连接游戏服务器', -1);
             }
             throw new APIError(err.message || '网络请求失败', -2);
+        } finally {
+            clearTimeout(timer);
         }
     }
 
@@ -100,7 +100,7 @@ const TheaterAPI = (function () {
         async startGame(userInfo) {
             return await request('/api/game/start', {
                 method: 'POST',
-                body: JSON.stringify(userInfo)
+                body: JSON.stringify({...userInfo, versioned: true})
             });
         },
 
@@ -110,8 +110,8 @@ const TheaterAPI = (function () {
         },
 
         /** 推进 auto 节点到 next */
-        async advanceNode(gameId) {
-            return await request(`/api/game/${gameId}/advance`, {
+        async advanceNode(gameId, revision) {
+            return await request(`/api/game/${gameId}/advance` + (Number.isInteger(revision) ? '?revision=' + revision : ''), {
                 method: 'POST'
             });
         },
@@ -121,8 +121,8 @@ const TheaterAPI = (function () {
          * @param {string} gameId
          * @param {string} choice - 选项数字或 "报警"
          */
-        async makeChoice(gameId, choice) {
-            return await request(`/api/game/${gameId}/choice`, {
+        async makeChoice(gameId, choice, revision) {
+            return await request(`/api/game/${gameId}/choice` + (Number.isInteger(revision) ? '?revision=' + revision : ''), {
                 method: 'POST',
                 body: JSON.stringify({ choice })
             });

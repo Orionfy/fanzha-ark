@@ -153,8 +153,7 @@
     // ------------------ 表单校验 ------------------
     function validateName() {
         const val = dom.inputName.value.trim();
-        // 2-4 位汉字
-        const re = /^[\u4e00-\u9fa5]{2,4}$/;
+        const re = /^\S{2,4}$/u;
         if (!val) {
             dom.inputName.classList.remove('is-invalid');
             dom.inputName.removeAttribute('aria-invalid');
@@ -164,7 +163,7 @@
         if (!re.test(val)) {
             dom.inputName.classList.add('is-invalid');
             dom.inputName.setAttribute('aria-invalid','true');
-            dom.nameFeedback.textContent = '角色名需为 2 至 4 个汉字';
+            dom.nameFeedback.textContent = '昵称需为 2 至 4 个非空白字符';
             return false;
         }
         dom.inputName.classList.remove('is-invalid');
